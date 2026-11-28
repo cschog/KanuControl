@@ -14,6 +14,16 @@ import java.time.LocalTime;
 public class MietobjektDTO {
 
     private Long id;
+
+    // Omitted by older clients: preserve the stored setting.
+    private Boolean hausregelnErforderlich;
+
+    private boolean kautionAktiv = true;
+    private boolean anzahlungAktiv = true;
+    private boolean wiederkehrendErlaubt = false;
+    @jakarta.validation.constraints.Pattern(regexp="(?:GAS|STROM|WASSER)(?:,(?:GAS|STROM|WASSER))*|", message="Ungültige Verbrauchsarten")
+    private String verbrauchsarten = "";
+
     @jakarta.validation.constraints.Min(0) @jakarta.validation.constraints.Max(365)
     private Integer kurzfristgrenzeTage;
 
@@ -34,12 +44,6 @@ public class MietobjektDTO {
 
     @Size(max = 255)
     private String ort;
-
-    @jakarta.validation.Valid
-    private com.kcserver.vermietung.entity.Bankverbindung bankverbindungPrimaer;
-
-    @jakarta.validation.Valid
-    private com.kcserver.vermietung.entity.Bankverbindung bankverbindungAlternativ;
 
     private CountryCode countryCode = CountryCode.DE;
 

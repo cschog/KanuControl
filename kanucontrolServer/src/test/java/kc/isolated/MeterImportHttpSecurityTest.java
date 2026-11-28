@@ -79,4 +79,10 @@ class MeterImportHttpSecurityTest {
         mvc.perform(post(PATH).header("X-KC-Import-Key",KEY).contentType("application/json").content(BODY.replace("12:00:00Z","12:00:00"))).andExpect(status().isBadRequest());
         verifyNoInteractions(ctx.getBean(MeterImportService.class));
     }
+    @Test void cubicMeterPayloadReachesServiceWithoutElectricityRestriction() throws Exception {
+        mvc.perform(post(PATH).header("X-KC-Import-Key",KEY).contentType("application/json;charset=UTF-8")
+            .content(BODY.replace("kWh","m³"))).andExpect(status().isCreated());
+        verify(ctx.getBean(MeterImportService.class)).ingest(argThat(r -> "m³".equals(r.unit())));
+    }
+
 }

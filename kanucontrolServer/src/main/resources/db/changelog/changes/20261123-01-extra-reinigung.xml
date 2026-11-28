@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+    <changeSet id="20261123-01-extra-reinigung" author="codex">
+        <addColumn tableName="buchung">
+            <column name="extra_reinigung_betrag" type="DECIMAL(12,2)"/>
+        </addColumn>
+        <rollback><dropColumn tableName="buchung" columnName="extra_reinigung_betrag"/></rollback>
+    </changeSet>
+</databaseChangeLog>

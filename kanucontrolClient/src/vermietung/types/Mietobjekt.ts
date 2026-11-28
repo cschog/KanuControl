@@ -1,8 +1,11 @@
-import type { Bankverbindung } from "./Bankverbindung";
 
 export interface Mietobjekt {
-  bankverbindungPrimaer?: Bankverbindung | null;
-  bankverbindungAlternativ?: Bankverbindung | null;
+  verbrauchsarten?: string;
+  hausregelnErforderlich?: boolean;
+  kautionAktiv?: boolean;
+  anzahlungAktiv?: boolean;
+  wiederkehrendErlaubt?: boolean;
+
   id: number;
 
   kurzfristgrenzeTage?: number;

@@ -101,6 +101,7 @@ public class VorlagenService {
         d.put("mietbetrag",geld(miete));d.put("anzahlung",geld(Zahlungsplan.anzahlung(b)));d.put("kaution",geld(b.getKautionBetrag()));d.put("restmiete",geld(rest));
         d.put("bank_name",f.get("bank_name").replaceFirst("^Bank: ",""));d.put("bank_iban",f.get("bank_iban").replaceFirst("^IBAN: ",""));d.put("bank_bic",f.get("bank_bic").replaceFirst("^BIC: ",""));d.put("hausregeln_url",basis.hausregelnUrl());
         var wahr=EnumSet.of(Bedingung.IMMER,basis.ogGebucht()?Bedingung.OG_GEBUCHT:Bedingung.OG_NICHT_GEBUCHT);
+        if(HausregelnService.fuerDokumentErforderlich(b))wahr.add(Bedingung.HAUSREGELN_ERFORDERLICH);
         if(Zahlungsplan.anzahlung(b).signum()>0)wahr.add(Bedingung.ANZAHLUNG_POSITIV);
         if(b.getKautionBetrag().signum()>0)wahr.add(Bedingung.KAUTION_POSITIV);
         if(rest.signum()>0)wahr.add(Bedingung.RESTMIETE_POSITIV);
@@ -112,6 +113,7 @@ public class VorlagenService {
         if(miete.signum()==0)wahr.remove(Bedingung.ZAHLUNG_GESAMTMIETE_VORAUS);
         if(b.getFruehereBuchungsnummer()!=null && !b.getFruehereBuchungsnummer().isBlank())wahr.add(Bedingung.FRUEHERE_BUCHUNGSNUMMER_VORHANDEN);
         d.putAll(extra);wahr.addAll(bedingungen);
+        d.put("_hausregeln_erforderlich", Boolean.toString(HausregelnService.fuerDokumentErforderlich(b)));
         if(!pdfErzeugen){
             String metadata=json(d);
             return new Ergebnis(null,ersetzen(v.betreff(),d),ersetzen(v.mailtext(),d),hash(metadata),metadata);
@@ -171,7 +173,8 @@ public class VorlagenService {
         d.put("mietobjekt",objekt.getBezeichnung());
         d.put("mietbetrag","500,00");d.put("anzahlung",kurzfristig?"0,00":"150,00");d.put("restmiete",kurzfristig?"0,00":"350,00");d.put("kaution","200,00");
         d.put("bank_name","Musterbank");d.put("bank_iban","DE00000000000000000000");d.put("bank_bic","MUSTER00");
-        d.put("hausregeln_url","https://example.org/hausregeln");
+        d.put("_hausregeln_erforderlich",Boolean.toString(objekt.isHausregelnErforderlich()));
+        d.put("hausregeln_url",objekt.isHausregelnErforderlich()?"https://example.org/hausregeln":"");
         var f=new HashMap<String,String>();
         f.put("empfaenger_name","Erika Mustermann");f.put("empfaenger_strasse","Musterstraße 12");f.put("empfaenger_ort","52076 Aachen");
         f.put("briefdatum",d.get("briefdatum"));f.put("buchungsnummer",d.get("buchungsnummer"));f.put("anrede",ersetzen(v.anrede(),d));
@@ -181,6 +184,7 @@ public class VorlagenService {
                 kurzfristig?Bedingung.STORNO_UNTER_56_TAGEN:Bedingung.STORNO_AB_56_TAGEN);
         d.put("organisation","Beispielverein e.V.");d.put("abrechnungssumme",ogGebucht?"901,00":"651,00");d.put("restzahlung","0,00");d.put("erstattung",ogGebucht?"99,00":"349,00");d.put("saldo",ogGebucht?"-99,00":"-349,00");
         d.put("mieter_bank_name","Musterbank");d.put("mieter_bank_iban","DE00000000000000000000");d.put("mieter_bank_bic","MUSTER00");d.put("mieter_kontoinhaber","Beispielverein e.V.");
+        if(objekt.isHausregelnErforderlich())wahr.add(Bedingung.HAUSREGELN_ERFORDERLICH);
         wahr.remove(Bedingung.ANZAHLUNG_POSITIV);wahr.remove(Bedingung.RESTMIETE_POSITIV);
         if(szenario.equals("ANZAHLUNG")){wahr.add(Bedingung.ZAHLUNG_ANZAHLUNG);wahr.add(Bedingung.ANZAHLUNG_POSITIV);wahr.add(Bedingung.RESTMIETE_POSITIV);d.put("anzahlung","150,00");d.put("restmiete","350,00");}
         else {d.put("anzahlung","0,00");d.put("restmiete","0,00");}

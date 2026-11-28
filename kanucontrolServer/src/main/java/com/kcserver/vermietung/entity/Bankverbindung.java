@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import java.util.Locale;
 
-/** Bankdaten eines Mietobjekts; keine Bankdaten des Mieters. */
+/** Bankdaten der Vermietungsverwaltung; keine Bankdaten des Mieters. */
 @Embeddable
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
 public class Bankverbindung {

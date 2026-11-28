@@ -4,6 +4,11 @@ import type { Mietobjekt } from "@/vermietung/types/Mietobjekt";
 import type { MietobjektSave } from "@/vermietung/types/MietobjektSave";
 
 const emptyForm: MietobjektSave = {
+  verbrauchsarten: "",
+  hausregelnErforderlich: true,
+  kautionAktiv: true,
+  anzahlungAktiv: true,
+  wiederkehrendErlaubt: false,
   kurzfristgrenzeTage: 42,
   bezeichnung: "",
   beschreibung: "",
@@ -30,8 +35,11 @@ export function useMietobjektForm(mietobjekt: Mietobjekt | null) {
     }
 
     setForm({
-      bankverbindungPrimaer: mietobjekt.bankverbindungPrimaer ?? null,
-      bankverbindungAlternativ: mietobjekt.bankverbindungAlternativ ?? null,
+      verbrauchsarten: mietobjekt.verbrauchsarten ?? "",
+      hausregelnErforderlich: mietobjekt.hausregelnErforderlich ?? true,
+      kautionAktiv: mietobjekt.kautionAktiv ?? true,
+      anzahlungAktiv: mietobjekt.anzahlungAktiv ?? true,
+      wiederkehrendErlaubt: mietobjekt.wiederkehrendErlaubt ?? false,
       kurzfristgrenzeTage: mietobjekt.kurzfristgrenzeTage ?? 42,
       bezeichnung: mietobjekt.bezeichnung ?? "",
       beschreibung: mietobjekt.beschreibung ?? "",

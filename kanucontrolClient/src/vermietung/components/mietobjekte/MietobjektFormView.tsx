@@ -1,3 +1,4 @@
+import Mietverhaeltnisse from "./Mietverhaeltnisse";
 import React, { useEffect, useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 
@@ -40,7 +41,7 @@ export const MietobjektFormView: React.FC<Props> = ({
   disableDelete,
 }) => {
   const { form, update, buildSavePayload } = useMietobjektForm(mietobjekt);
-  const [view, setView] = useState<"details" | "mietbereiche">(mietobjekt?.id ? "mietbereiche" : "details");
+  const [view, setView] = useState<"details" | "mietbereiche" | "mietverhaeltnisse">(mietobjekt?.id ? "mietbereiche" : "details");
 
   useEffect(() => {
     setView(mietobjekt?.id ? "mietbereiche" : "details");
@@ -80,7 +81,9 @@ export const MietobjektFormView: React.FC<Props> = ({
         >
           Mietbereiche
         </Button>
+        <Button variant={view==="mietverhaeltnisse" ? "contained":"outlined"} disabled={mietobjekt.id<=0||editMode} onClick={()=>setView("mietverhaeltnisse")}>Mietverhältnisse</Button>
       </Box>
+      {view==="mietverhaeltnisse" && <Mietverhaeltnisse mietobjektId={mietobjekt.id} wiederkehrendErlaubt={mietobjekt.wiederkehrendErlaubt??false}/>}
 
       {view === "details" && (
         <Box

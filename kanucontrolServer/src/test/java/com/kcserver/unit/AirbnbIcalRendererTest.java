@@ -34,6 +34,18 @@ class AirbnbIcalRendererTest {
     @Test void uidBleibtBeiZeitUndStatusaenderungStabilUndMandantenGetrennt(){var b=standard(1,eg,"RESERVIERT");String a=render(b).lines().filter(l->l.startsWith("UID:")).findFirst().orElseThrow();b.setStatus(Buchungsstatus.BESTAETIGT);b.setAbreise(b.getAbreise().plusDays(1));String text=render(b);assertTrue(text.contains(a));assertFalse(text.contains("Geheimer"));assertFalse(AirbnbIcalRenderer.render("club_b",objekt,Set.of(10L),List.of(b),heute,true).contains(a));}
     @Test void langzeitbelegungWirdAufZweiJahreBegrenzt(){var b=standard(1,eg,"BESTAETIGT");b.setAbreise(LocalDateTime.of(2999,12,31,14,0));assertTrue(render(b).contains("DTEND;VALUE=DATE:20290502"));}
     @Test void inaktiveUndStornierteKalenderSindGueltigLeer(){String empty=AirbnbIcalRenderer.render("club_a",objekt,Set.of(),List.of(standard(1,eg,"BESTAETIGT")),heute,false);assertTrue(empty.startsWith("BEGIN:VCALENDAR\r\n"));assertTrue(empty.endsWith("END:VCALENDAR\r\n"));assertFalse(empty.contains("VEVENT"));assertFalse(render(standard(1,eg,"STORNIERT")).contains("VEVENT"));}
+    @Test void bezahlteJahresmieteBelegtDenPlatzWeiterhin(){
+        var b=standard(1,eg,"ABGESCHLOSSEN");b.setBuchungsquelle(com.kcserver.vermietung.enumtype.Buchungsquelle.DIREKT);b.setAbreise(LocalDateTime.of(3000,12,31,14,0));b.getMietbereiche().getFirst().setBerechnungsart(com.kcserver.vermietung.enumtype.Berechnungsart.GANZJAEHRIG);
+        assertTrue(render(b).contains("BEGIN:VEVENT"));
+        assertFalse(render(standard(2,eg,"ABGESCHLOSSEN")).contains("BEGIN:VEVENT"));
+    }
+    @Test void buchungspufferSperrtAuchBeiNichtExportiertemBereichDasGanzeObjekt(){
+        var extra=new Mietbereich();extra.setId(88L);extra.setMietobjekt(objekt);extra.setBezeichnung("Grill");
+        var b=standard(88,extra,"BESTAETIGT");b.setPufferVorStunden(24);b.setPufferNachStunden(48);
+        String text=render(b);assertTrue(text.contains("SUMMARY:Gesperrt"));assertFalse(text.contains("SUMMARY:Belegt"));
+        assertTrue(text.contains("DTSTART;VALUE=DATE:20270520"));assertTrue(text.contains("DTEND;VALUE=DATE:20270525"));
+        b.setStatus(Buchungsstatus.STORNIERT);assertFalse(render(b).contains("VEVENT"));
+    }
     @Test void zeilenSindRfcKonformUndKuerzerAls75Bytes(){String ics=render(standard(1,eg,"BESTAETIGT"));assertFalse(ics.replace("\r\n","").contains("\n"));for(String line:ics.split("\r\n"))assertTrue(line.getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=75,line);assertTrue(ics.contains("TRANSP:OPAQUE"));}
     @Test void auchReservierungSperrtDenAbreisetag(){assertTrue(render(standard(1,eg,"RESERVIERT")).contains("DTEND;VALUE=DATE:20270524"));}
     @Test void endeUmMitternachtSperrtKeinenUnbenutztenFolgetag(){var b=standard(1,eg,"BESTAETIGT");b.setAbreise(LocalDateTime.of(2027,5,23,0,0));assertTrue(render(b).contains("DTEND;VALUE=DATE:20270523"));}

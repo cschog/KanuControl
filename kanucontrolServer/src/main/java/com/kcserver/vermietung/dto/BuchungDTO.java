@@ -19,6 +19,15 @@ public class BuchungDTO {
 
     @jakarta.validation.Valid @jakarta.validation.constraints.Size(max=500)
     private List<EntschaedigungPositionDTO> entschaedigungen;
+    @jakarta.validation.constraints.DecimalMin("0.01")
+    @jakarta.validation.constraints.Digits(integer=10, fraction=2)
+    private java.math.BigDecimal extraReinigungBetrag;
+    @jakarta.validation.constraints.Min(0) @jakarta.validation.constraints.Max(8760)
+    private Integer pufferVorStunden;
+    @jakarta.validation.constraints.Min(0) @jakarta.validation.constraints.Max(8760)
+    private Integer pufferNachStunden;
+    @jakarta.validation.constraints.Size(max=64)
+    private String pufferFreigabe;
     private Long abrechnungRevision;
     private Long abschlussRevision;
     private java.math.BigDecimal entschaedigungSumme;
@@ -27,6 +36,14 @@ public class BuchungDTO {
     private java.math.BigDecimal stornoErstattung;
     private java.math.BigDecimal stornoEinbehalt;
     private Long id;
+    private Boolean hausregelnErforderlich;
+    @jakarta.validation.constraints.Min(1900) @jakarta.validation.constraints.Max(2998)
+    private Integer mietjahr;
+    private Long mietverhaeltnisId;
+    private String verbrauchsarten;
+    private Boolean kautionAktiv;
+    private Boolean anzahlungAktiv;
+
     private java.time.Instant reservierungMailGesendetAm;
     private String reservierungMailFehler;
     private String buchungsnummer;

@@ -1,10 +1,11 @@
+import { offeneAbschlussNebenkosten } from "@/vermietung/utils/abschlussNebenkosten";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import DokumentPdfVorschau from "./DokumentPdfVorschau";
 import MieterStammdatenLink from "../mieter/MieterStammdatenLink";
 import apiClient from "@/core/api/client/apiClient";
 import { getBuchungFinanzenById, verrechneAbschlussKaution } from "@/vermietung/api/finanzenApi";
-import type { BuchungFinanzen, Finanzkategorie } from "@/vermietung/types/Finanzen";
+import type { BuchungFinanzen } from "@/vermietung/types/Finanzen";
 import type { AblesungBestaetigung } from "@/vermietung/types/VerbrauchskostenVorschau";
 import { getBuchung } from "@/vermietung/api/buchungApi";
 import { getApiErrorMessage } from "@/kjfp/api/utils/apiError";
@@ -28,7 +29,6 @@ function kautionssaldo(f:BuchungFinanzen):number {
  const rueck=miete.filter(m=>m.art==="RUECKZAHLUNG").reduce((s,m)=>s+m.betrag,0);
  return cent(Math.max(0,zahlungen-Math.max(0,rueck-Math.max(0,eingang-f.mieteSoll))));
 }
-function eingang(f:BuchungFinanzen,k:Finanzkategorie):number{return f.bewegungen.filter(m=>m.kategorie===k).reduce((s,m)=>s+(m.art==="RUECKZAHLUNG"?-m.betrag:m.betrag),0);}
 export default function BuchungsnachrichtDialog({buchung,ziel,entwurfId,onClose,onApplied}:{buchung:Buchung;ziel?:Buchungsstatus;entwurfId?:string;onClose:()=>void;onApplied:()=>Promise<void>}){
  const [draft,setDraft]=useState<Entwurf|null>(null),[betreff,setBetreff]=useState(""),[text,setText]=useState("");
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[reviewed,setReviewed]=useState(false),[retry,setRetry]=useState(false),[confirmReadings,setConfirmReadings]=useState(false);
@@ -42,7 +42,7 @@ export default function BuchungsnachrichtDialog({buchung,ziel,entwurfId,onClose,
  const [verrechnungsdatum,setVerrechnungsdatum]=useState(()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Berlin"}).format(new Date()));
  const kaution=finanzen?kautionssaldo(finanzen):0;
  const verbrauch=(pruefbuchung?.verbrauchskostenVorschau??[]).reduce((s,v)=>s+(v.kosten??0),0);
- const offen=cent(Math.max(0,verbrauch-(finanzen?eingang(finanzen,"VERBRAUCHSKOSTEN"):0)));
+ const offen=offeneAbschlussNebenkosten(verbrauch,finanzen);
  const verrechenbar=cent(Math.min(kaution,offen));
  const kautionVerrechnet=!!finanzen?.bewegungen.some(m=>m.kategorie==="KAUTION"&&m.art==="VERRECHNUNG"&&m.betrag>0);
  const kautionAbschlussBereit=kaution<=0 || kautionVerrechnet&&offen<=0;
@@ -64,6 +64,10 @@ export default function BuchungsnachrichtDialog({buchung,ziel,entwurfId,onClose,
  }
  const abschlussBereit=!!pruefbuchung&&!!finanzen&&!readingsLoading&&incompleteReadings.length===0&&(readings.length===0||confirmReadings);
  async function createDraft(){accept((await apiClient.post<Entwurf>(base,{ziel:zielstatus,ablesungen:bestaetigteAblesungen(),sendEmail:completion||zielstatus==="BESTAETIGT"?sendEmail:undefined})).data);}
+ async function texteUebernehmen(){
+  if(!draft||draft.ausgefuehrt||!dirty)return;
+  await run(async()=>accept((await apiClient.put<Entwurf>(`${base}/${draft.id}`,{version:draft.version,betreff,mailtext:text,originalWiederherstellen:false})).data));
+ }
  async function erstellen(){
   if(completion&&!abschlussBereit)return;
   await run(createDraft);
@@ -72,9 +76,9 @@ export default function BuchungsnachrichtDialog({buchung,ziel,entwurfId,onClose,
   if(!abschlussBereit||verrechenbar<=0||!verrechnungsdatum)return;
   await run(async()=>{
    const f=await verrechneAbschlussKaution(buchung.id,{betrag:verrechenbar,datum:verrechnungsdatum,ablesungen:bestaetigteAblesungen()});
-   setFinanzen(f);setVerrechnungHinweis(`${euro(verrechenbar)} Kaution wurden verbindlich mit Verbrauchskosten verrechnet. Diese Verrechnung bleibt auch beim Abbrechen des Dialogs gespeichert.`);
+   setFinanzen(f);setVerrechnungHinweis(`${euro(verrechenbar)} Kaution wurden verbindlich mit Nebenkosten verrechnet. Diese Verrechnung bleibt auch beim Abbrechen des Dialogs gespeichert.`);
    await applied.current();
-   if(kautionssaldo(f)<=0 || cent(Math.max(0,verbrauch-eingang(f,"VERBRAUCHSKOSTEN")))<=0)await createDraft();
+   if(kautionssaldo(f)<=0 || offeneAbschlussNebenkosten(verbrauch,f)<=0)await createDraft();
   });
  }
  function download(){if(!draft?.pdf)return;const u=URL.createObjectURL(new Blob([Uint8Array.from(atob(draft.pdf),c=>c.charCodeAt(0))],{type:"application/pdf"}));const a=document.createElement("a");a.href=u;a.download=draft.dateiname;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
@@ -108,14 +112,15 @@ export default function BuchungsnachrichtDialog({buchung,ziel,entwurfId,onClose,
       <FormControlLabel label="Ich habe die aktuellen Verbrauchswerte geprüft und bestätige die Verwendung dieser Ablesungen." control={<Checkbox checked={confirmReadings} disabled={busy||readingsLoading} onChange={e=>setConfirmReadings(e.target.checked)}/>}/>
      </Stack></Alert>}
      {finanzen&&kaution>0&&<Box sx={{p:2,border:1,borderColor:"divider",borderRadius:2}}><Stack spacing={1.5}>
-      <Typography variant="h6">Kaution mit Verbrauchskosten verrechnen</Typography>
-      <Typography>Verfügbare Kaution: {euro(kaution)} · Offene Verbrauchskosten: {euro(offen)}</Typography>
+      <Typography variant="h6">Kaution mit Nebenkosten verrechnen</Typography>
+      <Typography variant="body2">Verbrauchskosten: {euro(verbrauch)} · Extra-Reinigung: {euro(finanzen.extraReinigungBetrag??0)} · Entschädigungen: {euro(finanzen.entschaedigungSoll??0)}</Typography>
+      <Typography>Verfügbare Kaution: {euro(kaution)} · Offene Nebenkosten: {euro(offen)}</Typography>
       {verrechenbar>0?<>
        <Typography>Verrechnen: {euro(verrechenbar)} · Danach noch zurückzuzahlen: {euro(Math.max(0,kaution-verrechenbar))}</Typography>
        <TextField label="Verrechnungsdatum" type="date" value={verrechnungsdatum} disabled={busy} onChange={e=>setVerrechnungsdatum(e.target.value)} slotProps={{inputLabel:{shrink:true}}}/>
        <Typography variant="body2">Der folgende Button bucht die Verrechnung verbindlich. Sie bleibt beim Abbrechen gespeichert. Anschließend werden die Abschlussrechnung und bei gewähltem Mailversand die Abschlussmail zur Prüfung geöffnet. Ein verbleibender Kautionsbetrag wird als Erstattung ausgewiesen. Es wird noch keine E-Mail versandt.</Typography>
        <Button variant="contained" disabled={busy||!abschlussBereit||!verrechnungsdatum} onClick={()=>void verrechnen()}>{sendEmail?"Kaution verrechnen und Abschlussmail öffnen":"Kaution verrechnen und Abschlussrechnung öffnen"}</Button>
-      </>:<Alert severity="info">Keine offenen Verbrauchskosten zum Verrechnen vorhanden.</Alert>}
+      </>:<Alert severity="info">Keine offenen Nebenkosten zum Verrechnen vorhanden.</Alert>}
       {kaution>verrechenbar&&!kautionAbschlussBereit&&<Alert severity="warning">Den verbleibenden Kautionsbetrag vor dem Abschluss tatsächlich zurückzahlen und die ausgeführte Rückzahlung unter Abrechnung erfassen.</Alert>}
      </Stack></Box>}
      <Button disabled={busy||readingsLoading} onClick={()=>{setPruefbuchung(null);setConfirmReadings(false);setPruefungRevision(v=>v+1);}}>Verbrauchswerte erneut laden</Button>
@@ -129,7 +134,6 @@ export default function BuchungsnachrichtDialog({buchung,ziel,entwurfId,onClose,
      {draft.routing?.testmodus && <Typography>Versandbetreff: {draft.routing.betreff}</Typography>}
      <TextField label="Betreff" value={betreff} disabled={busy||draft.ausgefuehrt} onChange={e=>{setBetreff(e.target.value);setReviewed(false);}} slotProps={{htmlInput:{maxLength:240}}}/>
      <TextField label="Mailtext für diesen Versand" value={text} multiline minRows={5} disabled={busy||draft.ausgefuehrt} onChange={e=>{setText(e.target.value);setReviewed(false);}}/>
-     {!draft.ausgefuehrt&&<Button disabled={busy||!dirty} onClick={()=>void run(async()=>accept((await apiClient.put<Entwurf>(`${base}/${draft.id}`,{version:draft.version,betreff,mailtext:text,originalWiederherstellen:false})).data))}>Individuelle Texte übernehmen und neu prüfen</Button>}
     </>}
     {draft.pdf&&<>
      {draft.storno&&<Alert severity="info">Stornodatum {draft.storno.datum}: {draft.storno.volleErstattung?"mindestens 56 Tage – vollständige Erstattung":"weniger als 56 Tage – keine Erstattung"}. Noch zu erstatten: {draft.storno.erstattung.toLocaleString("de-DE",{style:"currency",currency:"EUR"})}. Die Ankündigung bucht keine Überweisung.</Alert>}
@@ -139,8 +143,7 @@ export default function BuchungsnachrichtDialog({buchung,ziel,entwurfId,onClose,
       {!draft.ausgefuehrt&&<><Button component="label" disabled={busy||dirty}>Bearbeitetes PDF übernehmen<input hidden type="file" accept="application/pdf,.pdf" onChange={e=>{const file=e.target.files?.[0];e.target.value="";if(!file)return;void run(async()=>{if(file.size>10000000)throw new Error("PDF darf höchstens 10 MB groß sein.");const body=new FormData();body.append("version",String(draft.version));body.append("datei",file);accept((await apiClient.post<Entwurf>(`${base}/${draft.id}/pdf`,body)).data);});}}/></Button>
       <Button disabled={busy||dirty||!draft.externAm} onClick={()=>void run(async()=>accept((await apiClient.put<Entwurf>(`${base}/${draft.id}`,{version:draft.version,betreff,mailtext:text,originalWiederherstellen:true})).data))}>Automatisch erzeugtes PDF wiederherstellen</Button></>}
      </Stack>
-     <Typography variant="body2">In PDF Expert oder Acrobat bearbeiten, speichern und hier wieder hochladen. Änderungen am PDF ändern keine Finanzdaten.</Typography>
-     {draft.pdf&&<DokumentPdfVorschau pdf={draft.pdf} dateiname={draft.dateiname} title="Finaler PDF-Anhang" height={550}/>}
+     {draft.pdf&&<DokumentPdfVorschau pdf={draft.pdf} dateiname={draft.dateiname} title="Finaler PDF-Anhang" height={550} aktionenAnzeigen={false}/>}
     </>}
     {draft.ausgefuehrt&&<Alert severity={succeeded?"success":"warning"}>{succeeded?draft.ohneMail?(completion?dokumentlos?"Buchung ohne Rechnung und Mailversand abgeschlossen. Die Verbrauchswerte sind gespeichert.":"Buchung abgeschlossen und letzte Rechnung gespeichert. Die Abschlussmail kann später über „Abschlussmail senden“ vorbereitet werden.":"Status ohne Mailversand geändert."):"Status gespeichert; SMTP hat den Versand bestätigt.":draft.fehler??"Status gespeichert. Der Versand ist noch nicht bestätigt. Vor einer Wiederholung Postausgang prüfen."}</Alert>}
    </>}
@@ -150,9 +153,10 @@ export default function BuchungsnachrichtDialog({buchung,ziel,entwurfId,onClose,
    {error&&<Alert severity="error" action={<MieterStammdatenLink personId={buchung.mieterId} buchungId={buchung.id} fehler={error} />}>{error}</Alert>}
    {draft&&!succeeded&&<FormControlLabel label={draft.ohneMail?(completion?kostenlos?"Verbrauchswerte und Abschluss ohne Rechnung geprüft":"Rechnung und Abschluss ohne Mailversand geprüft":"Statusänderung ohne Versand geprüft"):"Empfänger, Betreff, Mailtext und vollständigen PDF-Anhang geprüft"} control={<Checkbox checked={reviewed} disabled={busy||dirty} onChange={e=>setReviewed(e.target.checked)}/>}/>}
    {draft?.ausgefuehrt&&!succeeded&&!draft.ohneMail&&<FormControlLabel label="Postausgang geprüft. Ich möchte diesen gespeicherten Versand ausdrücklich wiederholen." control={<Checkbox checked={retry} onChange={e=>setRetry(e.target.checked)}/>}/>}
-   {dirty&&<Typography color="warning.main">Textänderungen zuerst übernehmen; danach die aktuelle Nachricht erneut prüfen.</Typography>}
+   {dirty&&<Typography color="warning.main">Bitte „Änderungen übernehmen und neu prüfen“ wählen. Anschließend die aktualisierte Nachricht prüfen und die Prüfbestätigung erneut setzen.</Typography>}
    <Stack direction="row" useFlexGap flexWrap="wrap" justifyContent="flex-end" gap={1}>
     <Button disabled={busy} onClick={onClose}>{draft?.ausgefuehrt?"Schließen":"Abbrechen"}</Button>
+    {draft&&!draft.ausgefuehrt&&dirty&&<Button variant="contained" disabled={busy} onClick={()=>void texteUebernehmen()}>Änderungen übernehmen und neu prüfen</Button>}
     {draft&&!succeeded&&<Button variant="contained" disabled={busy||dirty||!reviewed||(draft.ausgefuehrt&&!retry)} onClick={()=>void run(async()=>{const next=(await apiClient.post<Entwurf>(`${base}/${draft.id}/ausfuehren`,{fingerprint:draft.fingerprint,wiederholung:retry})).data;accept(next);await applied.current();})}>{draft.ausgefuehrt?"Gespeicherte Nachricht erneut senden":action}</Button>}
    </Stack>
   </DialogActions>

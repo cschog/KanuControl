@@ -20,10 +20,20 @@ export interface BuchungPosition {
 }
 
 export interface Buchung {
+  mietjahr?: number | null;
+  mietverhaeltnisId?: number | null;
+  verbrauchsarten?: string | null;
+  kautionAktiv?: boolean | null;
+  anzahlungAktiv?: boolean | null;
+
   veranstaltung?: string | null;
   fruehereBuchungsnummer?: string | null;
   zahlungsvariante?: "ANZAHLUNG" | "BEI_ABRECHNUNG" | "GESAMTMIETE_VORAUS" | "OHNE_ABRECHNUNG";
   bankverbindungAuswahl?: BankverbindungAuswahl;
+  pufferVorStunden?: number;
+  pufferNachStunden?: number;
+  pufferFreigabe?: string;
+  extraReinigungBetrag?: number | null;
   entschaedigungen?: EntschaedigungPosition[];
   abrechnungRevision?: number;
   abschlussRevision?: number;

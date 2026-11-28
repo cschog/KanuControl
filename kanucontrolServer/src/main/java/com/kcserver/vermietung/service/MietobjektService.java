@@ -47,13 +47,16 @@ public class MietobjektService {
         Mietobjekt objekt = new Mietobjekt();
 
         if(dto.getKurzfristgrenzeTage()!=null) objekt.setKurzfristgrenzeTage(dto.getKurzfristgrenzeTage());
+        if (dto.getHausregelnErforderlich() != null) objekt.setHausregelnErforderlich(dto.getHausregelnErforderlich());
+        objekt.setVerbrauchsarten(dto.getVerbrauchsarten());
+        objekt.setKautionAktiv(dto.isKautionAktiv());
+        objekt.setAnzahlungAktiv(dto.isAnzahlungAktiv());
+        objekt.setWiederkehrendErlaubt(dto.isWiederkehrendErlaubt());
         objekt.setBezeichnung(dto.getBezeichnung());
         objekt.setBeschreibung(dto.getBeschreibung());
         objekt.setStrasse(dto.getStrasse());
         objekt.setPlz(dto.getPlz());
         objekt.setOrt(dto.getOrt());
-        objekt.setBankverbindungPrimaer(com.kcserver.vermietung.entity.Bankverbindung.normalisiert(dto.getBankverbindungPrimaer()));
-        objekt.setBankverbindungAlternativ(com.kcserver.vermietung.entity.Bankverbindung.normalisiert(dto.getBankverbindungAlternativ()));
         objekt.setCountryCode(dto.getCountryCode());
         objekt.setSortierung(dto.getSortierung());
         objekt.setAnreisezeit(dto.getAnreisezeit());
@@ -79,13 +82,16 @@ public class MietobjektService {
                 ));
 
         if(dto.getKurzfristgrenzeTage()!=null) objekt.setKurzfristgrenzeTage(dto.getKurzfristgrenzeTage());
+        if (dto.getHausregelnErforderlich() != null) objekt.setHausregelnErforderlich(dto.getHausregelnErforderlich());
+        objekt.setVerbrauchsarten(dto.getVerbrauchsarten());
+        objekt.setKautionAktiv(dto.isKautionAktiv());
+        objekt.setAnzahlungAktiv(dto.isAnzahlungAktiv());
+        objekt.setWiederkehrendErlaubt(dto.isWiederkehrendErlaubt());
         objekt.setBezeichnung(dto.getBezeichnung());
         objekt.setBeschreibung(dto.getBeschreibung());
         objekt.setStrasse(dto.getStrasse());
         objekt.setPlz(dto.getPlz());
         objekt.setOrt(dto.getOrt());
-        objekt.setBankverbindungPrimaer(com.kcserver.vermietung.entity.Bankverbindung.normalisiert(dto.getBankverbindungPrimaer()));
-        objekt.setBankverbindungAlternativ(com.kcserver.vermietung.entity.Bankverbindung.normalisiert(dto.getBankverbindungAlternativ()));
         objekt.setCountryCode(dto.getCountryCode());
         objekt.setSortierung(dto.getSortierung());
         objekt.setAnreisezeit(dto.getAnreisezeit());
@@ -131,14 +137,17 @@ public class MietobjektService {
         MietobjektDTO dto = new MietobjektDTO();
 
         dto.setId(objekt.getId());
+        dto.setHausregelnErforderlich(objekt.isHausregelnErforderlich());
+        dto.setVerbrauchsarten(objekt.getVerbrauchsarten());
+        dto.setKautionAktiv(objekt.isKautionAktiv());
+        dto.setAnzahlungAktiv(objekt.isAnzahlungAktiv());
+        dto.setWiederkehrendErlaubt(objekt.isWiederkehrendErlaubt());
         dto.setKurzfristgrenzeTage(objekt.getKurzfristgrenzeTage());
         dto.setBezeichnung(objekt.getBezeichnung());
         dto.setBeschreibung(objekt.getBeschreibung());
         dto.setStrasse(objekt.getStrasse());
         dto.setPlz(objekt.getPlz());
         dto.setOrt(objekt.getOrt());
-        dto.setBankverbindungPrimaer(objekt.getBankverbindungPrimaer());
-        dto.setBankverbindungAlternativ(objekt.getBankverbindungAlternativ());
         dto.setCountryCode(objekt.getCountryCode());
         dto.setSortierung(objekt.getSortierung());
         dto.setAnreisezeit(objekt.getAnreisezeit());

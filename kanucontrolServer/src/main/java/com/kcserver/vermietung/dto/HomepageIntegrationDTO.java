@@ -21,7 +21,7 @@ public final class HomepageIntegrationDTO {
             @Size(max = 500) String veranstalter, @Size(max = 3000) String bemerkung,
             @Min(0) Integer anzahlJugendliche, @Min(0) @Max(120) Integer jugendAlterVon,
             @Min(0) @Max(120) Integer jugendAlterBis, @Min(0) Integer anzahlErwachsene,
-            @NotNull @AssertTrue Boolean hausregelnAkzeptiert, @NotNull @AssertTrue Boolean datenschutzGelesen,
+            Boolean hausregelnAkzeptiert, @NotNull @AssertTrue Boolean datenschutzGelesen,
             @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) @Size(max=255) String bankName,
             @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) @Size(max=34) @com.kcserver.core.validation.ValidIban String iban,
             @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) @Pattern(regexp="[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?") String bic,
@@ -52,7 +52,7 @@ public final class HomepageIntegrationDTO {
             String mengeneinheit, String berechnungsart, BigDecimal einzelpreis, List<Long> erforderlicheIds) {}
     public record Katalog(Long konfigurationVersion, String bezeichnung, String mietobjekt,
             String anreisezeit, String abreisezeit, String datenschutzUrl, String hausregelnUrl,
-            boolean teilnehmerPflicht, List<Bereich> bereiche) {}
+            boolean teilnehmerPflicht, List<Bereich> bereiche, boolean hausregelnErforderlich) {}
     public record KalenderAuswahl(@NotBlank @Pattern(regexp = "[0-9]{4}-(0[1-9]|1[0-2])") String monat,
             @NotNull @Positive Long mietbereichId) {}
     public record KalenderBelegung(java.time.LocalDateTime von, java.time.LocalDateTime bis, String status, String buchungsnummer, String mietername) {}

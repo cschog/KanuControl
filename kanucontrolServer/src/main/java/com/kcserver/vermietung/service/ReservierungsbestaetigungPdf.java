@@ -18,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import java.io.*;
 import java.math.*;
-import java.net.URI;
 import java.text.NumberFormat;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
@@ -29,7 +28,7 @@ import java.util.*;
 public class ReservierungsbestaetigungPdf {
     // Fachlich vom Betreiber zugeordnet: EG = 1, OG = 2. Tenant-scoped repository.
     private static final long OG_ID = 2L;
-    private final HomepageAnbindungRepository anbindungen;
+    private final HausregelnService hausregeln;
     private final MietbereichRepository bereiche;
     @org.springframework.beans.factory.annotation.Autowired private VorlagenService vorlagen;
     public VorlagenService.Ergebnis entwurf(Buchung b, VorlagenModell.Vorlage entwurf) {
@@ -52,20 +51,16 @@ public class ReservierungsbestaetigungPdf {
         if (b.getMieter() == null || b.getMietobjekt() == null) throw invalid("Mieter und Mietobjekt fehlen.");
         var p = b.getMieter();
         var datum = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-        var config = anbindungen.findById(b.getMietobjekt().getId()).orElseThrow(() -> invalid("Die Homepage-Integration mit der Hausregeln-URL fehlt."));
-        String url = required(config.getHausregelnUrl(), "Hausregeln-URL in der Homepage-Integration");
-        try {
-            URI uri = URI.create(url);
-            if (!("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
-                    || uri.getHost() == null || uri.getUserInfo() != null) throw new IllegalArgumentException();
-        } catch (IllegalArgumentException e) { throw invalid("Die Hausregeln-URL muss eine gültige HTTP- oder HTTPS-Adresse sein."); }
+        String url = hausregeln.urlFuer(b.getMietobjekt());
         boolean alternativ = b.getBankverbindungAuswahl() == BankverbindungAuswahl.ALTERNATIV;
         var bank = alternativ ? b.getMietobjekt().getBankverbindungAlternativ() : b.getMietobjekt().getBankverbindungPrimaer();
         String bankLabel = alternativ ? "Alternative Bankverbindung" : "Primärbankverbindung";
-        if (bank == null) throw invalid(bankLabel + " fehlt am Mietobjekt.");
+        if (bank == null) throw invalid(bankLabel + " fehlt unter Verwaltung > Bankverbindungen.");
+        if (HausregelnService.fuerDokumentErforderlich(b)) {
         var og = bereiche.findById(OG_ID).orElseThrow(() -> invalid("Der zugeordnete OG-Mietbereich (ID 2) fehlt."));
         if (og.getMietobjekt() == null || !Objects.equals(og.getMietobjekt().getId(), b.getMietobjekt().getId()))
             throw invalid("Für dieses Mietobjekt ist die OG-Zuordnung der Reservierungsvorlage nicht eingerichtet (OG-ID 2).");
+        }
         if (b.getMietbereiche().isEmpty()) throw invalid("Es sind keine Mietbereiche gebucht.");
         for (var position : b.getMietbereiche()) {
             if (position.getVereinbarterPreis() == null || position.getAnzahl() == null || position.getAnzahl() < 1
@@ -84,7 +79,7 @@ public class ReservierungsbestaetigungPdf {
         f.put("buchungsnummer", required(b.getBuchungsnummer(), "Buchungsnummer"));
         f.put("anrede", "Hallo " + (PersonName.vorname(p.getVorname()).isEmpty() ? p.getName().trim() : PersonName.vorname(p.getVorname())) + ",");
         f.put("aufenthalt", "ich danke für die Anmeldung und freue mich, dass ihr vom " + datum.format(b.getAnreise())
-                + " bis " + datum.format(b.getAbreise()) + " unser Bootshaus in Obermaubach nutzen wollt.");
+                + " bis " + datum.format(b.getAbreise()) + " " + b.getMietobjekt().getBezeichnung() + " nutzen wollt.");
         f.put("mietpreissatz", "Die Miete beträgt" + tarif + " " + money(miete) + " €.");
         f.put("anzahlung_text", "Der gewünschte Termin ist für euch reserviert. Mit dieser Reservierungsbestätigung wird eine Anzahlung von " + money(anzahlung) + " € fällig.");
         f.put("restzahlung_text", "Die Restzahlung von " + money(miete.subtract(anzahlung)) + " € und die Kaution von " + money(kaution)
@@ -151,11 +146,37 @@ public class ReservierungsbestaetigungPdf {
             checkboxAppearance(doc, first, inhalt.ogGebucht());
             checkboxAppearance(doc, second, !inhalt.ogGebucht());
             form.flatten(); doc.getDocumentCatalog().setAcroForm(null);
+            if (!inhalt.hausregelnUrl().isBlank()) {
             var link = new PDAnnotationLink();
             link.setRectangle(new PDRectangle(194.04f, doc.getPage(0).getMediaBox().getHeight() - 561, 51.13f, 13));
             var border = new PDBorderStyleDictionary(); border.setWidth(0); link.setBorderStyle(border);
             var action = new PDActionURI(); action.setURI(inhalt.hausregelnUrl()); link.setAction(action);
             doc.getPage(0).getAnnotations().add(link);
+            } else {
+                var tokens = new org.apache.pdfbox.pdfparser.PDFStreamParser(doc.getPage(0)).parse();
+                var kept = new ArrayList<Object>();
+                var block = new ArrayList<Object>();
+                boolean inText = false;
+                for (var token : tokens) {
+                    if (token instanceof org.apache.pdfbox.contentstream.operator.Operator op && "BT".equals(op.getName())) inText = true;
+                    if (inText) block.add(token); else kept.add(token);
+                    if (token instanceof org.apache.pdfbox.contentstream.operator.Operator op && "ET".equals(op.getName())) {
+                        StringBuilder words = new StringBuilder();
+                        for (var item : block) {
+                            if (item instanceof org.apache.pdfbox.cos.COSString str) words.append(str.getString());
+                            if (item instanceof org.apache.pdfbox.cos.COSArray arr)
+                                for (var part : arr) if (part instanceof org.apache.pdfbox.cos.COSString str) words.append(str.getString());
+                        }
+                        if (!words.toString().toLowerCase(Locale.ROOT).contains("hausregeln")) kept.addAll(block);
+                        block.clear(); inText = false;
+                    }
+                }
+                var content = new org.apache.pdfbox.pdmodel.common.PDStream(doc);
+                try (var stream = content.createOutputStream(COSName.FLATE_DECODE)) {
+                    new org.apache.pdfbox.pdfwriter.ContentStreamWriter(stream).writeTokens(kept);
+                }
+                doc.getPage(0).setContents(content);
+            }
             doc.save(out); return out.toByteArray();
         } catch (IOException | IllegalArgumentException e) {
             throw invalid("Die Reservierungsbestätigung konnte nicht erstellt werden. Bitte Vorlage und Sonderzeichen in den Angaben prüfen.");

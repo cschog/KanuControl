@@ -1,0 +1,8 @@
+# Administrator: merge this environment entry into service kcserver in
+# /opt/kanucontrol/docker-compose.yml, then run kc-test-restart.
+# If SPRING_APPLICATION_JSON already exists, merge its contents instead of replacing it.
+# Existing tenant, key hash and electricity binding remain in their current variables.
+services:
+  kcserver:
+    environment:
+      SPRING_APPLICATION_JSON: '{"kc":{"meter-import":{"meters":{"2":"12863","3":"3"}}}}'

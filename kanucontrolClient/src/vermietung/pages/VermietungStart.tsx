@@ -42,7 +42,7 @@ const VermietungStart = () => {
           <ModuleButton
             label="Abrechnung"
             moduleType={moduleTypeMap.abrechnung}
-            onClick={() => navigate("/vermietung/abrechnung")}
+            onClick={() => navigate("/vermietung/abrechnung?status=ABRECHENBAR")}
           />
         </Grid>
 

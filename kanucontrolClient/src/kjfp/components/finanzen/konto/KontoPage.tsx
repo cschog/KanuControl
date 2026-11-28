@@ -280,7 +280,7 @@ export default function KontoPage({ veranstaltungId }: Props) {
     >
       {/* HEADER */}
 
-      <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} mb={2}>
         <Typography variant="h5">Konten-Verwaltung</Typography>
 
         <Typography
@@ -334,7 +334,7 @@ export default function KontoPage({ veranstaltungId }: Props) {
               </Stack>
 
               {!row.system && (
-                <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+                <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mt: 1 }}>
                   <Button size="small" variant="outlined" onClick={() => openAssignDialog(row.id)}>
                     + Teilnehmer
                   </Button>

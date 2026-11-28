@@ -21,6 +21,7 @@ import java.util.*;
 @Service @Transactional @RequiredArgsConstructor
 public class HomepageIntegrationService {
     private final HomepageAnbindungRepository anbindungen;
+    private final HausregelnService hausregeln;
     private final HomepageAnfrageRepository anfragen;
     private final BuchungRepository buchungen;
     private final BuchungService buchungService;
@@ -57,7 +58,7 @@ public class HomepageIntegrationService {
                 .toList();
         return new Katalog(config.getVersion(), config.getBezeichnung(), objekt.getBezeichnung(),
                 objekt.getAnreisezeit().toString(), objekt.getAbreisezeit().toString(),
-                config.getDatenschutzUrl(), config.getHausregelnUrl(), config.isTeilnehmerPflicht(), bereiche);
+                config.getDatenschutzUrl(), hausregeln.urlFuer(objekt), config.isTeilnehmerPflicht(), bereiche, objekt.isHausregelnErforderlich());
     }
 
     @Transactional(readOnly = true)
@@ -105,6 +106,8 @@ public class HomepageIntegrationService {
         if (!Objects.equals(config.getVersion(), dto.konfigurationVersion())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Die Formularhinweise wurden geändert. Bitte das Formular neu laden und die aktuellen Hinweise prüfen.");
         }
+        if (config.getMietobjekt().isHausregelnErforderlich() && !Boolean.TRUE.equals(dto.hausregelnAkzeptiert()))
+            throw new IllegalArgumentException("Bitte den Hausregeln zustimmen.");
         pruefeAuswahl(config, dto.auswahl());
         BuchungDTO buchung = new BuchungDTO();
         buchung.setAnzahlJugendliche(dto.anzahlJugendliche());
@@ -170,8 +173,10 @@ public class HomepageIntegrationService {
         HomepageAnfrage protokoll = new HomepageAnfrage();
         protokoll.setMietobjektId(id); protokoll.setAnfrageId(dto.anfrageId().toString());
         protokoll.setPayloadHash(hash); protokoll.setAntwortJson(json(antwort)); protokoll.setCreatedAt(Instant.now());
-        protokoll.setHinweisStand("Version " + config.getVersion() + "\nHausregeln: " + config.getHausregelnUrl()
-                + "\nDatenschutz: " + config.getDatenschutzUrl() + "\nAkzeptiert bzw. zur Kenntnis genommen beim Absenden.");
+        protokoll.setHinweisStand("Version " + config.getVersion() + "\nHausregeln erforderlich: " + config.getMietobjekt().isHausregelnErforderlich()
+                + "\nHausregeln akzeptiert: " + Boolean.TRUE.equals(dto.hausregelnAkzeptiert())
+                + "\nHausregeln: " + hausregeln.urlFuer(config.getMietobjekt())
+                + "\nDatenschutz: " + config.getDatenschutzUrl() + "\nDatenschutz zur Kenntnis genommen beim Absenden.");
         anfragen.saveAndFlush(protokoll);
         return antwort;
     }

@@ -1,3 +1,4 @@
+import { buchungsjahr } from "@/vermietung/utils/jahresmiete";
 import Altanfragen from "@/vermietung/components/buchung/Altanfragen";
 import { formatPersonName } from "@/core/utils/personName";
 import AblesungBestaetigungDialog from "@/vermietung/components/buchung/AblesungBestaetigungDialog";
@@ -26,7 +27,7 @@ import { useBackNavigation } from "@/core/context/BackNavigationContext";
 import type { Buchungsquelle } from "@/vermietung/enums/Buchungsquelle";
 import { BUCHUNGSSTATUS_LABELS } from "@/vermietung/enums/Buchungsstatus";
 import type { Buchungsstatus } from "@/vermietung/enums/Buchungsstatus";
-import Buchungskalender from "@/vermietung/components/buchung/Buchungskalender";
+import Buchungskalender, { type KalenderZustand } from "@/vermietung/components/buchung/Buchungskalender";
 
 const BuchungenView = () => {
  const {
@@ -58,6 +59,9 @@ const BuchungenView = () => {
   const [filterJahr, setFilterJahr] = useState<number | "">("");
   const [filterStatus, setFilterStatus] = useState<Buchungsstatus | "ALLE">(mieterIdFilter || veranstalterIdFilter ? "ALLE" : "ABRECHENBAR");
   const [ansicht, setAnsicht] = useState<"LISTE" | "KALENDER">("LISTE");
+  const [kalenderStatus,setKalenderStatus] = useState<Buchungsstatus | "ALLE">("ALLE");
+  const [kalenderZustand,setKalenderZustand] = useState<KalenderZustand>();
+  const aktuellerStatus = ansicht === "KALENDER" ? kalenderStatus : filterStatus;
 
   const [showForm, setShowForm] = useState(false);
   const [initialZeitraum, setInitialZeitraum] = useState<{ anreiseDatum: string; abreiseDatum: string } | null>(null);
@@ -355,13 +359,13 @@ const handleReopen = async (sendEmail = false, fingerprint?: string) => {
   }, [mietobjekt, filterInitialisiert]);
 
   const buchungsjahre = [...new Set(
-    buchungen.map((buchung) => Number(buchung.anreise.slice(0, 4)))
+    buchungen.map((buchung) => buchungsjahr(buchung))
       .filter((jahr) => Number.isInteger(jahr) && jahr > 0),
   )].sort((a, b) => b - a);
 
   const gefilterteBuchungen = buchungen.filter((buchung) => {
     const passtZumMietobjekt = filterMietobjektId === "" || buchung.mietobjektId === filterMietobjektId;
-    const passtZumStatus = filterStatus === "ALLE" || buchung.status === filterStatus;
+    const passtZumStatus = aktuellerStatus === "ALLE" || buchung.status === aktuellerStatus;
     return (mieterIdFilter === null || buchung.mieterId === mieterIdFilter) && (veranstalterIdFilter === null || buchung.veranstalterVereinId === veranstalterIdFilter) && passtZumMietobjekt && passtZumStatus;
   });
 
@@ -406,7 +410,7 @@ if (showForm) {
         onBack={handleBack}
         onOpenFinanzen={() => {
           if (!selectedBuchung) return;
-          const params = new URLSearchParams({ buchungId: String(selectedBuchung.id), jahr: selectedBuchung.anreise?.slice(0, 4) || "ALLE" });
+          const params = new URLSearchParams({ buchungId: String(selectedBuchung.id), jahr: String(buchungsjahr(selectedBuchung)) });
           navigate(`/vermietung/abrechnung?${params.toString()}`, {
             state: {
               returnTo: `${location.pathname}${location.search}`,
@@ -530,8 +534,8 @@ if (showForm) {
             select
             size="small"
             label="Status"
-            value={filterStatus}
-            onChange={(event) => setFilterStatus(event.target.value as Buchungsstatus | "ALLE")}
+            value={aktuellerStatus}
+            onChange={(event) => (ansicht === "KALENDER" ? setKalenderStatus : setFilterStatus)(event.target.value as Buchungsstatus | "ALLE")}
             sx={{ width: { xs: "100%", sm: 230 } }}
           >
             <MenuItem value="ALLE">Alle Status</MenuItem>
@@ -571,7 +575,7 @@ if (showForm) {
       </Box>
 
       {/* Tabelle unterhalb des Headers */}
-      <Tabs value={ansicht} onChange={(_, value) => setAnsicht(value)} sx={{ mb: 2 }}>
+      <Tabs value={ansicht} onChange={(_, value) => { setAnsicht(value); if (value === "KALENDER") setKalenderStatus("ALLE"); }} sx={{ mb: 2 }}>
         <Tab value="LISTE" label="Liste" />
         <Tab value="KALENDER" label="Kalender" />
       </Tabs>
@@ -580,7 +584,7 @@ if (showForm) {
         <BuchungTable
           showMietobjekt={filterMietobjektId === ""}
           data={filteredBuchungen.filter((buchung) =>
-            filterJahr === "" || Number(buchung.anreise.slice(0, 4)) === filterJahr,
+            filterJahr === "" || buchungsjahr(buchung) === filterJahr,
           )}
           selectedId={selectedId}
           onSelect={handleSelect}
@@ -589,6 +593,8 @@ if (showForm) {
         />
       ) : (
         <Buchungskalender
+          zustand={kalenderZustand}
+          onZustandChange={setKalenderZustand}
           objekte={mietobjekte.filter(o => filterMietobjektId === "" || o.id === filterMietobjektId)}
           buchungen={filteredBuchungen}
           onSelect={(buchung) => void handleSelect(buchung)}

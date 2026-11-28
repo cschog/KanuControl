@@ -10,6 +10,11 @@ import java.util.List;
 import java.util.Optional;
 
 public interface BuchungRepository extends JpaRepository<Buchung, Long> {
+    List<Buchung> findByAbreiseLessThanEqual(LocalDateTime stichtag);
+
+    List<Buchung> findByMietobjektIdAndStatusIn(Long mietobjektId, Collection<Buchungsstatus> status);
+    Optional<Buchung> findByMietverhaeltnisIdAndMietjahr(Long mietverhaeltnisId,Integer mietjahr);
+    List<Buchung> findByMietverhaeltnisIdOrderByMietjahrDesc(Long mietverhaeltnisId);
     @org.springframework.data.jpa.repository.Query("""
     select distinct b from Buchung b join fetch b.mietbereiche p join fetch p.mietbereich
     where b.status in :status and b.anreise < :bis and b.abreise > :von and b.mietobjekt.id in :objekte
@@ -23,7 +28,8 @@ public interface BuchungRepository extends JpaRepository<Buchung, Long> {
     @org.springframework.data.jpa.repository.Query("""
     select distinct b from Buchung b
     join fetch b.mieter join fetch b.mietobjekt left join fetch b.mietbereiche
-    where b.anreise >= :von and b.anreise < :bis
+    where (b.anreise >= :von and b.anreise < :bis)
+       or (year(b.abreise) >= 2999 and b.anreise < :bis)
     """)
     java.util.List<Buchung> findForFinanceDashboard(
         @org.springframework.data.repository.query.Param("von") java.time.LocalDateTime von,

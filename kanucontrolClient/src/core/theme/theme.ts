@@ -27,6 +27,18 @@ const theme = createTheme({
   },
 
   components: {
+    MuiButton: {
+      styleOverrides: { root: { "@media (max-width: 599.95px)": { minHeight: 44, overflowWrap: "anywhere" } } },
+    },
+    MuiIconButton: {
+      styleOverrides: { root: { "@media (max-width: 599.95px)": { minWidth: 44, minHeight: 44 } } },
+    },
+    MuiChip: {
+      styleOverrides: { clickable: { "@media (max-width: 599.95px)": { minHeight: 44, height: "auto", "& .MuiChip-label": { whiteSpace: "normal", overflowWrap: "anywhere", paddingBlock: 4 } } } },
+    },
+    MuiInputBase: {
+      styleOverrides: { input: { "@media (max-width: 599.95px)": { fontSize: "16px" } } },
+    },
     MuiAccordion: {
       styleOverrides: {
         root: {

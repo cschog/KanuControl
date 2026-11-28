@@ -1,3 +1,4 @@
+import BuchungspufferVerwaltung from "./BuchungspufferVerwaltung";
 import { useEffect, useState } from "react";
 import { Alert, Box, Button, Checkbox, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
   FormControlLabel, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
@@ -136,7 +137,7 @@ export default function SperrzeitenVerwaltung() {
       <TextField select label="Mietobjekt" value={selected} onChange={e => setSelected(Number(e.target.value))}>
         {objekte.map(o => <MenuItem key={o.id} value={o.id}>{o.bezeichnung}</MenuItem>)}
       </TextField>
-      {selected !== "" && <Verwaltung key={selected} objektId={selected} />}
+      {selected !== "" && <><BuchungspufferVerwaltung key={`puffer-${selected}`} objektId={selected}/><Verwaltung key={selected} objektId={selected} /></>}
     </>}
   </Stack>;
 }

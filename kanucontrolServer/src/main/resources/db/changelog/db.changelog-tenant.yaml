@@ -367,3 +367,31 @@ databaseChangeLog:
   - include:
       file: changes/20261119-02-jahresabrechnung.xml
       relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261120-01-flexible-vermietung.xml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261120-02-zentrale-bankverbindungen.xml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261120-03-hausregeln.xml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261120-04-zentrale-hausregeln.xml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261123-01-extra-reinigung.xml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261123-02-buchungspuffer.xml
+      relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261125-01-kautionsbehandlung.xml
+      relativeToChangelogFile: true

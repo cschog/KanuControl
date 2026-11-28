@@ -16,7 +16,8 @@ public class MeterImportService {
         this.dataSource = dataSource; this.config = config;
     }
     public MeterImportController.Result ingest(MeterImportController.Reading r) throws SQLException {
-        if (!config.configured() || !config.getTenant().equals(r.tenant()) || !config.getMeterId().equals(r.meterId()))
+        String meterNumber = config.authorizedMeterNumber(r.meterId());
+        if (!config.configured() || !config.getTenant().equals(r.tenant()) || meterNumber == null)
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Import binding mismatch");
         Instant time = r.measuredAt().toInstant();
         if (time.getNano() != 0 || time.isAfter(Instant.now().plusSeconds(300)))
@@ -27,10 +28,19 @@ public class MeterImportService {
             c.setAutoCommit(false);
             try {
                 // Lock the bound meter for a stable identity while inserting. Never accept an ID alone.
-                try (var s = c.prepareStatement("SELECT id FROM " + schema + "zaehler WHERE id=? AND zaehlernummer=? AND aktiv=true AND verbrauchsart='STROM' AND mengeneinheit='kWh' FOR SHARE")) {
-                    s.setLong(1, config.getMeterId()); s.setString(2, config.getMeterNumber());
+                try (var s = c.prepareStatement("SELECT verbrauchsart,mengeneinheit FROM " + schema + "zaehler WHERE id=? AND zaehlernummer=? AND aktiv=true FOR SHARE")) {
+                    s.setLong(1, r.meterId()); s.setString(2, meterNumber);
                     try (var rs = s.executeQuery()) {
-                        if (!rs.next()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Bound active electricity meter not found");
+                        if (!rs.next()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Bound active meter not found");
+                        String expectedUnit = switch (rs.getString(1) == null ? "" : rs.getString(1)) {
+                            case "STROM" -> "kWh";
+                            case "GAS", "WASSER" -> "m³";
+                            default -> null;
+                        };
+                        if (expectedUnit == null || !expectedUnit.equals(rs.getString(2)))
+                            throw new ResponseStatusException(HttpStatus.CONFLICT, "Unsupported meter type or unit configuration");
+                        if (!expectedUnit.equals(r.unit()))
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unit does not match meter configuration");
                     }
                 }
                 String sql = "INSERT INTO " + schema + "zaehlerstand (zaehler_id,ablesedatum,zaehlerstand,bemerkung,import_messzeit,created_at,created_by,last_modified_at,last_modified_by) "

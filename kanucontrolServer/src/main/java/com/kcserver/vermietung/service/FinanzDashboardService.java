@@ -58,10 +58,19 @@ public class FinanzDashboardService {
             if(move.getDatum().isAfter(stand)) continue;
             BigDecimal value=revenue(move); var booking=move.getBuchung();
             if (booking.getAnreise() == null) continue;
-            if(move.getKategorie()==Finanzkategorie.MIETE || move.getKategorie()==Finanzkategorie.ANZAHLUNG)
+            boolean laufendeJahresmiete=Jahresmietlogik.jahresmiete(booking)&&booking.isUnbefristet();
+            if((move.getKategorie()==Finanzkategorie.MIETE || move.getKategorie()==Finanzkategorie.ANZAHLUNG) && (!laufendeJahresmiete || move.getDatum().getYear()==jahr))
                 bezahlt.merge(booking.getId(),value,BigDecimal::add);
             if(move.getKategorie()==Finanzkategorie.VERBRAUCHSKOSTEN)
                 verbrauchBezahlt.merge(booking.getId(),value,BigDecimal::add);
+            if(laufendeJahresmiete){
+                if(move.getKategorie()==Finanzkategorie.MIETE || move.getKategorie()==Finanzkategorie.ANZAHLUNG){
+                    int zahljahr=move.getDatum().getYear(),monatIndex=move.getDatum().getMonthValue()-1;
+                    if(zahljahr==jahr-1)vorher[monatIndex]=vorher[monatIndex].add(value);
+                    if(zahljahr==jahr){monat[monatIndex]=monat[monatIndex].add(value);jahreswerte.merge(booking.getId(),value,BigDecimal::add);details.put(booking.getId(),booking);quellen.merge(booking.getBuchungsquelle().name(),value,BigDecimal::add);}
+                }
+                continue;
+            }
             // Bei abgeschlossenen Buchungen zählt der finale Buchungsbetrag
             // unten als Umsatz. Zahlungsvorgänge dienen hier nur zum Ermitteln
             // des offenen Saldos und dürfen nicht zusätzlich Umsatz erzeugen.
@@ -76,12 +85,12 @@ public class FinanzDashboardService {
         }
         var snapshots=costs.stream().collect(Collectors.groupingBy(c->c.getBuchung().getId(),Collectors.reducing(BigDecimal.ZERO,BuchungVerbrauchskosten::getKosten,BigDecimal::add)));
         for (var booking : bookings) {
-            if (booking.getStatus() != Buchungsstatus.ABGESCHLOSSEN || booking.getAnreise() == null) continue;
+            if (booking.getStatus() != Buchungsstatus.ABGESCHLOSSEN || booking.getAnreise() == null || Jahresmietlogik.jahresmiete(booking)&&booking.isUnbefristet()) continue;
             int mietjahr=booking.getAnreise().getYear();
             if (mietjahr != jahr && mietjahr != jahr-1) continue;
             BigDecimal rent=booking.getMietbereiche().stream().map(BuchungPreiskalkulation::preis).reduce(BigDecimal.ZERO,BigDecimal::add)
                     .subtract(BuchungPreiskalkulation.rabatt(booking)).max(BigDecimal.ZERO);
-            BigDecimal finalAmount=rent.add(Zahlungsplan.ohneAbrechnung(booking)?BigDecimal.ZERO:snapshots.getOrDefault(booking.getId(),BigDecimal.ZERO)).add(EntschaedigungPositionService.sum(booking));
+            BigDecimal finalAmount=rent.add(Zahlungsplan.ohneAbrechnung(booking)?BigDecimal.ZERO:snapshots.getOrDefault(booking.getId(),BigDecimal.ZERO)).add(EntschaedigungPositionService.sum(booking)).add(Zahlungsplan.ohneAbrechnung(booking)||booking.getExtraReinigungBetrag()==null?BigDecimal.ZERO:booking.getExtraReinigungBetrag());
             int month=booking.getAnreise().getMonthValue()-1;
             if (mietjahr == jahr-1) {
                 vorher[month]=vorher[month].add(finalAmount);
@@ -95,6 +104,12 @@ public class FinanzDashboardService {
         int unbefristet=0;
         BigDecimal forecastOpen=BigDecimal.ZERO;
         for(var booking:bookings) {
+            if(Jahresmietlogik.jahresmiete(booking)&&booking.isUnbefristet()&&booking.getAnreise()!=null&&booking.getAnreise().getYear()<=jahr
+                && Set.of(Buchungsstatus.RESERVIERT,Buchungsstatus.BESTAETIGT,Buchungsstatus.ABRECHENBAR,Buchungsstatus.ABGESCHLOSSEN).contains(booking.getStatus())){
+                BigDecimal due=BuchungPreiskalkulation.miete(booking).subtract(bezahlt.getOrDefault(booking.getId(),BigDecimal.ZERO)).max(BigDecimal.ZERO);
+                if(due.signum()>0){offen.put(booking.getId(),due);details.put(booking.getId(),booking);forecastOpen=forecastOpen.add(due);}
+                continue;
+            }
             if(booking.getAnreise()==null || booking.getAnreise().getYear()!=jahr ||
                 !Set.of(Buchungsstatus.RESERVIERT,Buchungsstatus.BESTAETIGT,Buchungsstatus.ABRECHENBAR,Buchungsstatus.ABGESCHLOSSEN).contains(booking.getStatus())) continue;
             if(booking.isUnbefristet()) {unbefristet++; continue;}
@@ -102,7 +117,7 @@ public class FinanzDashboardService {
                     .subtract(BuchungPreiskalkulation.rabatt(booking)).max(BigDecimal.ZERO);
             BigDecimal due=rent.subtract(bezahlt.getOrDefault(booking.getId(),BigDecimal.ZERO)).max(BigDecimal.ZERO)
                     .add((Zahlungsplan.ohneAbrechnung(booking)?BigDecimal.ZERO:snapshots.getOrDefault(booking.getId(),BigDecimal.ZERO))
-                        .add(EntschaedigungPositionService.sum(booking)).subtract(verbrauchBezahlt.getOrDefault(booking.getId(),BigDecimal.ZERO)).max(BigDecimal.ZERO));
+                        .add(EntschaedigungPositionService.sum(booking)).add(Zahlungsplan.ohneAbrechnung(booking)||booking.getExtraReinigungBetrag()==null?BigDecimal.ZERO:booking.getExtraReinigungBetrag()).subtract(verbrauchBezahlt.getOrDefault(booking.getId(),BigDecimal.ZERO)).max(BigDecimal.ZERO));
             if(due.signum()>0) {
                 offen.put(booking.getId(),due);
                 details.put(booking.getId(),booking);

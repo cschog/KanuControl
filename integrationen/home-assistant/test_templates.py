@@ -77,3 +77,20 @@ terminal = repeat['until'][0]['value_template']
 for status, attempt, done in [(0,1,False),(503,1,False),(429,1,False),(401,1,True),(409,1,True),(201,1,True),(200,1,True),(0,3,True)]:
     assert env.from_string(terminal).render(import_response={'status':status},repeat={'index':attempt}) == done
 print('YAML, all template syntax, 12 sensor cases, payload and 8 retry cases passed.')
+
+volume_package = yaml.load(Path(__file__).with_name('kanucontrol_volume_meters.yaml').read_text(), Loader=Loader)
+check_syntax(volume_package)
+for volume in volume_package['automation']:
+    assert volume['initial_state'] is False
+    actions = volume['actions']
+    for unit, expected in [('m³', True), ('kWh', False), ('m3', False)]:
+        context = dict(states=States('22968.059',0), source_sensor='sensor.test',
+                       state_attr=lambda entity, attribute: unit, max_sensor_age_seconds=300,
+                       target_tenant='ekc_eschweilerkanuclub', target_meter_id=2)
+        context['source_reading'] = env.from_string(actions[0]['variables']['source_reading']).render(context)
+        assert (not env.from_string(actions[1]['if'][0]['value_template']).render(context)) == expected
+        if expected:
+            result = env.from_string(actions[3]['variables']['reading_payload']).render(context)
+            if isinstance(result,str): result=json.loads(result)
+            assert result['value'] == 22968.059 and result['unit'] == 'm³'
+print('Gas and water YAML, templates, exact units and unchanged volume payload passed.')

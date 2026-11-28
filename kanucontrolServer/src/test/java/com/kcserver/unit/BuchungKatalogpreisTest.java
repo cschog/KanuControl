@@ -30,6 +30,49 @@ class BuchungKatalogpreisTest {
  }
  void katalog(String value){var p=new Mietpreis();p.setPreis(new BigDecimal(value));when(prices.findFirstByMietbereichIdAndBuchungsquelleAndGueltigAbLessThanEqualOrderByGueltigAbDesc(3L,Buchungsquelle.DIREKT,LocalDate.of(2026,7,10))).thenReturn(Optional.of(p));}
  void aktivieren(){dto.setMietpreiseNeuBerechnen(true);dto.setMietpreisStichtag(LocalDate.of(2026,7,10));}
+ @Test void speichernBewahrtHausregelStandDerBuchung(){
+  obj.setHausregelnErforderlich(false);service.update(24L,dto);assertTrue(b.isHausregelnErforderlich());
+  b.setHausregelnErforderlich(false);obj.setHausregelnErforderlich(true);service.update(24L,dto);assertFalse(b.isHausregelnErforderlich());
+ }
+ @Test void abgeschlosseneJahresmieteGibtKeinenBestandFrei(){
+  b.setStatus(Buchungsstatus.BESTAETIGT);b.setAbreise(LocalDateTime.of(3000,12,31,14,0));dto.setUnbefristet(true);dto.setAbreise(null);area.setBestand(1);position.setBerechnungsart(Berechnungsart.GANZJAEHRIG);
+  var alt=new Buchung();alt.setId(99L);alt.setMietobjekt(obj);alt.setStatus(Buchungsstatus.ABGESCHLOSSEN);alt.setBuchungsquelle(Buchungsquelle.DIREKT);alt.setAbreise(b.getAbreise());
+  var p=new BuchungMietbereich();p.setBuchung(alt);p.setMietbereich(area);p.setAnzahl(1);p.setBerechnungsart(Berechnungsart.GANZJAEHRIG);alt.getMietbereiche().add(p);
+  when(bookings.findByStatusInAndAnreiseLessThanAndAbreiseGreaterThanAndIdNot(anyCollection(),any(),any(),eq(24L))).thenReturn(List.of(alt));
+  assertTrue(assertThrows(IllegalArgumentException.class,()->service.update(24L,dto)).getMessage().contains("Nicht genügend Bestand"));
+ }
+ @Test void extraReinigungWirdGespeichertGeaendertUndEntfernt(){
+  dto.setAbrechnungRevision(b.getAbrechnungRevision());dto.setExtraReinigungBetrag(new BigDecimal("30.00"));
+  assertEquals(new BigDecimal("30.00"),service.update(24L,dto).getExtraReinigungBetrag());
+  dto.setAbrechnungRevision(b.getAbrechnungRevision());dto.setExtraReinigungBetrag(new BigDecimal("47.85"));
+  assertEquals(new BigDecimal("47.85"),service.update(24L,dto).getExtraReinigungBetrag());
+  dto.setAbrechnungRevision(b.getAbrechnungRevision());dto.setExtraReinigungBetrag(null);
+  assertNull(service.update(24L,dto).getExtraReinigungBetrag());
+ }
+ @Test void extraReinigungPrueftBetragUndRevision(){
+  dto.setExtraReinigungBetrag(new BigDecimal("30.00"));
+  assertThrows(IllegalArgumentException.class,()->service.update(24L,dto));
+  dto.setAbrechnungRevision(b.getAbrechnungRevision());
+  for(var wert:List.of("0","-1","1.234","10000000000")){
+   dto.setExtraReinigungBetrag(new BigDecimal(wert));
+   assertThrows(IllegalArgumentException.class,()->service.update(24L,dto));
+  }
+ }
+ @Test void manuelleSperrueberschreibungWirdImSpeicherpfadGeprueft(){
+  var andere=new Buchung();andere.setId(99L);andere.setBuchungsnummer("2026-099");andere.setMietobjekt(obj);andere.setStatus(Buchungsstatus.BESTAETIGT);andere.setAnreise(b.getAnreise().minusDays(2));andere.setAbreise(b.getAnreise().minusHours(1));andere.setPufferNachStunden(24);
+  when(bookings.findByMietobjektIdAndStatusIn(eq(7L),any())).thenReturn(List.of(andere));
+  assertThrows(IllegalArgumentException.class,()->service.update(24L,dto));
+  dto.setPufferFreigabe(Buchungspuffer.pruefung(b,List.of(andere)).pruefsumme());
+  assertDoesNotThrow(()->service.update(24L,dto));assertNotNull(b.getPufferFreigabe());
+ }
+ @Test void pufferFreigabeHebtBestandspruefungNichtAuf(){
+  b.setStatus(Buchungsstatus.BESTAETIGT);area.setBestand(1);
+  var andere=new Buchung();andere.setId(99L);andere.setMietobjekt(obj);andere.setStatus(Buchungsstatus.BESTAETIGT);andere.setAnreise(b.getAnreise());andere.setAbreise(b.getAbreise());
+  var p=new BuchungMietbereich();p.setBuchung(andere);p.setMietbereich(area);p.setAnzahl(1);andere.getMietbereiche().add(p);
+  when(bookings.findByStatusInAndAnreiseLessThanAndAbreiseGreaterThanAndIdNot(any(),any(),any(),eq(24L))).thenReturn(List.of(andere));
+  dto.setPufferFreigabe("beliebig");
+  assertTrue(assertThrows(IllegalArgumentException.class,()->service.update(24L,dto)).getMessage().contains("Nicht genügend Bestand"));
+ }
  @Test void normalSpeichernBewahrtExcelPauschale(){
   service.update(24L,dto);assertEquals(new BigDecimal("900.00"),position.getVereinbarterPreis());assertEquals(Berechnungsart.BUCHUNG,position.getBerechnungsart());assertEquals(new BigDecimal("450.00"),BuchungPreiskalkulation.miete(b));verifyNoInteractions(prices);
  }
@@ -48,5 +91,14 @@ class BuchungKatalogpreisTest {
  }
  @Test void stornoErlaubtKeinePreisneuberechnung(){
   aktivieren();b.setStatus(Buchungsstatus.STORNIERT);assertThrows(IllegalArgumentException.class,()->service.update(24L,dto));verifyNoInteractions(prices);verify(bookings,never()).flush();
+ }
+ @Test void jahresmieteVerwendetJahresbeginnUndBewahrtSpaeterDenSnapshot(){
+  b.setMietjahr(2026);b.setAnreise(LocalDateTime.of(2026,1,1,0,0));b.setAbreise(LocalDateTime.of(2027,1,1,0,0));
+  dto.setAnreise(b.getAnreise());dto.setAbreise(b.getAbreise());area.setBerechnungsart(Berechnungsart.GANZJAEHRIG);aktivieren();
+  var preis=new Mietpreis();preis.setPreis(new BigDecimal("300.00"));
+  when(prices.findFirstByMietbereichIdAndBuchungsquelleAndGueltigAbLessThanEqualOrderByGueltigAbDesc(3L,Buchungsquelle.DIREKT,LocalDate.of(2026,1,1))).thenReturn(Optional.of(preis));
+  service.update(24L,dto);assertEquals(new BigDecimal("300.00"),position.getVereinbarterPreis());
+  clearInvocations(prices);preis.setPreis(new BigDecimal("320.00"));dto.setMietpreiseNeuBerechnen(false);service.update(24L,dto);
+  assertEquals(new BigDecimal("300.00"),position.getVereinbarterPreis());verifyNoInteractions(prices);
  }
 }

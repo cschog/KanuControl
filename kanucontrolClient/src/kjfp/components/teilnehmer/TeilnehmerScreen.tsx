@@ -426,6 +426,38 @@ export default function TeilnehmerScreen() {
     return <Typography align="center">Keine aktive Veranstaltung</Typography>;
   }
 
+  const roleWarningDialog = (
+      <Dialog open={roleWarningOpen} onClose={cancelRoleChange}>
+        <DialogTitle>Mitarbeiterrolle ändern?</DialogTitle>
+
+        <DialogContent>
+          <Typography>{participantText} ist jünger als 21 Jahre.</Typography>
+
+          <Typography sx={{ mt: 1 }}>
+            Wenn{" "}
+            {geschlecht === "W"
+              ? "sie als Mitarbeiterin"
+              : geschlecht === "M"
+                ? "er als Mitarbeiter"
+                : "die Person als Mitarbeitende"}{" "}
+            geführt wird, werden weniger Zuschüsse bewilligt.
+          </Typography>
+
+          <Typography sx={{ mt: 1, fontWeight: 600 }}>
+            Möchtest du {pronounText} trotzdem als {employeeText} setzen?
+          </Typography>
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={cancelRoleChange}>Abbrechen</Button>
+
+          <Button variant="contained" color="warning" onClick={confirmRoleChange}>
+            Trotzdem Mitarbeiter
+          </Button>
+        </DialogActions>
+      </Dialog>
+  );
+
   /* =========================================================
      MOBILE
      ========================================================= */
@@ -451,6 +483,7 @@ export default function TeilnehmerScreen() {
         <Box
           sx={{
             display: "flex",
+            flexDirection: "column",
             gap: 1,
             alignItems: "stretch",
           }}
@@ -536,7 +569,6 @@ export default function TeilnehmerScreen() {
                   columns={teilnehmerAvailableColumns}
                   resetSelectionTrigger={resetLeftSelection}
                   loading={false}
-                  height={window.innerHeight - 390}
                   mobileRenderRow={(row) => {
                     const marker = getStatusMarker(row.dataStatus);
 
@@ -563,7 +595,7 @@ export default function TeilnehmerScreen() {
                             />
                           )}
 
-                          <Typography fontWeight={600}>
+                          <Typography fontWeight={600} sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
                             {formatPersonName(row.name, row.vorname)}
                           </Typography>
                         </Box>
@@ -586,7 +618,6 @@ export default function TeilnehmerScreen() {
                   columns={assignedColumns}
                   resetSelectionTrigger={resetRightSelection}
                   loading={false}
-                  height={window.innerHeight - 390}
                   mobileRenderRow={(row) => {
                     const marker = getStatusMarker(row.person?.dataStatus);
 
@@ -613,11 +644,11 @@ export default function TeilnehmerScreen() {
                             />
                           )}
 
-                          <Typography fontWeight={600}>
+                          <Typography fontWeight={600} sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
                             {formatPersonName(row.person?.name, row.person?.vorname)}
                           </Typography>
                           {gemeinsameAnsicht && active.kjfpAktiv && (
-                            <Chip size="small" label={row.kjfpZugeordnet ? "KJFP" : "Allgemein"} variant={row.kjfpZugeordnet ? "filled" : "outlined"} onClick={() => assignedColumns && setTeilnehmerKjfpZuordnung(active.id, row.id, !row.kjfpZugeordnet).then(load).catch((e: unknown) => setError(getApiErrorMessage(e)))} />
+                            <Chip size="small" label={row.kjfpZugeordnet ? "KJFP" : "Allgemein"} variant={row.kjfpZugeordnet ? "filled" : "outlined"} onClick={(event) => { event.stopPropagation(); setTeilnehmerKjfpZuordnung(active.id, row.id, !row.kjfpZugeordnet).then(load).catch((e: unknown) => setError(getApiErrorMessage(e))); }} />
                           )}
                         </Box>
 
@@ -646,14 +677,15 @@ export default function TeilnehmerScreen() {
 
                           <Chip
                             size="small"
+                            aria-label={row.rolle === "L" ? "Veranstaltungsleitung" : row.rolle === "M" ? "Mitarbeiterrolle entfernen" : "Als Mitarbeiter setzen"}
                             label={row.rolle === "L" ? "L" : row.rolle === "M" ? "M" : "+"}
                             color={row.rolle === "L" ? "secondary" : "default"}
                             variant={row.rolle === "L" ? "filled" : "outlined"}
-                            onClick={() => !gemeinsameAnsicht && handleRoleChange(row.rolle ?? null, row.personId)}
+                            onClick={(event) => { event.stopPropagation(); if (!gemeinsameAnsicht) handleRoleChange(row.rolle ?? null, row.personId); }}
                             sx={{
                               fontWeight: 700,
-                              minWidth: 34,
-                              height: 24,
+                              minWidth: 44,
+                              height: 44,
                               cursor: row.rolle === "L" ? "default" : "pointer",
                               opacity: row.rolle === "L" ? 0.9 : 1,
                             }}
@@ -668,76 +700,32 @@ export default function TeilnehmerScreen() {
             </Paper>
           </Box>
 
-          {/* ACTION RAIL */}
-
-          <Box
-            sx={{
-              width: 72,
-              display: "flex",
-              flexDirection: "column",
-              gap: 2,
-            }}
+          {/* Mobile Aktionen bleiben ohne seitlichen Platzverlust erreichbar. */}
+          <Paper
+            elevation={3}
+            sx={{ position: "sticky", bottom: 0, zIndex: 2, p: 1, display: "flex", flexDirection: "column", gap: 1 }}
           >
             <Button
               variant="contained"
               color={mobileMode === "available" ? "primary" : "error"}
               onClick={handleMobileAction}
               disabled={mobileMode === "available" ? !selAvailable.length : !selAssigned.length}
-              sx={{
-                minWidth: 0,
-
-                width: 72,
-                height: 88,
-
-                borderRadius: radius.dialog,
-
-                boxShadow: 3,
-
-                opacity:
-                  mobileMode === "available"
-                    ? selAvailable.length
-                      ? 1
-                      : 0.5
-                    : selAssigned.length
-                      ? 1
-                      : 0.5,
-              }}
             >
-              {mobileMode === "available" ? (
-                <ArrowForwardIcon
-                  sx={{
-                    fontSize: 42,
-                  }}
-                />
-              ) : (
-                <ArrowBackIcon
-                  sx={{
-                    fontSize: 42,
-                  }}
-                />
-              )}
+              {mobileMode === "available"
+                ? `${selAvailable.length} Personen hinzufügen`
+                : `${selAssigned.length} Teilnehmer entfernen`}
             </Button>
-
             <Button
               variant="outlined"
               onClick={() => setMobileMode((m) => (m === "available" ? "assigned" : "available"))}
-              sx={{
-                writingMode: "vertical-rl",
-                textOrientation: "mixed",
-
-                minWidth: 0,
-
-                py: 2,
-
-                fontWeight: 700,
-              }}
             >
-              SWITCH
+              {mobileMode === "available" ? "Zugeordnete Teilnehmer anzeigen" : "Verfügbare Personen anzeigen"}
             </Button>
-          </Box>
+          </Paper>
         </Box>
 
         <ErrorDialog open={!!error} message={error ?? ""} onClose={() => setError(null)} />
+        {roleWarningDialog}
       </Box>
     );
   }
@@ -967,35 +955,7 @@ export default function TeilnehmerScreen() {
 
       <ErrorDialog open={!!error} message={error ?? ""} onClose={() => setError(null)} />
 
-      <Dialog open={roleWarningOpen} onClose={cancelRoleChange}>
-        <DialogTitle>Mitarbeiterrolle ändern?</DialogTitle>
-
-        <DialogContent>
-          <Typography>{participantText} ist jünger als 21 Jahre.</Typography>
-
-          <Typography sx={{ mt: 1 }}>
-            Wenn{" "}
-            {geschlecht === "W"
-              ? "sie als Mitarbeiterin"
-              : geschlecht === "M"
-                ? "er als Mitarbeiter"
-                : "die Person als Mitarbeitende"}{" "}
-            geführt wird, werden weniger Zuschüsse bewilligt.
-          </Typography>
-
-          <Typography sx={{ mt: 1, fontWeight: 600 }}>
-            Möchtest du {pronounText} trotzdem als {employeeText} setzen?
-          </Typography>
-        </DialogContent>
-
-        <DialogActions>
-          <Button onClick={cancelRoleChange}>Abbrechen</Button>
-
-          <Button variant="contained" color="warning" onClick={confirmRoleChange}>
-            Trotzdem Mitarbeiter
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {roleWarningDialog}
     </Box>
   );
 }

@@ -48,6 +48,27 @@ class KautionsverrechnungTest {
   assertThrows(IllegalArgumentException.class,()->service.verrechneKaution(1L,request("250.00")));verify(mr,never()).save(any());
   service.verrechneKaution(1L,request("17.29"));assertEquals(new BigDecimal("17.29"),history.getLast().getBetrag());
  }
+ void zusatzpositionen(){
+  b.setExtraReinigungBetrag(new BigDecimal("30.00"));
+  var p=new BuchungEntschaedigung();p.setBuchung(b);p.setBezeichnung("Beschädigter Stuhl");p.setAnlass(BuchungEntschaedigung.Anlass.BESCHAEDIGUNG);p.setAnzahl(1);p.setEinzelpreis(new BigDecimal("20.00"));b.getEntschaedigungen().add(p);
+ }
+ @Test void kautionDecktVerbrauchReinigungUndEntschaedigungGemeinsam(){
+  cost.setKosten(new BigDecimal("107.60"));zusatzpositionen();
+  assertThrows(IllegalArgumentException.class,()->service.verrechneKaution(1L,request("157.61")));verify(mr,never()).save(any());
+  var f=service.verrechneKaution(1L,request("157.60"));assertEquals(new BigDecimal("157.60"),f.nebenkostenSoll());assertEquals(new BigDecimal("157.60"),history.getLast().getBetrag());assertEquals(new BigDecimal("-92.40"),f.saldo());
+ }
+ @Test void bereitsVerrechneterVerbrauchLaesstNurZusatzpositionenOffen(){
+  cost.setKosten(new BigDecimal("107.60"));zusatzpositionen();
+  service.verrechneKaution(1L,request("107.60"));var f=service.verrechneKaution(1L,request("50.00"));
+  assertEquals(new BigDecimal("50.00"),history.getLast().getBetrag());assertEquals(new BigDecimal("-92.40"),f.saldo());assertThrows(IllegalArgumentException.class,()->service.verrechneKaution(1L,request("0.01")));
+ }
+ @Test void auchOhneVerbrauchKoennenReinigungUndEntschaedigungVerrechnetWerden(){
+  cost.setKosten(new BigDecimal("0.00"));zusatzpositionen();var f=service.verrechneKaution(1L,request("50.00"));assertEquals(new BigDecimal("50.00"),history.getLast().getBetrag());assertEquals(new BigDecimal("-200.00"),f.saldo());
+ }
+ @Test void nebenkostenVerrechnungBleibtAufTatsaechlicheKautionBegrenzt(){
+  cost.setKosten(new BigDecimal("107.60"));zusatzpositionen();history.get(0).setBetrag(new BigDecimal("40.00"));
+  assertThrows(IllegalArgumentException.class,()->service.verrechneKaution(1L,request("50.00")));verify(mr,never()).save(any());service.verrechneKaution(1L,request("40.00"));assertEquals(new BigDecimal("40.00"),history.getLast().getBetrag());
+ }
  @Test void stornoKannNichtUeberAbschlussVerrechnetWerden(){
   b.setStatus(Buchungsstatus.STORNIERT);assertThrows(IllegalArgumentException.class,()->service.verrechneKaution(1L,request("250.00")));verifyNoInteractions(va);verify(mr,never()).save(any());
  }

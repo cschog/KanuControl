@@ -27,6 +27,8 @@ import com.kcserver.kjfp.repository.PlanungRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.temporal.ChronoUnit;
+import java.time.format.DateTimeFormatter;
+import org.apache.pdfbox.cos.COSName;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.kcserver.core.util.CurrencyUtil;
@@ -131,7 +133,7 @@ public class PDFAnmeldungFmJemService {
                 set(form, "leitung_anschrift", l.getStrasse());
 
                 set(form, "leitung_plz_ort",
-                        join(l.getPlz(), l.getOrt()));
+                        join(" ", l.getPlz(), l.getOrt()));
 
                 set(form, "leitung_telefon", l.getTelefon());
 
@@ -151,8 +153,8 @@ public class PDFAnmeldungFmJemService {
 
             set(form, "ort_und_land_der_veranstaltung", ortLand);
 
-            set(form, "beginnDatum", v.getBeginnDatum().toString());
-            set(form, "endeDatum", v.getEndeDatum().toString());
+            set(form, "beginnDatum", v.getBeginnDatum().format(DateTimeFormatter.ofPattern("dd.MM.yyyy")));
+            set(form, "endeDatum", v.getEndeDatum().format(DateTimeFormatter.ofPattern("dd.MM.yyyy")));
 
             long tage = ChronoUnit.DAYS.between(
                     v.getBeginnDatum(),
@@ -242,22 +244,19 @@ public class PDFAnmeldungFmJemService {
 
                 /* ================= PDF FELDER ================= */
 
-                set(form, "unterkunft_und_verpflegung",
-                        CurrencyUtil.decimal(unterkunftVerpflegung));
+                setAmount(form, "unterkunft_und_verpflegung", unterkunftVerpflegung);
 
-                set(form, "honorare", CurrencyUtil.decimal(honorare));
+                setAmount(form, "honorare", honorare);
 
-                set(form, "fahrtkosten", CurrencyUtil.decimal(fahrkosten));
+                setAmount(form, "fahrtkosten", fahrkosten);
 
-                set(form, "verbrauchsmaterial",
-                        CurrencyUtil.decimal(verbrauchsmaterial));
+                setAmount(form, "verbrauchsmaterial", verbrauchsmaterial);
 
-                set(form, "mietkosten", CurrencyUtil.decimal(mietkosten));
+                setAmount(form, "mietkosten", mietkosten);
 
-                set(form, "sonstige_kosten",
-                        CurrencyUtil.decimal(sonstigeKosten));
+                setAmount(form, "sonstige_kosten", sonstigeKosten);
 
-                set(form, "kjfp_zuschuss", CurrencyUtil.decimal(kjfp));
+                setAmount(form, "kjfp_zuschuss", kjfp);
 
                 /* Teilnehmerbeiträge Gesamt */
 
@@ -284,8 +283,7 @@ public class PDFAnmeldungFmJemService {
             set(form, "anz_tn", gesamtPersonen);
 
 
-            set(form, "summe_TN_beitraege",
-                        CurrencyUtil.decimal(summeTnBeitraege));
+            setAmount(form, "summe_TN_beitraege", summeTnBeitraege);
 
             BigDecimal formularBeitrag = BigDecimal.ZERO;
 
@@ -297,7 +295,7 @@ public class PDFAnmeldungFmJemService {
                 );
             }
 
-            set(form, "tn_beitrag", CurrencyUtil.decimal(formularBeitrag));
+            setAmount(form, "tn_beitrag", formularBeitrag);
 
                 /* Summen */
 
@@ -322,18 +320,15 @@ public class PDFAnmeldungFmJemService {
             // Im Formular werden die sonstigen Einnahmen inkl. Eigenanteil ausgewiesen
             BigDecimal sonstigeEinnahmenGesamt = sonstigeEinnahmen.add(eigenanteil);
 
-            set(form, "sonstige_einnahmen",
-                    CurrencyUtil.decimal(sonstigeEinnahmenGesamt));
+            setAmount(form, "sonstige_einnahmen", sonstigeEinnahmenGesamt);
 
-            set(form, "summe_ausgaben",
-                    CurrencyUtil.decimal(summeAusgaben));
+            setAmount(form, "summe_ausgaben", summeAusgaben);
 
             BigDecimal gesamtSummeinnahmen =
                     summeEinnahmen
                             .add(eigenanteil);
 
-            set(form, "summe_einnahmen",
-                    CurrencyUtil.decimal(gesamtSummeinnahmen));
+            setAmount(form, "summe_einnahmen", gesamtSummeinnahmen);
 
             /* ❗ NICHT flatten → Formular bleibt editierbar */
 
@@ -359,6 +354,25 @@ public class PDFAnmeldungFmJemService {
     /* =========================================================
        Helper
        ========================================================= */
+
+    private void setAmount(PDAcroForm form, String fieldName, BigDecimal value) {
+        PDField field = form.getField(fieldName);
+        if (field != null && field.getActions() != null) {
+            // Beträge sind bereits deutsch formatiert. AFNumber_Format interpretiert
+            // diese je nach PDF-Viewer erneut und kann daraus NaN erzeugen.
+            var actions = field.getActions();
+            actions.setF(null);
+            actions.setK(null);
+            if (actions.getCOSObject().size() == 0) {
+                field.getCOSObject().removeItem(COSName.AA);
+            }
+        }
+        String amount = CurrencyUtil.decimal(value);
+        if ("tn_beitrag".equals(fieldName) && amount.endsWith(",00")) {
+            amount = amount.substring(0, amount.length() - 3);
+        }
+        set(form, fieldName, amount + " €");
+    }
 
     private void set(PDAcroForm form, String fieldName, Object value) {
         try {

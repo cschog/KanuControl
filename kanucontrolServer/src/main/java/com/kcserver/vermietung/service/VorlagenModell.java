@@ -9,7 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 public final class VorlagenModell {
     private VorlagenModell() {}
     public enum Vorgang { RESERVIERUNG, BESTAETIGUNG, STORNIERUNG, ABLEHNUNG, ABRECHENBAR, ABGERECHNET }
-    public enum Bedingung { IMMER, ANZAHLUNG_POSITIV, KAUTION_POSITIV, RESTMIETE_POSITIV,
+    public enum Bedingung { IMMER, HAUSREGELN_ERFORDERLICH, ANZAHLUNG_POSITIV, KAUTION_POSITIV, RESTMIETE_POSITIV,
         FRUEHERE_BUCHUNGSNUMMER_VORHANDEN, OG_GEBUCHT, OG_NICHT_GEBUCHT, STORNO_UNTER_56_TAGEN, STORNO_AB_56_TAGEN,
         ZAHLUNG_OHNE_ABRECHNUNG, ZAHLUNG_ANZAHLUNG, ZAHLUNG_BEI_ABRECHNUNG, ZAHLUNG_GESAMTMIETE_VORAUS,
         RESTZAHLUNG_POSITIV, ERSTATTUNG_POSITIV, AUSGEGLICHEN, STORNO_ERSTATTUNG_POSITIV, STORNO_EINBEHALT_POSITIV, STORNO_OHNE_ZAHLUNG }
@@ -81,6 +81,8 @@ public final class VorlagenModell {
     }
     public static String ersetzen(String text, Map<String,String> daten) {
         text = normalisieren(text);
+        if ("false".equals(daten.get("_hausregeln_erforderlich")))
+            text = ohneHausregeln(text);
         pruefeText(text, true);
         String first = daten.get("vorname");
         boolean platzhalterVorname = first != null && first.strip().matches("_+");
@@ -149,6 +151,11 @@ public final class VorlagenModell {
             }
         }
         return out.toString();
+    }
+
+    static String ohneHausregeln(String text) {
+        // Split before placeholder substitution so dots in URLs cannot leave fragments.
+        return text.replaceAll("(?im)[^.!?\\n]*(?:[Hh]ausregeln|\\{\\{hausregeln_url}})[^.!?\\n]*(?:[.!?]|$)", "");
     }
 
     public static List<String> texte(Vorlage v, Map<String,String> daten, Set<Bedingung> wahr) {

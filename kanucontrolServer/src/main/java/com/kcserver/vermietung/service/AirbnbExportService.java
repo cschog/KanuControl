@@ -65,8 +65,8 @@ public class AirbnbExportService {
         }
         LocalDate heute = LocalDate.now(AirbnbIcalRenderer.ZONE);
         List<Buchung> termine = current.aktiv() ? buchungen.findByMietobjektIdAndStatusInAndAnreiseLessThanAndAbreiseGreaterThan(
-                objekt.getId(),List.of(Buchungsstatus.RESERVIERT,Buchungsstatus.BESTAETIGT),
-                AirbnbIcalRenderer.bis(heute).plusDays(1).atStartOfDay(),AirbnbIcalRenderer.von(heute).atStartOfDay()) : List.of();
+                objekt.getId(),Buchungspuffer.AKTIV,
+                AirbnbIcalRenderer.bis(heute).plusDays(366).atStartOfDay(),AirbnbIcalRenderer.von(heute).minusDays(366).atStartOfDay()) : List.of();
         return AirbnbIcalRenderer.render(binding.tenant(),objekt,current.ids(),termine,heute,current.aktiv());
     }
     private static AirbnbExportDTO dto(AirbnbExportRegistry.Config c, String token) {

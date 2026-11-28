@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class HomepageAnbindungService {
     private final HomepageAnbindungRepository anbindungen;
+    private final HausregelnService hausregeln;
     private final MietobjektRepository mietobjekte;
     private final MietbereichRepository mietbereiche;
     private final Validator validator;
@@ -46,7 +47,7 @@ public class HomepageAnbindungService {
         }
         String homepageUrl = httpsUrl(dto.getHomepageUrl());
         String datenschutzUrl = httpsUrl(dto.getDatenschutzUrl());
-        String hausregelnUrl = httpsUrl(dto.getHausregelnUrl());
+        String hausregelnUrl = dto.isAktiv() ? hausregeln.urlFuer(mietobjekt) : hausregeln.urlOptional();
         String empfaengerEmail = trimToNull(dto.getEmpfaengerEmail());
         if (dto.isVerwaltungsBenachrichtigung() && empfaengerEmail == null) {
             throw new IllegalArgumentException("Für die Verwaltungsbenachrichtigung ist eine Empfängeradresse erforderlich.");
@@ -75,7 +76,7 @@ public class HomepageAnbindungService {
                     "Die Einstellungen wurden zwischenzeitlich geändert. Bitte neu laden.");
         }
         if (dto.isAktiv() && (trimToNull(dto.getTechnischerClientId()) == null
-                || homepageUrl == null || datenschutzUrl == null || hausregelnUrl == null || ids.isEmpty()
+                || homepageUrl == null || datenschutzUrl == null || (mietobjekt.isHausregelnErforderlich() && hausregelnUrl == null) || ids.isEmpty()
                 || !mietobjekt.isMietbar() || !mietobjekt.isDirektbuchungAktiv()
                 || mietobjekt.getAnreisezeit() == null || mietobjekt.getAbreisezeit() == null)) {
             throw new IllegalArgumentException("Für die Freischaltung sind Client-ID, alle Links, Mietbereiche und ein direkt buchbares Mietobjekt mit Standardzeiten erforderlich.");
@@ -85,7 +86,7 @@ public class HomepageAnbindungService {
         entity.setBezeichnung(dto.getBezeichnung().trim());
         entity.setHomepageUrl(homepageUrl);
         entity.setDatenschutzUrl(datenschutzUrl);
-        entity.setHausregelnUrl(hausregelnUrl);
+        // Legacy per-object URLs are retained as evidence, never rewritten.
         entity.setEmpfaengerEmail(empfaengerEmail);
         entity.setHausmeisterEmail(trimToNull(dto.getHausmeisterEmail()));
         entity.setHausmeisterCcEmail(trimToNull(dto.getHausmeisterCcEmail()));
@@ -130,7 +131,7 @@ public class HomepageAnbindungService {
         dto.setBezeichnung(entity.getBezeichnung());
         dto.setHomepageUrl(entity.getHomepageUrl());
         dto.setDatenschutzUrl(entity.getDatenschutzUrl());
-        dto.setHausregelnUrl(entity.getHausregelnUrl());
+        dto.setHausregelnUrl(hausregeln.urlOptional());
         dto.setEmpfaengerEmail(entity.getEmpfaengerEmail());
         dto.setHausmeisterEmail(entity.getHausmeisterEmail());
         dto.setHausmeisterCcEmail(entity.getHausmeisterCcEmail());

@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, MenuItem, TextField, Typography } from "@mui/material";
+import { Box, Checkbox, FormControlLabel, MenuItem, TextField, Typography } from "@mui/material";
 
 import FormFeld from "@/core/components/common/FormFeld";
 import PostalCodeAutocomplete from "@/core/components/common/PostalCodeAutocomplete";
@@ -18,6 +18,18 @@ interface Props {
 export const MietobjektBaseForm: React.FC<Props> = ({ form, editMode, onChange }) => {
   return (
     <>
+      <Box sx={{gridColumn:"1 / -1"}}>
+        <Typography variant="h6">Abrechnungseinstellungen</Typography>
+        <Typography variant="body2">Verbrauchsarten (Preise und Zähler werden separat zugeordnet)</Typography>
+        {(["GAS","STROM","WASSER"] as const).map(art => <FormControlLabel key={art} label={{GAS:"Gas",STROM:"Strom",WASSER:"Wasser"}[art]}
+          control={<Checkbox disabled={!editMode} checked={(form.verbrauchsarten ?? "").split(",").includes(art)} onChange={(_,aktiv)=>{
+            const arten=new Set((form.verbrauchsarten ?? "").split(",").filter(Boolean));
+            if(aktiv)arten.add(art);else arten.delete(art);onChange("verbrauchsarten",[...arten].sort().join(","));
+          }}/>} />)}
+        <Typography variant="body2">Verbrauchsabrechnung: {form.verbrauchsarten ? "aktiv" : "inaktiv"}</Typography>
+        {([["hausregelnErforderlich","Hausregeln erforderlich"],["kautionAktiv","Kaution verwenden"],["anzahlungAktiv","Anzahlung verwenden"],["wiederkehrendErlaubt","Wiederkehrende Jahresvermietung zulassen"]] as const).map(([key,label])=>
+          <FormControlLabel key={key} label={label} control={<Checkbox disabled={!editMode} checked={form[key] ?? key!=="wiederkehrendErlaubt"} onChange={(_,v)=>onChange(key,v)}/>}/>)}
+      </Box>
       <FormFeld
         label="Bezeichnung"
         value={form.bezeichnung}
@@ -143,25 +155,9 @@ export const MietobjektBaseForm: React.FC<Props> = ({ form, editMode, onChange }
         <MenuItem value="ja">Ja</MenuItem>
         <MenuItem value="nein">Nein</MenuItem>
       </TextField>
-      <Box sx={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2 }}>
-        {([
-          ["bankverbindungPrimaer", "Primäre Bankverbindung", "Primär"],
-          ["bankverbindungAlternativ", "Alternative Bankverbindung", "Alternativ"],
-        ] as const).map(([key, title, prefix]) => (
-          <Box key={key} sx={{ display: "grid", gap: 2, minWidth: 0 }}>
-            <Typography variant="h6">{title}</Typography>
-            {([
-              ["kontoinhaber", "Kontoinhaber", 255], ["bankName", "Bankname", 255],
-              ["iban", "IBAN", 64], ["bic", "BIC", 11],
-            ] as const).map(([field, label, maxLength]) => (
-              <TextField key={field} label={`${prefix}: ${label}`} fullWidth size="small"
-                disabled={!editMode} value={form[key]?.[field] ?? ""}
-                slotProps={{ htmlInput: { maxLength } }}
-                onChange={(event) => onChange(key, { ...form[key], [field]: event.target.value })} />
-            ))}
-          </Box>
-        ))}
-      </Box>
+      <Typography variant="body2" sx={{gridColumn:"1 / -1"}}>
+        Primäre und sekundäre Bankverbindung werden für alle Mietobjekte gemeinsam unter Verwaltung → Bankverbindungen gepflegt.
+      </Typography>
     </>
   );
 };

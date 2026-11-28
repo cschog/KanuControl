@@ -72,4 +72,28 @@ class MeterImportPostgresTest {
         assertEquals(400,assertThrows(ResponseStatusException.class,()->service.ingest(reading("2099-10-01T12:00:00Z","1"))).getStatusCode().value());
         assertEquals(400,assertThrows(ResponseStatusException.class,()->service.ingest(reading("2026-10-01T12:00:00.123Z","1"))).getStatusCode().value());
     }
+    @Test void gasAndWaterKeepCubicMetersAndThreeDecimals() throws Exception {
+        jdbc.execute("INSERT INTO "+schema+".zaehler VALUES (3,'gas',true,'GAS','m³'),(4,'water',true,'WASSER','m³')");
+        config.setMeters(Map.of(3L,"gas",4L,"water"));
+        for (long id : new long[]{3,4}) {
+            var r = new MeterImportController.Reading(schema,id,OffsetDateTime.parse("2026-10-01T12:00:00Z"),new BigDecimal("22968.059"),"m³","HA");
+            var result = service.ingest(r);
+            assertTrue(result.created());
+            assertEquals(result.id(),service.ingest(r).id());
+            assertFalse(service.ingest(r).created());
+            assertEquals(new BigDecimal("22968.059"),jdbc.queryForObject("SELECT zaehlerstand FROM "+schema+".zaehlerstand WHERE id=?",BigDecimal.class,result.id()));
+            var wrong = new MeterImportController.Reading(schema,id,r.measuredAt(),r.value(),"kWh",r.remark());
+            assertEquals(400,assertThrows(ResponseStatusException.class,()->service.ingest(wrong)).getStatusCode().value());
+        }
+        assertEquals(2,jdbc.queryForObject("SELECT count(*) FROM "+schema+".zaehlerstand",Integer.class));
+    }
+    @Test void wrongUnitAndInvalidMeterConfigurationFailWithoutWriting() {
+        var r = reading("2026-10-01T12:00:00Z","42");
+        var wrong = new MeterImportController.Reading(schema,1L,r.measuredAt(),r.value(),"m³",r.remark());
+        assertEquals(400,assertThrows(ResponseStatusException.class,()->service.ingest(wrong)).getStatusCode().value());
+        jdbc.execute("UPDATE "+schema+".zaehler SET mengeneinheit='m³' WHERE id=1");
+        assertEquals(409,assertThrows(ResponseStatusException.class,()->service.ingest(r)).getStatusCode().value());
+        assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM "+schema+".zaehlerstand",Integer.class));
+    }
+
 }

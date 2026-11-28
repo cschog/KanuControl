@@ -25,14 +25,22 @@ public final class VermietungAbrechnungPdf {
      for(var p:r.entschaedigungen())l.row(new String[]{p.anzahl().toPlainString(),p.bezeichnung(),p.anlass().name().equals("VERLUST")?"Verlust":"Beschädigung",money(p.einzelpreis()),money(p.gesamtbetrag())},true);
      l.line("Entschädigung gesamt: "+money(r.entschaedigungSoll()),12);
     }
+    if(r.extraReinigungBetrag()!=null)l.line("Extra-Reinigung: "+money(r.extraReinigungBetrag()),12);
     l.ensure(100);l.line("Abrechnungssumme: "+money(r.abrechnungGesamt()),14);
+    if(r.kautionsabrechnung()!=null && r.kautionsabrechnung().behandlung()!=null){
+     l.line("Geleistete Kaution: "+money(r.kautionGeleistet()),11);
+     l.line("Einbehaltener Betrag: "+money(r.kautionEinbehalt()),11);
+     if(r.kautionsabrechnung().grund()!=null)l.line("Grund für den Einbehalt: "+r.kautionsabrechnung().grund(),11);
+     l.line("Verbleibende Kaution vor Verrechnung / Rückzahlung: "+money(r.kautionGeleistet().subtract(r.kautionEinbehalt()).max(BigDecimal.ZERO)),11);
+    }
     var saldo=r.saldo();
     l.line("Anrechnungen / Ausgleich: "+money(r.abrechnungGesamt().subtract(saldo)),10);
-    l.line((saldo.signum()<0?"Erstattung: ":"Noch zu zahlen: ")+money(saldo.abs()),14);
+    if(saldo.signum()<=0 || saldo.compareTo(r.abrechnungGesamt())!=0)l.boldLine((saldo.signum()<=0?"Rückzahlung an Mieter: ":"Noch zu zahlen: ")+money(saldo.abs()),14);
    }doc.save(out);return out.toByteArray();
   }catch(IOException e){throw new IllegalStateException("PDF konnte nicht erstellt werden.",e);}
  }
  private static final class Layout implements AutoCloseable{
+  final PDFont boldFont=new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
   final PDDocument doc;final PDFont font;PDPageContentStream stream;float y;final float[] widths={38,200,88,90,91};
   Layout(PDDocument d,PDFont f)throws IOException{doc=d;font=f;page();}
   void page()throws IOException{if(stream!=null)stream.close();var p=new PDPage(PDRectangle.A4);doc.addPage(p);stream=new PDPageContentStream(doc,p);y=795;text("KanuControl | Seite "+doc.getNumberOfPages(),44,28,9);}
@@ -48,6 +56,7 @@ public final class VermietungAbrechnungPdf {
    }result.add(current);return result;
   }
   void line(String s,float size)throws IOException{for(String line:wrap(s,507,size)){ensure(size+7);text(line,44,y,size);y-=size+7;}}
+  void boldLine(String s,float size)throws IOException{for(String line:wrap(s,480,size)){ensure(size+7);stream.beginText();stream.setFont(boldFont,size);stream.newLineAtOffset(44,y);stream.showText(line);stream.endText();y-=size+7;}}
   void header()throws IOException{row(new String[]{"Anzahl","Gegenstand","Anlass","Einzelpreis","Betrag"},false);}
   void row(String[] cells,boolean repeat)throws IOException{
    var lines=new ArrayList<List<String>>();int height=1;for(int i=0;i<cells.length;i++){var list=wrap(cells[i],widths[i]-6,9);lines.add(list);height=Math.max(height,list.size());}

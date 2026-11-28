@@ -1,3 +1,4 @@
+import { getBuchungspuffer } from "@/vermietung/api/buchungspufferApi";
 import { useEffect, useState } from "react";
 
 import { getMietbereiche } from "@/vermietung/api/mietbereichApi";
@@ -79,10 +80,18 @@ export function useBuchungForm(
       }));
 
       setForm({
+        pufferVorStunden: buchung.pufferVorStunden ?? 0,
+        pufferNachStunden: buchung.pufferNachStunden ?? 0,
+        extraReinigungBetrag: buchung.extraReinigungBetrag ?? null,
         entschaedigungen: buchung.entschaedigungen ?? [],
         abrechnungRevision: buchung.abrechnungRevision,
         zahlungsvariante: buchung.zahlungsvariante ?? "ANZAHLUNG",
         bankverbindungAuswahl: buchung.bankverbindungAuswahl ?? "PRIMAER",
+        mietjahr: buchung.mietjahr,
+        mietverhaeltnisId: buchung.mietverhaeltnisId,
+        verbrauchsarten: buchung.verbrauchsarten,
+        kautionAktiv: buchung.kautionAktiv,
+        anzahlungAktiv: buchung.anzahlungAktiv,
         anreise: buchung.anreise,
         abreise: buchung.abreise,
         unbefristet: buchung.unbefristet,
@@ -117,6 +126,12 @@ export function useBuchungForm(
     setForm((current) => ({
       ...current,
       mietobjektId: mietobjekt?.id ?? current.mietobjektId,
+      ...(mietobjekt?.id && mietobjekt.id !== current.mietobjektId ? {pufferVorStunden:undefined,pufferNachStunden:undefined}:{}),
+      verbrauchsarten: mietobjekt?.verbrauchsarten,
+      kautionAktiv: mietobjekt?.kautionAktiv,
+      anzahlungAktiv: mietobjekt?.anzahlungAktiv,
+      ...(mietobjekt?.kautionAktiv===false ? {kautionBetrag:0}:{}),
+      ...(mietobjekt?.anzahlungAktiv===false ? {anzahlungBetrag:0,zahlungsvariante:"BEI_ABRECHNUNG" as const}:{}),
       buchungsquelle: neueBuchungsquelle,
       ...(neueBuchungsquelle === "AIRBNB"
         ? {
@@ -147,10 +162,18 @@ export function useBuchungForm(
       }));
 
       setForm({
+        pufferVorStunden: buchung.pufferVorStunden ?? 0,
+        pufferNachStunden: buchung.pufferNachStunden ?? 0,
+        extraReinigungBetrag: buchung.extraReinigungBetrag ?? null,
         entschaedigungen: buchung.entschaedigungen ?? [],
         abrechnungRevision: buchung.abrechnungRevision,
         zahlungsvariante: buchung.zahlungsvariante ?? "ANZAHLUNG",
         bankverbindungAuswahl: buchung.bankverbindungAuswahl ?? "PRIMAER",
+        mietjahr: buchung.mietjahr,
+        mietverhaeltnisId: buchung.mietverhaeltnisId,
+        verbrauchsarten: buchung.verbrauchsarten,
+        kautionAktiv: buchung.kautionAktiv,
+        anzahlungAktiv: buchung.anzahlungAktiv,
         anreise: buchung.anreise,
         abreise: buchung.abreise,
         unbefristet: buchung.unbefristet,
@@ -185,6 +208,11 @@ export function useBuchungForm(
     setForm({
       ...createInitialForm(neueBuchungsquelle),
       mietobjektId: mietobjekt?.id ?? 0,
+      verbrauchsarten: mietobjekt?.verbrauchsarten,
+      kautionAktiv: mietobjekt?.kautionAktiv,
+      anzahlungAktiv: mietobjekt?.anzahlungAktiv,
+      ...(mietobjekt?.kautionAktiv===false ? {kautionBetrag:0}:{}),
+      ...(mietobjekt?.anzahlungAktiv===false ? {anzahlungBetrag:0,zahlungsvariante:"BEI_ABRECHNUNG" as const}:{}),
     });
   };
 
@@ -252,9 +280,19 @@ export function useBuchungForm(
     if (buchung || zahlungsvarianteManuell || form.buchungsquelle !== "DIREKT" || !form.anreise) return;
     const heute = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
     const tage = (Date.parse(form.anreise.slice(0, 10)) - Date.parse(heute)) / 86400000;
-    const variante = tage < (mietobjekt?.kurzfristgrenzeTage ?? 42) && (mietobjekt?.kurzfristgrenzeTage ?? 42) > 0 ? "GESAMTMIETE_VORAUS" : "ANZAHLUNG";
+    const variante = form.anzahlungAktiv===false ? "BEI_ABRECHNUNG" : tage < (mietobjekt?.kurzfristgrenzeTage ?? 42) && (mietobjekt?.kurzfristgrenzeTage ?? 42) > 0 ? "GESAMTMIETE_VORAUS" : "ANZAHLUNG";
     setForm(current => current.zahlungsvariante === variante ? current : { ...current, zahlungsvariante: variante });
-  }, [buchung, zahlungsvarianteManuell, form.anreise, form.buchungsquelle, mietobjekt?.kurzfristgrenzeTage]);
+  }, [buchung, zahlungsvarianteManuell, form.anreise, form.buchungsquelle, form.anzahlungAktiv, mietobjekt?.kurzfristgrenzeTage]);
+
+  useEffect(() => {
+    if (buchung || !form.mietobjektId || (form.pufferVorStunden !== undefined && form.pufferNachStunden !== undefined)) return;
+    let aktiv = true;
+    getBuchungspuffer(form.mietobjektId).then(d => { if (aktiv) setForm(current => ({...current,
+      pufferVorStunden: current.pufferVorStunden ?? (d.automatisch ? d.vorStunden : 0),
+      pufferNachStunden: current.pufferNachStunden ?? (d.automatisch ? d.nachStunden : 0),
+    })); }).catch(() => { /* Die Serverprüfung verwendet die aktuellen Vorgaben. */ });
+    return () => { aktiv = false; };
+  }, [buchung, form.mietobjektId, form.pufferVorStunden === undefined || form.pufferNachStunden === undefined]);
 
   const update = <K extends keyof BuchungSave>(key: K, value: BuchungSave[K]) => {
     if (key === "zahlungsvariante") setZahlungsvarianteManuell(true);
@@ -263,6 +301,8 @@ export function useBuchungForm(
         ...current,
         [key]: value,
       };
+
+      if (key === 'mietobjektId' && value !== current.mietobjektId && !buchung) { updated.pufferVorStunden=undefined; updated.pufferNachStunden=undefined; }
 
       if (updated.zahlungsvariante === "OHNE_ABRECHNUNG") { updated.kautionBetrag = 0; updated.anzahlungBetrag = 0; }
 
@@ -313,6 +353,10 @@ export function useBuchungForm(
       if (!form.abreise) return null;
       if (form.abreise < form.anreise) return null;
     }
+
+    if ([form.pufferVorStunden,form.pufferNachStunden].some(v=>v===undefined || !Number.isInteger(v) || v<0 || v>8760)) return null;
+
+    if (form.extraReinigungBetrag != null && (!Number.isFinite(form.extraReinigungBetrag) || form.extraReinigungBetrag <= 0 || form.extraReinigungBetrag > 9999999999.99 || Math.abs(form.extraReinigungBetrag * 100 - Math.round(form.extraReinigungBetrag * 100)) > 0.0001)) return null;
 
     return {
       ...form,

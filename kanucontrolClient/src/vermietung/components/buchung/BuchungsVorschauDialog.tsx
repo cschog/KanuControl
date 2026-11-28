@@ -149,7 +149,7 @@ export default function BuchungsVorschauDialog({ buchung, ziel, abschlussmail = 
     <DialogActions><Button disabled={busy} onClick={onClose}>Schließen</Button></DialogActions>
     </Dialog>
     <Dialog open={!!replace} onClose={() => { if (!busy) setReplace(null); }}>
-      <DialogTitle>Gespeicherte PDF ersetzen?</DialogTitle><DialogContent>Die aktuelle PDF wird durch die neue Fassung ersetzt. Frühere PDF-Versionen werden nicht aufbewahrt.</DialogContent>
+      <DialogTitle>Gespeicherte PDF ersetzen?</DialogTitle><DialogContent>Die aktuelle PDF wird durch die neue Fassung ersetzt. Die frühere Fassung bleibt im Dokumenten- und Versandarchiv erhalten.</DialogContent>
       <DialogActions><Button disabled={busy} onClick={() => setReplace(null)}>Abbrechen</Button><Button disabled={busy} onClick={() => void persist(replace instanceof File ? replace : undefined)}>Fassung ausdrücklich ersetzen</Button></DialogActions>
     </Dialog>
     <Dialog open={!!mail} fullWidth maxWidth="lg" onClose={() => { if (!busy) setMail(null); }}>

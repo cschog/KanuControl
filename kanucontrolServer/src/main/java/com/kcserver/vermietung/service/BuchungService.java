@@ -75,6 +75,7 @@ public class BuchungService {
     @Autowired private EntschaedigungPositionService entschaedigungPositionService;
     @Autowired private ReservierungsversandService reservierungsversand;
     @Autowired private BuchungLoeschService buchungLoeschService;
+    @Autowired private BuchungFinanzenService finanzen;
 
 
     private static final LocalDateTime UNBEFRISTET_BIS =
@@ -125,10 +126,11 @@ public class BuchungService {
         statusTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<BuchungDTO> getAll() {
         return buchungRepository.findAll()
                 .stream()
+                .map(b->Jahresmietlogik.automatisch(b)?buchungRepository.findLockedById(b.getId()).orElseThrow():b)
                 .map(this::toDTO)
                 .toList();
     }
@@ -149,6 +151,7 @@ public class BuchungService {
 
         // Prüfen, ob eine bestätigte Buchung abrechenbar geworden ist.
         if (buchung.getStatus() == Buchungsstatus.BESTAETIGT
+                && !Jahresmietlogik.automatisch(buchung)
                 && buchung.getAbreise() != null
                 && buchung.getAbreise().getYear() < 2999
                 && !buchung.getAbreise().isAfter(LocalDateTime.now(java.time.ZoneId.of("Europe/Berlin")))) {
@@ -182,6 +185,10 @@ public class BuchungService {
                 getVeranstalter(dto.getVeranstalterVereinId());
 
         Buchung buchung = new Buchung();
+        buchung.setMietjahr(dto.getMietjahr());
+        buchung.setVerbrauchsarten(mietobjekt.getVerbrauchsarten());
+        buchung.setKautionAktiv(mietobjekt.isKautionAktiv());
+        buchung.setAnzahlungAktiv(mietobjekt.isAnzahlungAktiv());
 
         buchung.setBuchungsquelle(
                 dto.getBuchungsquelle() != null
@@ -201,8 +208,15 @@ public class BuchungService {
                 ? (buchung.getZahlungsvariante()==com.kcserver.vermietung.enumtype.Zahlungsvariante.ANZAHLUNG ? Optional.ofNullable(dto.getAnzahlungBetrag()).orElse(BigDecimal.ZERO) : BigDecimal.ZERO)
                 : BigDecimal.ZERO);
 
+        if (Boolean.FALSE.equals(buchung.getKautionAktiv())) buchung.setKautionBetrag(BigDecimal.ZERO);
+        if (Boolean.FALSE.equals(buchung.getAnzahlungAktiv())) {
+            buchung.setAnzahlungBetrag(BigDecimal.ZERO);
+            if (buchung.getZahlungsvariante()==com.kcserver.vermietung.enumtype.Zahlungsvariante.ANZAHLUNG)
+                buchung.setZahlungsvariante(com.kcserver.vermietung.enumtype.Zahlungsvariante.BEI_ABRECHNUNG);
+        }
         BuchungBankverbindung.waehlen(buchung, mietobjekt, dto.getBankverbindungAuswahl());
         buchung.setMietobjekt(mietobjekt);
+        buchung.setHausregelnErforderlich(mietobjekt.isHausregelnErforderlich());
         buchung.setVeranstalter(veranstalter);
         buchung.setBemerkung(dto.getBemerkung());
         buchung.setVeranstaltung(dto.getVeranstaltung());
@@ -219,11 +233,14 @@ public class BuchungService {
                 ? UNBEFRISTET_BIS
                 : dto.getAbreise();
 
-        pruefeBuchungszeiten(mietobjekt, anreise, abreise, unbefristet);
+        if(buchung.getMietjahr()==null)pruefeBuchungszeiten(mietobjekt, anreise, abreise, unbefristet);
 
+        pruefeMietjahr(buchung, anreise, abreise);
         buchung.setAnreise(anreise);
         buchung.setAbreise(abreise);
         SperrzeitService.pruefe(mietobjekt, anreise, abreise);
+        Buchungspuffer.vorbereiten(buchung,dto,buchung.getId()==null);
+        Buchungspuffer.pruefe(buchung,buchungRepository.findByMietobjektIdAndStatusIn(mietobjekt.getId(),Buchungspuffer.AKTIV));
 
         // New saved bookings reserve their period immediately. The object lock above
         // serializes this capacity check with concurrent booking creation.
@@ -244,6 +261,7 @@ public class BuchungService {
 
         validiereMietbereichVoraussetzungen(buchung);
         berechneBuchungsrabatt(buchung, dto, false);
+        buchung.setExtraReinigungBetrag(pruefeExtraReinigung(dto.getExtraReinigungBetrag()));
         if(dto.getEntschaedigungen()!=null) entschaedigungPositionService.sync(buchung,dto.getEntschaedigungen());
 
         pruefeBestand(buchung, buchung.getId());
@@ -273,6 +291,14 @@ public class BuchungService {
                         )
                 );
 
+        if ((dto.getPufferVorStunden()!=null && dto.getPufferVorStunden()!=buchung.getPufferVorStunden())
+                || (dto.getPufferNachStunden()!=null && dto.getPufferNachStunden()!=buchung.getPufferNachStunden())) {
+            if(dto.getAbrechnungRevision()==null || dto.getAbrechnungRevision()!=buchung.getAbrechnungRevision())
+                throw new IllegalArgumentException("Buchungssperren wurden geändert. Bitte neu laden.");
+            if(buchung.getStatus()==Buchungsstatus.STORNIERT || buchung.getStatus()==Buchungsstatus.ABGELEHNT)
+                throw new IllegalArgumentException("Buchungssperren stornierter oder abgelehnter Buchungen können nicht geändert werden.");
+        }
+
         // Der Status darf nicht über die allgemeine Aktualisierung
         // geändert werden.
         if (dto.getStatus() != null
@@ -293,6 +319,13 @@ public class BuchungService {
 
         if(!Objects.equals(buchung.getMietobjekt().getId(),dto.getMietobjektId()) && !buchung.getEntschaedigungen().isEmpty())
             throw new IllegalArgumentException("Vor dem Objektwechsel alle Entschädigungspositionen ausdrücklich entfernen und speichern.");
+        if(!Objects.equals(buchung.getExtraReinigungBetrag(),dto.getExtraReinigungBetrag())) {
+            if(buchung.getStatus()==Buchungsstatus.STORNIERT || buchung.getStatus()==Buchungsstatus.ABGELEHNT)
+                throw new IllegalArgumentException("Extra-Reinigung kann bei stornierten oder abgelehnten Buchungen nicht geändert werden.");
+            if(dto.getAbrechnungRevision()==null || dto.getAbrechnungRevision()!=buchung.getAbrechnungRevision())
+                throw new IllegalArgumentException("Buchung wurde geändert. Bitte neu laden.");
+            buchung.setExtraReinigungBetrag(pruefeExtraReinigung(dto.getExtraReinigungBetrag()));
+        }
         if(dto.getEntschaedigungen()!=null){
             if(dto.getAbrechnungRevision()==null || dto.getAbrechnungRevision()!=buchung.getAbrechnungRevision())
                 throw new IllegalArgumentException("Buchung wurde geändert. Bitte neu laden.");
@@ -387,6 +420,12 @@ public class BuchungService {
         buchung.setAnzahlungBetrag(buchung.getBuchungsquelle() == Buchungsquelle.DIREKT
                 ? (buchung.getZahlungsvariante()==com.kcserver.vermietung.enumtype.Zahlungsvariante.ANZAHLUNG ? Optional.ofNullable(dto.getAnzahlungBetrag()).orElse(BigDecimal.ZERO) : BigDecimal.ZERO)
                 : BigDecimal.ZERO);
+        if (Boolean.FALSE.equals(buchung.getKautionAktiv())) buchung.setKautionBetrag(BigDecimal.ZERO);
+        if (Boolean.FALSE.equals(buchung.getAnzahlungAktiv())) {
+            buchung.setAnzahlungBetrag(BigDecimal.ZERO);
+            if (buchung.getZahlungsvariante()==com.kcserver.vermietung.enumtype.Zahlungsvariante.ANZAHLUNG)
+                buchung.setZahlungsvariante(com.kcserver.vermietung.enumtype.Zahlungsvariante.BEI_ABRECHNUNG);
+        }
         BuchungBankverbindung.waehlen(buchung, mietobjekt, dto.getBankverbindungAuswahl());
         buchung.setMietobjekt(mietobjekt);
         buchung.setVeranstalter(veranstalter);
@@ -407,16 +446,19 @@ public class BuchungService {
                 ? UNBEFRISTET_BIS
                 : dto.getAbreise();
 
-        pruefeBuchungszeiten(
+        if(buchung.getMietjahr()==null)pruefeBuchungszeiten(
                 mietobjekt,
                 anreise,
                 abreise,
                 unbefristet
         );
 
+        pruefeMietjahr(buchung, anreise, abreise);
         buchung.setAnreise(anreise);
         buchung.setAbreise(abreise);
         SperrzeitService.pruefe(mietobjekt, anreise, abreise);
+        Buchungspuffer.vorbereiten(buchung,dto,buchung.getId()==null);
+        Buchungspuffer.pruefe(buchung,buchungRepository.findByMietobjektIdAndStatusIn(mietobjekt.getId(),Buchungspuffer.AKTIV));
 
         // Auch bei ABGESCHLOSSEN bleibt der Status unverändert.
         // Die Buchung kann korrigiert und später ausdrücklich
@@ -432,7 +474,8 @@ public class BuchungService {
         validiereMietbereichVoraussetzungen(buchung);
 
         if (buchung.getStatus() == Buchungsstatus.RESERVIERT
-                || buchung.getStatus() == Buchungsstatus.BESTAETIGT) {
+                || buchung.getStatus() == Buchungsstatus.BESTAETIGT
+                || buchung.getStatus() == Buchungsstatus.ABGESCHLOSSEN && Jahresmietlogik.jahresmiete(buchung)) {
             pruefeBestand(buchung, buchung.getId());
         }
 
@@ -489,6 +532,13 @@ public class BuchungService {
             );
         }
 
+    }
+
+    private static java.math.BigDecimal pruefeExtraReinigung(java.math.BigDecimal betrag) {
+        if(betrag==null)return null;
+        if(betrag.signum()<=0 || betrag.stripTrailingZeros().scale()>2 || betrag.compareTo(new java.math.BigDecimal("9999999999.99"))>0)
+            throw new IllegalArgumentException("Bitte einen positiven Betrag für Extra-Reinigung mit höchstens zwei Nachkommastellen eingeben.");
+        return betrag.setScale(2);
     }
 
     private boolean sindBuchungsdatenUnveraendert(
@@ -737,15 +787,24 @@ public class BuchungService {
     }
 
     private BuchungDTO toDTO(Buchung buchung) {
+        if(finanzen!=null && Jahresmietlogik.automatisch(buchung))finanzen.aktualisiereJahresstatus(buchung);
 
         BuchungDTO dto = new BuchungDTO();
         dto.setBankverbindungAuswahl(buchung.getBankverbindungAuswahl());
 
         dto.setEntschaedigungen(EntschaedigungPositionService.rows(buchung));
         dto.setEntschaedigungSumme(EntschaedigungPositionService.sum(buchung));
+        dto.setExtraReinigungBetrag(buchung.getExtraReinigungBetrag());
+        dto.setPufferVorStunden(buchung.getPufferVorStunden());
+        dto.setPufferNachStunden(buchung.getPufferNachStunden());
         dto.setAbrechnungRevision(buchung.getAbrechnungRevision());
         dto.setAbschlussRevision(buchung.getAbschlussRevision());
         dto.setId(buchung.getId());
+        dto.setMietjahr(buchung.getMietjahr());
+        dto.setMietverhaeltnisId(buchung.getMietverhaeltnisId());
+        dto.setVerbrauchsarten(buchung.getVerbrauchsarten());
+        dto.setKautionAktiv(buchung.getKautionAktiv());
+        dto.setAnzahlungAktiv(buchung.getAnzahlungAktiv());
         dto.setReservierungMailGesendetAm(buchung.getReservierungMailGesendetAm());
         dto.setReservierungMailFehler(buchung.getReservierungMailFehler());
 
@@ -772,6 +831,7 @@ public class BuchungService {
                 UNBEFRISTET_BIS.equals(buchung.getAbreise())
         );
 
+        dto.setHausregelnErforderlich(buchung.isHausregelnErforderlich());
         dto.setMietobjektId(
                 buchung.getMietobjekt().getId()
         );
@@ -960,6 +1020,7 @@ public class BuchungService {
         int anzahl = 0;
 
         for (Buchung buchung : faelligeBuchungen) {
+            if(Jahresmietlogik.automatisch(buchung))continue;
             // Unbefristete Buchungen nicht automatisch umstellen.
             if (buchung.getAbreise() != null
                     && buchung.getAbreise().getYear() >= 2999) {
@@ -1303,6 +1364,8 @@ public class BuchungService {
                     mietobjekt
             ).getFirst();
 
+            if(buchung.getMietjahr()!=null && mietbereich.getBerechnungsart()!=com.kcserver.vermietung.enumtype.Berechnungsart.GANZJAEHRIG)
+                throw new IllegalArgumentException("Für ein Mietjahr sind ausschließlich Jahresmietbereiche zulässig.");
             pruefeBuchungsquelle(
                     buchungsquelle,
                     mietobjekt,
@@ -1316,7 +1379,7 @@ public class BuchungService {
                 zuordnung.setAnzahl(position.getAnzahl());
                 // Importierte/vereinbarte Preise bleiben standardmäßig erhalten.
                 if (dto.isMietpreiseNeuBerechnen()) {
-                    Mietpreis katalogpreis = ermittleMietpreis(mietbereich, buchungsquelle, dto.getMietpreisStichtag());
+                    Mietpreis katalogpreis = ermittleMietpreis(mietbereich, buchungsquelle, buchung.getMietjahr()==null ? dto.getMietpreisStichtag() : LocalDate.of(buchung.getMietjahr(),1,1));
                     zuordnung.setVereinbarterPreis(katalogpreis.getPreis());
                     zuordnung.setBerechnungsart(mietbereich.getBerechnungsart());
                 }
@@ -1325,7 +1388,7 @@ public class BuchungService {
 
             // Neue Position: gültigen Preis ermitteln.
             Mietpreis mietpreis = dto.isMietpreiseNeuBerechnen()
-                    ? ermittleMietpreis(mietbereich, buchungsquelle, dto.getMietpreisStichtag())
+                    ? ermittleMietpreis(mietbereich, buchungsquelle, buchung.getMietjahr()==null ? dto.getMietpreisStichtag() : LocalDate.of(buchung.getMietjahr(),1,1))
                     : ermittleMietpreis(buchung, mietbereich, buchungsquelle);
 
             zuordnung = new BuchungMietbereich();
@@ -1496,7 +1559,9 @@ public class BuchungService {
                     getMietbereiche(dto.getMietbereichIds(), mietobjekt);
 
             for (Mietbereich mietbereich : mietbereiche) {
-                pruefeBuchungsquelle(
+                if(buchung.getMietjahr()!=null && mietbereich.getBerechnungsart()!=com.kcserver.vermietung.enumtype.Berechnungsart.GANZJAEHRIG)
+                throw new IllegalArgumentException("Für ein Mietjahr sind ausschließlich Jahresmietbereiche zulässig.");
+            pruefeBuchungsquelle(
                         buchungsquelle,
                         mietobjekt,
                         mietbereich
@@ -1531,6 +1596,8 @@ public class BuchungService {
 
             BuchungMietbereich zuordnung = new BuchungMietbereich();
             buchung.getMietbereiche().add(zuordnung);
+            if(buchung.getMietjahr()!=null && mietbereich.getBerechnungsart()!=com.kcserver.vermietung.enumtype.Berechnungsart.GANZJAEHRIG)
+                throw new IllegalArgumentException("Für ein Mietjahr sind ausschließlich Jahresmietbereiche zulässig.");
             pruefeBuchungsquelle(
                     buchungsquelle,
                     mietobjekt,
@@ -1609,6 +1676,7 @@ public class BuchungService {
         }
         BuchungDTO dto = new BuchungDTO(); dto.setPositionen(positionen);
         setzeBuchungspositionen(pruefung, dto, objekt, Buchungsquelle.DIREKT);
+        Buchungspuffer.vorbereiten(pruefung,dto,true);
         validiereMietbereichVoraussetzungen(pruefung);
         pruefeBestand(pruefung, null);
     }
@@ -1618,9 +1686,11 @@ public class BuchungService {
             Long eigeneBuchungId
     ) {
         SperrzeitService.pruefe(buchung.getMietobjekt(), buchung.getAnreise(), buchung.getAbreise());
+        Buchungspuffer.pruefe(buchung,buchungRepository.findByMietobjektIdAndStatusIn(buchung.getMietobjekt().getId(),Buchungspuffer.AKTIV));
         List<Buchungsstatus> bestandsrelevanteStatus = List.of(
                 Buchungsstatus.RESERVIERT,
-                Buchungsstatus.BESTAETIGT
+                Buchungsstatus.BESTAETIGT,
+                Buchungsstatus.ABGESCHLOSSEN
         );
 
         List<Buchung> bestehendeBuchungen;
@@ -1668,6 +1738,7 @@ public class BuchungService {
         for (Map.Entry<Long, Mietbereich> entry : beanspruchteBereiche.entrySet()) {
             Mietbereich ressource = entry.getValue();
             int bereitsGebucht = bestehendeBuchungen.stream()
+                    .filter(b -> b.getStatus()!=Buchungsstatus.ABGESCHLOSSEN || Jahresmietlogik.jahresmiete(b))
                     .filter(b -> b.getMietobjekt().getId()
                             .equals(buchung.getMietobjekt().getId()))
                     .flatMap(b -> b.getMietbereiche().stream())
@@ -1712,6 +1783,7 @@ public class BuchungService {
                 monat.plusMonths(1).atDay(1).atTime(objekt.getAbreisezeit()),
                 monat.atDay(1).atStartOfDay()).stream()
                 .filter(b -> Objects.equals(b.getMietobjekt().getId(), objekt.getId())).toList();
+        var puffer=buchungRepository.findByMietobjektIdAndStatusIn(objekt.getId(),Buchungspuffer.AKTIV).stream().flatMap(b->Buchungspuffer.zeiten(b).stream()).toList();
         // Zusammensetzungen nur einmal auflösen, nicht für jeden Kalendertag erneut.
         record Belegung(Buchung buchung, Map<Long, Integer> mengen) {}
         List<Belegung> belegungen = new ArrayList<>();
@@ -1759,7 +1831,12 @@ public class BuchungService {
                             "GESPERRT", null, null));
                 }
             }
-            boolean gesperrt = objekt.getSperrzeiten().stream().anyMatch(sperre ->
+            for(var z:puffer)if(SperrzeitService.ueberlappt(z.von(),z.bis(),datum.atStartOfDay(),datum.plusDays(1).atStartOfDay())){
+                zeitbelegungen=new ArrayList<>(zeitbelegungen);
+                zeitbelegungen.add(new com.kcserver.vermietung.dto.HomepageIntegrationDTO.KalenderBelegung(z.von().isBefore(datum.atStartOfDay())?datum.atStartOfDay():z.von(),z.bis().isAfter(datum.plusDays(1).atStartOfDay())?datum.plusDays(1).atStartOfDay():z.bis(),"GESPERRT",null,null));
+            }
+            boolean pufferGesperrt=puffer.stream().anyMatch(z->SperrzeitService.ueberlappt(z.von(),z.bis(),von,bis));
+            boolean gesperrt = pufferGesperrt || objekt.getSperrzeiten().stream().anyMatch(sperre ->
                     SperrzeitService.ueberlappt(sperre.getVon(), sperre.getBis(), von, bis));
             int frei = gesperrt || ueberschneidung ? 0 : ressourcen.values().stream()
                     .mapToInt(r -> Math.max(0, r.getBestand() - alle.getOrDefault(r.getId(), 0))).min().orElse(0);
@@ -1813,6 +1890,8 @@ public class BuchungService {
             Mietbereich mietbereich,
             Buchungsquelle buchungsquelle
     ) {
+        if(buchung.getMietjahr()!=null)
+            return ermittleMietpreis(mietbereich,buchungsquelle,LocalDate.of(buchung.getMietjahr(),1,1));
         if (buchung.getCreatedAt() == null) {
             throw new IllegalStateException(
                     "Das Erstellungsdatum der Buchung ist noch nicht gesetzt."
@@ -1823,7 +1902,16 @@ public class BuchungService {
                 .atZone(ZoneId.of("Europe/Berlin"))
                 .toLocalDate();
 
-        return ermittleMietpreis(mietbereich, buchungsquelle, stichtag);
+        return ermittleMietpreis(mietbereich, buchungsquelle,
+                buchung.getMietjahr()==null ? stichtag : LocalDate.of(buchung.getMietjahr(),1,1));
+    }
+
+    private static void pruefeMietjahr(Buchung b, LocalDateTime von, LocalDateTime bis) {
+        if (b.getMietjahr()==null) return;
+        int jahr=b.getMietjahr();
+        if(jahr<1900 || jahr>2998 || von==null || bis==null || von.getYear()!=jahr
+            || bis.isAfter(LocalDate.of(jahr+1,1,1).atStartOfDay()))
+            throw new IllegalArgumentException("Die Buchungsperiode muss innerhalb des Mietjahrs liegen.");
     }
 
     private Mietpreis ermittleMietpreis(Mietbereich mietbereich, Buchungsquelle buchungsquelle, LocalDate stichtag) {

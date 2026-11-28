@@ -356,7 +356,7 @@ export function GenericTableTanstack<T extends WithId>({
                 MOBILE CONTENT
                ========================= */}
 
-                    <Box flex={1}>{mobileRenderRow(row.original)}</Box>
+                    <Box flex={1} sx={{ minWidth: 0, overflowWrap: "anywhere" }}>{mobileRenderRow(row.original)}</Box>
                   </Box>
                 </Paper>
               );

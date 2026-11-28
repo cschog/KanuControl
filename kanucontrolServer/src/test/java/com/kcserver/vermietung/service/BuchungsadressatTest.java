@@ -27,8 +27,8 @@ class BuchungsadressatTest {
         b.setVeranstalter(v);var config=new HomepageAnbindung();config.setHausregelnUrl("https://example.org/regeln");
         var configs=mock(HomepageAnbindungRepository.class);when(configs.findById(7L)).thenReturn(Optional.of(config));
         var bereiche=mock(MietbereichRepository.class);var og=new Mietbereich();og.setId(2L);og.setMietobjekt(b.getMietobjekt());when(bereiche.findById(2L)).thenReturn(Optional.of(og));
-        var legacy=new ReservierungsbestaetigungPdf(configs,bereiche).inhalt(b,java.time.LocalDate.now()).felder();
-        var basis=new BuchungsnachrichtDaten(configs).basis(b,java.time.LocalDate.now()).felder();
+        var legacy=new ReservierungsbestaetigungPdf(HausregelnTestdaten.service(),bereiche).inhalt(b,java.time.LocalDate.now()).felder();
+        var basis=new BuchungsnachrichtDaten(HausregelnTestdaten.service()).basis(b,java.time.LocalDate.now()).felder();
         Buchungsadressat.felder(b).forEach((k,value)->{assertEquals(value,legacy.get(k));assertEquals(value,basis.get(k));});
     }
     @Test @SuppressWarnings("unchecked") void mailBleibtBeimMieterAuchMitVeranstalterKontakt(){
@@ -49,7 +49,7 @@ class BuchungsadressatTest {
             when(papierRepo.findById(1L)).thenReturn(Optional.of(papier));
             var vorlagen=new VorlagenService(papierRepo,mock(MietobjektVorlageRepository.class),mock(MietobjektRepository.class),new com.fasterxml.jackson.databind.ObjectMapper());
             var vorlage=new VorlagenModell.Vorlage(null,"Betreff","Mail",List.of(new VorlagenModell.Block("Buchung","Bestätigung des Aufenthalts",VorlagenModell.Bedingung.IMMER,List.of())));
-            var basis=new BuchungsnachrichtDaten(mock(HomepageAnbindungRepository.class)).basis(b,java.time.LocalDate.now());
+            var basis=new BuchungsnachrichtDaten(HausregelnTestdaten.service()).basis(b,java.time.LocalDate.now());
             var pdfs=new ArrayList<byte[]>();
             for(var vorgang:List.of(VorlagenModell.Vorgang.RESERVIERUNG,VorlagenModell.Vorgang.BESTAETIGUNG))
                 pdfs.add(vorlagen.erstellenVorgang(b,basis,vorlage,vorgang,Map.of(),Set.of(),null).pdf());

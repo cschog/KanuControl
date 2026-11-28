@@ -25,7 +25,7 @@ class HomepageAnbindungServiceTest {
         repository = mock(HomepageAnbindungRepository.class);
         objekte = mock(MietobjektRepository.class);
         bereiche = mock(MietbereichRepository.class);
-        service = new HomepageAnbindungService(repository, objekte, bereiche, factory.getValidator());
+        service = new HomepageAnbindungService(repository, com.kcserver.vermietung.service.HausregelnTestdaten.service(), objekte, bereiche, factory.getValidator());
         objekt = new Mietobjekt();
         objekt.setId(7L);
         when(objekte.findById(7L)).thenReturn(Optional.of(objekt));

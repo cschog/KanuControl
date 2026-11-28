@@ -31,7 +31,7 @@ class HomepageIntegrationServiceTest {
         factory = Validation.buildDefaultValidatorFactory(); mapper = new ObjectMapper().findAndRegisterModules();
         configs = mock(HomepageAnbindungRepository.class); anfragen = mock(HomepageAnfrageRepository.class);
         buchungen = mock(BuchungRepository.class); buchungService = mock(BuchungService.class); mieterService = mock(MieterService.class);
-        service = new HomepageIntegrationService(configs, anfragen, buchungen, buchungService, mieterService, mapper, factory.getValidator(), org.mockito.Mockito.mock(com.kcserver.core.repository.VereinRepository.class));
+        service = new HomepageIntegrationService(configs, HausregelnTestdaten.service(), anfragen, buchungen, buchungService, mieterService, mapper, factory.getValidator(), org.mockito.Mockito.mock(com.kcserver.core.repository.VereinRepository.class));
         Mietobjekt objekt = new Mietobjekt(); objekt.setId(7L); objekt.setBezeichnung("Bootshaus");
         objekt.setAnreisezeit(LocalTime.of(16, 0)); objekt.setAbreisezeit(LocalTime.of(14, 0));
         config = new HomepageAnbindung(); config.setMietobjektId(7L); config.setMietobjekt(objekt);
@@ -170,6 +170,18 @@ class HomepageIntegrationServiceTest {
         assertEquals(answer, service.anfrage(7L, "verein-homepage", request(id, 2L, "Name")));
         verify(mieterService, times(1)).create(any()); verify(buchungService, times(1)).create(any());
         assertThrows(ResponseStatusException.class, () -> service.anfrage(7L, "verein-homepage", request(id, 2L, "Andere Angaben")));
+    }
+    @Test void ohneHausregelnDarfZustimmungFehlen() throws Exception {
+        MieterDTO mieter = new MieterDTO(); mieter.setPersonId(55L); when(mieterService.create(any())).thenReturn(mieter);
+        BuchungDTO saved = new BuchungDTO(); saved.setId(99L); saved.setBuchungsnummer("2026-042"); when(buchungService.create(any())).thenReturn(saved);
+        when(buchungen.findById(99L)).thenReturn(Optional.of(new Buchung()));
+        config.getMietobjekt().setHausregelnErforderlich(false);
+        assertFalse(service.katalog(7L, "verein-homepage").hausregelnErforderlich());
+        var json = (com.fasterxml.jackson.databind.node.ObjectNode) mapper.valueToTree(request(UUID.randomUUID(), 2L, "Name"));
+        json.putNull("hausregelnAkzeptiert");
+        var dto = mapper.treeToValue(json, Anfrage.class);
+        assertDoesNotThrow(() -> service.anfrage(7L, "verein-homepage", dto));
+        verify(buchungService).create(any());
     }
     @Test void nichtBestaetigteHinweiseVerhindernUebernahme() throws Exception {
         for (String key : List.of("hausregelnAkzeptiert", "datenschutzGelesen")) {

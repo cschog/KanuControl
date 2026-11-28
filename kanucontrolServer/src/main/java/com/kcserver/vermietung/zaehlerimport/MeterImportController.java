@@ -16,7 +16,7 @@ public class MeterImportController {
     public record Reading(@NotBlank String tenant, @NotNull @Positive Long meterId,
         @NotNull OffsetDateTime measuredAt,
         @NotNull @DecimalMin("0") @Digits(integer = 12, fraction = 3) BigDecimal value,
-        @NotBlank @Pattern(regexp = "kWh") String unit,
+        @NotBlank @Size(max = 16) String unit,
         @NotNull @Size(max = 1000) String remark) {}
     public record Result(long id, boolean created) {}
 

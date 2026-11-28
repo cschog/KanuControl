@@ -1,0 +1,28 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.KC_PLAYWRIGHT_MODULE||'playwright');
+(async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{
+ const page=await browser.newPage({viewport:{width:1280,height:1000}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:18779/test');
+ await page.getByRole('checkbox',{name:'Offene Zahlungen',exact:true}).check();
+ await page.waitForFunction(()=>document.querySelectorAll('[id^="finanz-buchung-"]').length===2);
+ assert.equal(await page.locator('#finanz-buchung-1').count(),1);assert.equal(await page.locator('#finanz-buchung-3').count(),0);assert.equal(await page.locator('#finanz-buchung-4').count(),0);
+ console.log('PASS Filter zeigt alte abgeschlossene Rückzahlung und Restzahlung, keine zukünftige/ausgeglichene Buchung');
+ await page.getByRole('combobox',{name:/^Sortieren/}).click();await page.getByRole('option',{name:'Offener Betrag aufsteigend'}).click();
+ assert.equal(await page.locator('[id^="finanz-buchung-"]').first().getAttribute('id'),'finanz-buchung-2');
+ await page.getByRole('textbox',{name:'Buchung oder Mieter suchen'}).fill('Mieter 1');assert.equal(await page.locator('[id^="finanz-buchung-"]').count(),1);
+ const row=page.locator('#finanz-buchung-1');await row.locator('.MuiAccordionSummary-root').click();
+ const select=async(name)=>{await row.getByRole('combobox',{name:/^Kaution behandeln/}).click();await page.getByRole('option',{name,exact:true}).click();};
+ await select('Teilweise einbehalten');await row.getByRole('spinbutton',{name:'Einbehaltbetrag (€)'}).fill('75');
+ assert.equal(await row.getByRole('button',{name:'Kautionsbehandlung speichern'}).isDisabled(),true);
+ await row.getByRole('textbox',{name:'Grund für den Einbehalt'}).fill('Beschädigter Stuhl');await row.getByText('Rückzahlung an Mieter: 125,00 €',{exact:true}).waitFor();
+ await row.getByRole('button',{name:'Kautionsbehandlung speichern'}).click();await row.getByText('Rückzahlung: 125,00 €',{exact:true}).waitFor();
+ console.log('PASS Teilweiser Einbehalt mit Pflichtgrund und sofortiger Vorschau, Speicherung aktualisiert offenen Betrag');
+ await row.getByRole('button',{name:'Rückzahlen',exact:true}).first().click();await page.getByRole('spinbutton',{name:'Betrag (€)',exact:true}).fill('50');await page.getByRole('button',{name:'Speichern',exact:true}).click();
+ await row.getByText('Rückzahlung: 75,00 €',{exact:true}).waitFor();await row.getByText('Teilweise bezahlt',{exact:true}).waitFor();
+ await select('Vollständig einbehalten');assert.equal(await row.getByRole('spinbutton',{name:'Einbehaltbetrag (€)'}).inputValue(),'200');
+ await row.getByRole('button',{name:'Kautionsbehandlung speichern'}).click();await row.getByText('Restzahlung: 50,00 €',{exact:true}).first().waitFor();
+ console.log('PASS Teilrückzahlung und nachträglicher vollständiger Einbehalt erhalten die ausgeführte Zahlung');
+ await select('Vollständig zurückzahlen');await row.getByRole('button',{name:'Kautionsbehandlung speichern'}).click();await row.getByText('Rückzahlung: 150,00 €',{exact:true}).waitFor();
+ await page.setViewportSize({width:390,height:900});await page.screenshot({path:'/tmp/kc-kaution-mobile.png',fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ assert.deepEqual(errors,[]);console.log('PASS Vollständige Rückzahlung, Suche, Sortierung und mobile Darstellung ohne Überlauf');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});

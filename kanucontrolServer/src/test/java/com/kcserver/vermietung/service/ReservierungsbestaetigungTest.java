@@ -18,20 +18,20 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class ReservierungsbestaetigungTest {
-    HomepageAnbindungRepository configs;
+    VermietungHausregelnRepository configs;
     MietbereichRepository bereiche;
     ReservierungsbestaetigungPdf pdf;
     Buchung b;
     Mietbereich eg, og;
-    HomepageAnbindung config;
+    VermietungHausregeln config;
     @BeforeEach void setup() {
-        configs = mock(HomepageAnbindungRepository.class); bereiche = mock(MietbereichRepository.class);
-        pdf = new ReservierungsbestaetigungPdf(configs, bereiche);
+        configs = mock(VermietungHausregelnRepository.class); bereiche = mock(MietbereichRepository.class);
+        pdf = new ReservierungsbestaetigungPdf(new HausregelnService(configs, mock(HomepageAnbindungRepository.class)), bereiche);
         b = beispiel();
         eg = b.getMietbereiche().getFirst().getMietbereich();
         og = new Mietbereich(); og.setId(2L); og.setMietobjekt(b.getMietobjekt());
-        config = new HomepageAnbindung(); config.setHausregelnUrl("https://example.org/hausregeln?stand=2026");
-        when(configs.findById(7L)).thenReturn(Optional.of(config));
+        config = new VermietungHausregeln(); config.setHausregelnUrl("https://example.org/hausregeln?stand=2026");
+        when(configs.findById(1L)).thenReturn(Optional.of(config));
         when(bereiche.findById(2L)).thenReturn(Optional.of(og));
     }
     static Buchung beispiel() {
@@ -99,6 +99,28 @@ class ReservierungsbestaetigungTest {
             config.setHausregelnUrl(url);assertThrows(ResponseStatusException.class,()->pdf.erstellen(b));
         }
     }
+    @Test void ohneHausregelnIstAuchOhneHomepageKonfigurationEineBestaetigungMoeglich() {
+        b.getMietobjekt().setHausregelnErforderlich(false);
+        assertTrue(b.isHausregelnErforderlich()); // migrated legacy booking
+        clearInvocations(configs);
+        when(configs.findById(1L)).thenReturn(Optional.empty());
+        when(bereiche.findById(2L)).thenReturn(Optional.empty());
+        assertEquals("", pdf.inhalt(b, LocalDate.now()).hausregelnUrl());
+        try (var doc = Loader.loadPDF(pdf.erstellen(b).pdf())) {
+            assertFalse(new PDFTextStripper().getText(doc).toLowerCase().contains("hausregeln"));
+        } catch (java.io.IOException ex) { throw new AssertionError(ex); }
+        verifyNoInteractions(configs, bereiche);
+    }
+    @Test void objektAenderungVeraendertHistorischeVerpflichtungNicht() {
+        b.getMietobjekt().setHausregelnErforderlich(false);
+        config.setHausregelnUrl(null);
+        assertDoesNotThrow(() -> pdf.erstellen(b));
+        assertTrue(b.isHausregelnErforderlich());
+        b.setHausregelnErforderlich(false);
+        b.getMietobjekt().setHausregelnErforderlich(true);
+        assertThrows(ResponseStatusException.class, () -> pdf.erstellen(b));
+        assertFalse(b.isHausregelnErforderlich());
+    }
     @Test void fremdesObjektBekommtKeineFalscheOgZuordnung() {
         og.setMietobjekt(new Mietobjekt());assertThrows(ResponseStatusException.class,()->pdf.erstellen(b));
     }
@@ -155,5 +177,21 @@ class ReservierungsbestaetigungTest {
     @Test void zuLangeFelderWerdenNichtLautlosAbgeschnitten() {
         b.getMieter().setName("W".repeat(200));
         assertThrows(ResponseStatusException.class,()->pdf.erstellen(b));
+    }
+    @Test void pdfVerwendetZentraleBankStattObjektAltbestand()throws Exception {
+        var zentral=new VermietungBankverbindungen();
+        zentral.setBankverbindungPrimaer(new Bankverbindung("Zentraler Inhaber","Zentrale Bank","DE12500105170648489890","INGDDEFFXXX"));
+        zentral.setBankverbindungAlternativ(new Bankverbindung("Sekundaerer Inhaber","Zentrale Zweitbank","DE89370400440532013000","COBADEFFXXX"));
+        b.getMietobjekt().setBankEinstellungen(zentral);
+        var dokument=pdf.erstellen(b);var original=dokument.pdf().clone();
+        try(var doc=org.apache.pdfbox.Loader.loadPDF(dokument.pdf())){
+            String text=new org.apache.pdfbox.text.PDFTextStripper().getText(doc);assertTrue(text.contains("Zentrale Bank"));assertFalse(text.contains("Primärbank"));
+        }
+        b.setBankverbindungAuswahl(BankverbindungAuswahl.ALTERNATIV);
+        try(var doc=org.apache.pdfbox.Loader.loadPDF(pdf.erstellen(b).pdf())){
+            assertTrue(new org.apache.pdfbox.text.PDFTextStripper().getText(doc).contains("Zentrale Zweitbank"));
+        }
+        zentral.setBankverbindungPrimaer(new Bankverbindung("Neu","Neue zentrale Bank","DE89370400440532013000","COBADEFFXXX"));
+        assertArrayEquals(original,dokument.pdf());
     }
 }

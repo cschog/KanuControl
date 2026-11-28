@@ -77,7 +77,9 @@ public record Abrechnungsbereich(List<Zeile> zeilen) {
    z.add(new Zeile((++nr)+". "+verbrauchsname(p),menge,preis,geld(kosten)));
   }
   for(var p:f.entschaedigungen())if(p.gesamtbetrag().signum()!=0)z.add(new Zeile((++nr)+". Entschädigung: "+p.bezeichnung()+" ("+(p.anlass().name().equals("VERLUST")?"Verlust":"Beschädigung")+")",p.anzahl().stripTrailingZeros().toPlainString().replace('.',','),geld(p.einzelpreis()),geld(p.gesamtbetrag())));
+  if(f.extraReinigungBetrag()!=null)z.add(new Zeile((++nr)+". Extra-Reinigung","",geld(f.extraReinigungBetrag()),geld(f.extraReinigungBetrag())));
   z.add(new Zeile("Abrechnungssumme","","",geld(f.abrechnungGesamt())));
+  if(f.kautionEinbehalt().signum()>0)z.add(new Zeile("Kautionseinbehalt","","",geld(f.kautionEinbehalt())));
   var netto=BigDecimal.ZERO;
   for(var p:f.bewegungen()) {
    // Die interne Umbuchung Kaution -> Nebenkosten ist kein weiterer Geldfluss.
@@ -93,9 +95,15 @@ public record Abrechnungsbereich(List<Zeile> zeilen) {
    z.add(new Zeile(art+" am "+p.datum().format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy"))+" ("+kategorie(p.kategorie())+")","","",geld(wert)));
   }
   // Keep the existing financial balance authoritative, including requested deposits/category rules.
-  var ausgleich=f.saldo().subtract(f.abrechnungGesamt().add(netto));
+  if(f.kautionsabrechnung()!=null && f.kautionsabrechnung().behandlung()!=null){
+   z.add(new Zeile("Geleistete Kaution: "+geld(f.kautionGeleistet()),"","",""));
+   z.add(new Zeile("Einbehaltener Betrag: "+geld(f.kautionEinbehalt()),"","",""));
+   if(f.kautionsabrechnung().grund()!=null && !f.kautionsabrechnung().grund().isBlank())z.add(new Zeile("Grund für den Einbehalt: "+f.kautionsabrechnung().grund(),"","",""));
+   z.add(new Zeile("Verbleibende Kaution vor Verrechnung / Rückzahlung: "+geld(f.kautionGeleistet().subtract(f.kautionEinbehalt()).max(BigDecimal.ZERO)),"","",""));
+  }
+  var ausgleich=f.saldo().subtract(f.abrechnungGesamt().add(f.kautionEinbehalt()).add(netto));
   if(ausgleich.signum()!=0)z.add(new Zeile("Kautionsanforderung / Kategorieausgleich","","",geld(ausgleich)));
-  z.add(new Zeile(f.saldo().signum()<0?"Rückerstattung":f.saldo().signum()>0?"Restzahlung":"Ausgeglichen","","",geld(f.saldo().abs())));
+  z.add(new Zeile(f.saldo().signum()<0?"Rückerstattung":f.saldo().signum()>0?"Restzahlung":f.kautionsabrechnung()!=null && f.kautionsabrechnung().behandlung()!=null?"Rückzahlung an Mieter":"Ausgeglichen","","",geld(f.saldo().abs())));
   return new Abrechnungsbereich(List.copyOf(z));
  }
  private static String verbrauchsname(BuchungVerbrauchskosten p){

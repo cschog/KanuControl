@@ -50,7 +50,7 @@ public final class ProgrammentwurfPdf implements AutoCloseable {
         stream.setStrokingColor(new java.awt.Color(0, 71, 130));
         stream.moveTo(LEFT,y); stream.lineTo(RIGHT,y); stream.stroke();
         y -= 18;
-        draw("KanuControl  |  Programmentwurf  |  Seite "+doc.getNumberOfPages(),0,8,LEFT,35);
+        draw("KanuControl  |  Programmentwurf",0,8,LEFT,35);
     }
     private void paragraph(String text,int style,float size) throws IOException {
         List<Glyph> glyphs = new ArrayList<>(); add(text,style,glyphs); lines(glyphs,"",size);

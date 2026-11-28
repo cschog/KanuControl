@@ -4,7 +4,6 @@ import com.kcserver.core.util.PersonName;
 import com.kcserver.vermietung.entity.*;
 import com.kcserver.vermietung.enumtype.*;
 import com.kcserver.vermietung.dto.*;
-import com.kcserver.vermietung.repository.HomepageAnbindungRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
@@ -16,7 +15,7 @@ import static com.kcserver.vermietung.service.VorlagenModell.*;
 /** Common letter context, preserving the existing OG association and renderer. */
 @Service @RequiredArgsConstructor
 public class BuchungsnachrichtDaten {
-    private final HomepageAnbindungRepository anbindungen;
+    private final HausregelnService hausregeln;
     public static Vorgang vorgang(Buchungsstatus ziel){return switch(ziel){
         case RESERVIERT -> Vorgang.RESERVIERUNG;case BESTAETIGT -> Vorgang.BESTAETIGUNG;
         case ABGELEHNT -> Vorgang.ABLEHNUNG;case STORNIERT -> Vorgang.STORNIERUNG;
@@ -37,7 +36,7 @@ public class BuchungsnachrichtDaten {
         d.put("briefdatum",heute.format(DateTimeFormatter.ofPattern("dd.MM.yyyy")));d.put("buchungsnummer",b.getBuchungsnummer());d.put("anrede","Hallo "+(PersonName.vorname(p.getVorname()).isEmpty()?p.getName():PersonName.vorname(p.getVorname()))+",");
         var bank=b.getBankverbindungAuswahl()==BankverbindungAuswahl.ALTERNATIV?b.getMietobjekt().getBankverbindungAlternativ():b.getMietobjekt().getBankverbindungPrimaer();
         d.put("bank_name",bank==null?"":leer(bank.getBankName()));d.put("bank_iban",bank==null || leer(bank.getIban()).isBlank()?"":"IBAN: "+leer(bank.getIban()));d.put("bank_bic",bank==null || leer(bank.getBic()).isBlank()?"":"BIC: "+leer(bank.getBic()));
-        String url=anbindungen.findById(b.getMietobjekt().getId()).map(HomepageAnbindung::getHausregelnUrl).orElse("");
+        String url=hausregeln.urlFuer(b.getMietobjekt());
         boolean og=b.getMietbereiche().stream().anyMatch(x->ReservierungsbestaetigungPdf.enthaeltOg(x.getMietbereich(),new HashSet<>()));
         return new ReservierungsbestaetigungPdf.Inhalt(d,og,url);
     }

@@ -1,3 +1,62 @@
+# Was ist neu? – KanuControl 2.5.2
+
+**Quellstand: 20. November 2026 · Client und Server: 2.5.2**
+
+- Bei Buchungen ohne vereinbarte oder erfasste Kaution entfallen leere Kautionspositionen, Kautionshinweise und entsprechende Zusätze in der Abrechnungsübersicht. Auch ein älteres Konfigurationskennzeichen erzeugt keine Nullzeilen mehr. Bereits erfasste Kautionseingänge und Rückzahlungen bleiben sichtbar, auch nach Deaktivierung oder vollständiger Erstattung.
+- Gespeicherte Buchungen bieten im Kopf und in der unteren Aktionsleiste **Zur Abrechnung** – auch im Status **Bestätigt**. Der Aufruf öffnet die bestehende Abrechnung der Buchung, ohne ihren Status zu ändern oder eine Zahlung zu erzeugen. Bei ungespeicherten Änderungen muss zunächst gespeichert oder abgebrochen werden.
+- In der Zahlungserfassung wird „Kaution“ nur angeboten, wenn ein vereinbarter Kautionsbetrag oder bestehende Kautionsbewegungen vorliegen.
+
+Keine zusätzliche Datenbankmigration erforderlich. Kein Deployment ausgeführt.
+
+---
+
+# Was ist neu? – KanuControl 2.5.1
+
+**Quellstand: 20. November 2026 · Client und Server: 2.5.1**
+
+- Die Abrechnungsübersicht bietet jetzt wie die Buchungsübersicht kombinierbare Filter für **Mietobjekt**, **Jahr** und **Status**. Der bisherige Zusatzfilter für nicht ausgeglichene Salden bleibt erhalten und berücksichtigt auch offene Rückzahlungen.
+- Mietobjekte werden anhand ihrer eindeutigen Zuordnung gefiltert, auch wenn mehrere Objekte denselben Namen tragen. Das Jahr richtet sich wie bei Buchungen nach dem Mietbeginn.
+- Die Filterauswahl bleibt im Link gespeichert, beim Neuladen und nach einer Zahlungserfassung erhalten. Direkt aufgerufene, ausgeblendete Buchungen lassen sich über „Buchung anzeigen“ wieder einblenden.
+- Die Filter sind auch auf kleinen Bildschirmen nutzbar. Es ist keine zusätzliche Datenbankmigration nötig. Client und Server müssen gemeinsam aktualisiert werden, damit die Abrechnungsdaten die Mietobjekt-ID enthalten.
+
+Kein Deployment ausgeführt.
+
+---
+
+# Was ist neu? – KanuControl 2.5.0
+
+**Quellstand: 20. November 2026 · Client und Server: 2.5.0**
+
+## Mietobjekte flexibel abrechnen
+
+- Gas, Strom und Wasser lassen sich je Mietobjekt unabhängig aktivieren. Buchungen ohne Verbrauch benötigen keine Zählerstände und können ohne Verbrauchswarnungen abgeschlossen werden.
+- Kaution und Anzahlung können je Mietobjekt ein- oder ausgeschaltet werden. Die Buchungsmaske zeigt die relevanten Felder. Bestehende Buchungsvereinbarungen und Zahlungen bleiben bei späteren Konfigurationsänderungen erhalten.
+- Tages-, Zeitraum-, Buchungs- und Jahrespreise verwenden weiterhin die vorhandene Preis- und Abrechnungslogik. Mehrere Mietbereiche können gemeinsam abgerechnet werden.
+
+## Jahresmieten und wiederkehrende Mietverhältnisse
+
+- Einzelne Jahresbuchungen besitzen ein eigenes Mietjahr, unabhängig von der Buchungsnummer. Der Jahrespreis richtet sich nach dem Preisstand am 1. Januar des Mietjahrs.
+- Unter **Mietobjekte → Mietverhältnisse** können dauerhafte Verträge mit Mietbereichen, Mieter, optionalem Veranstalter sowie Beginn und optionalem Ende verwaltet werden. Wiederkehrende Vermietungen müssen am Mietobjekt freigegeben sein.
+- Jede Jahresperiode erhält eine eigene Buchung mit gespeicherten Preisen, zugeordneten Zahlungen und Abrechnung. Eine Übersicht zeigt Miete, offenen Betrag oder Guthaben und Status und öffnet die jeweilige Buchung.
+- Wiederholte Periodenerzeugung legt dasselbe Vertragsjahr nicht doppelt an. Beendete Mietverhältnisse erzeugen keine neuen Perioden. Die automatische Vorbereitung des nächsten Jahres bleibt standardmäßig deaktiviert und benötigt eine ausdrückliche Freigabe je Umgebung und Mandant; dabei werden keine E-Mails versendet.
+- Neue Jahresperioden berücksichtigen ihre zugeordneten Kosten und Zahlungen unabhängig vom Zahlungsdatum. Bei konfiguriertem Verbrauch wird dieser zuerst über die reguläre Schlussabrechnung festgestellt. Die bisherige kalenderjährliche Zahlungszuordnung älterer unbefristeter Buchungen bleibt erhalten.
+
+## Bankverbindungen einmal zentral pflegen
+
+- Primäres und sekundäres Konto werden für alle Mietobjekte eines Mandanten gemeinsam unter **Verwaltung → Preise & Kosten → Bankverbindungen** gepflegt. Die Kontoeingaben entfallen am Mietobjekt.
+- Die Auswahl der Bankverbindung bleibt je Buchung erhalten. Neue Vorschauen und künftig erzeugte Dokumente verwenden die zentrale Konfiguration; bereits gespeicherte PDFs werden nicht verändert.
+- Eindeutige bisherige Konten werden bei der Migration übernommen. Bei abweichenden Bankdaten zeigt die Verwaltung die bisherigen Konten mit ihren Quellen an und verlangt eine ausdrückliche Auswahl und Bestätigung. Bis zur Klärung ist die betroffene Bankrolle bei kostenpflichtigen Direktbuchungen gesperrt. Die Quelldaten und bestehenden Buchungsauswahlen bleiben erhalten.
+
+## Dokumente und Bestand erhalten
+
+- Frühere Rechnungsfassungen bleiben erhalten. Ersetzte erzeugte oder manuell importierte Dokumentfassungen werden vor der Ersetzung im vorhandenen Archiv gesichert.
+- Festgestellte Jahresabrechnungen werden nicht durch erneutes Feststellen überschrieben. Vorschauen mit aktuellen Buchungsdaten bleiben möglich.
+- Bestehende Bootshausabläufe, Zahlungsverwaltung und Dokumentvorlagen werden weiterverwendet.
+
+**Hinweis für den Betrieb:** Beim regulären Serverstart werden die neuen Tenant-Migrationen `20261120-01-flexible-vermietung.xml` und `20261120-02-zentrale-bankverbindungen.xml` ausgeführt. Vorhandene Verbrauchszuordnungen werden berücksichtigt; es werden nicht pauschal alle Verbrauchsarten aktiviert. Bei widersprüchlichen alten Bankdaten ist anschließend eine Klärung in der zentralen Verwaltung erforderlich. Diese Versionsanhebung führt selbst kein Deployment und keine produktive Datenbankmigration aus.
+
+---
+
 # Was ist neu? – KanuControl 2.4.1
 
 **Quellstand: 19. November 2026 · Client und Server: 2.4.1**

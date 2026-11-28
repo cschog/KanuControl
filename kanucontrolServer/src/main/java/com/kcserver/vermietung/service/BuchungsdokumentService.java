@@ -158,6 +158,16 @@ public class BuchungsdokumentService {
         );
     }
 
+    /** Preserve generated and imported current documents before an explicit replacement. */
+    private void archiviereAlteFassung(Buchung b,BuchungsnachrichtEntwurf e){
+        if(e.getPdf()==null || e.getPdf().length==0)return;
+        var a=new VorlagenVersand();a.setBuchungId(b.getId());a.setMietobjektId(b.getMietobjekt().getId());
+        a.setVorgang(BuchungsnachrichtDaten.vorgang(e.getZiel()).name());a.setPdf(e.getPdf().clone());a.setErgebnis("DOKUMENT_ARCHIVIERT");
+        var meta=new java.util.LinkedHashMap<String,Object>();meta.put("dateiname",e.getDateiname());meta.put("betreff",e.getBetreff());meta.put("mailtext",e.getMailtext());
+        meta.put("externAm",e.getExternAm());meta.put("benutzer",e.getBenutzer());meta.put("herkunft",e.getExternAm()==null?"KanuControl":"Manuell hochgeladen");
+        a.setMetadaten(json(meta));archiv.saveAndFlush(a);
+    }
+
     public Fassung vorschau(Long id,Buchungsstatus art){
         user();
         return tx.execute(s->{
@@ -212,13 +222,14 @@ public class BuchungsdokumentService {
             var alt=aktuelle(id,e.getZiel());
             ersetzung(alt,ersetztId);
             if(alt!=null){
+                archiviereAlteFassung(b,alt);
                 entwuerfe.delete(alt);
                 entwuerfe.flush();
             }
             e.setAktuelleFassung(true);
             entwuerfe.saveAndFlush(e);
             entwuerfe.entferneFruehereDokumente(id,TenantContext.getCurrentTenant(),e.getZiel(),e.getId());
-            archiv.entferneFrueherePdfs(id,BuchungsnachrichtDaten.vorgang(e.getZiel()).name(),null,new byte[0]);
+
             return ansicht(b,e);
 
         }
@@ -248,13 +259,14 @@ public class BuchungsdokumentService {
             e.setDatenHash(nachrichten.dokumentDatenstand(b,e));
 
             if(alt!=null){
+                archiviereAlteFassung(b,alt);
                 entwuerfe.delete(alt);
                 entwuerfe.flush();
             }
             e.setAktuelleFassung(true);
             entwuerfe.saveAndFlush(e);
             entwuerfe.entferneFruehereDokumente(id,TenantContext.getCurrentTenant(),e.getZiel(),e.getId());
-            archiv.entferneFrueherePdfs(id,BuchungsnachrichtDaten.vorgang(e.getZiel()).name(),null,new byte[0]);
+
             return ansicht(b,e);
 
         }
@@ -280,7 +292,7 @@ public class BuchungsdokumentService {
             e.setHinweise(json(List.of("Gespeicherte Abschlussrechnung. Der Mailversand ändert weder Buchungsstatus noch Finanzdaten.")));
             e.setDatenHash(nachrichten.dokumentDatenstand(b,e));
             var alt=aktuelle(id,Buchungsstatus.ABGESCHLOSSEN);
-            if(alt!=null){entwuerfe.delete(alt);entwuerfe.flush();}
+            if(alt!=null){archiviereAlteFassung(b,alt);entwuerfe.delete(alt);entwuerfe.flush();}
             e.setAktuelleFassung(true);entwuerfe.saveAndFlush(e);
             return e.getId();
         });
@@ -374,7 +386,7 @@ public class BuchungsdokumentService {
             a.setPdf(e.getPdf().clone());
             a.setMetadaten(json(meta));
             archiv.saveAndFlush(a);
-            archiv.entferneFrueherePdfs(id,a.getVorgang(),a.getId(),new byte[0]);
+
             e.setVersuchId(a.getId());
             entwuerfe.saveAndFlush(e);
             return new Ausgang(new Versand(a.getId(),a.getErgebnis(),null),mail);

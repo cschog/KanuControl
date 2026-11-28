@@ -46,6 +46,17 @@ public class Buchung extends Auditable {
     @ToString.Include
     private Long id;
 
+    /** Frozen at creation; independent of subsequent object configuration. */
+    @Column(name="hausregeln_erforderlich", nullable=false)
+    private boolean hausregelnErforderlich = true;
+
+    @Column(name="mietjahr") private Integer mietjahr;
+    @Column(name="mietverhaeltnis_id") private Long mietverhaeltnisId;
+    @Column(name="verbrauchsarten", length=1000) private String verbrauchsarten;
+    @Column(name="kaution_aktiv") private Boolean kautionAktiv;
+    @Column(name="anzahlung_aktiv") private Boolean anzahlungAktiv;
+
+
     @Column(name = "buchungsnummer", nullable = false, length = 15)
     private String buchungsnummer;
 
@@ -87,6 +98,15 @@ public class Buchung extends Auditable {
 
     @Column(name = "kaution_betrag", nullable = false, precision = 10, scale = 2)
     private BigDecimal kautionBetrag = BigDecimal.ZERO;
+
+    // NULL preserves the historical category-based calculation until explicitly changed.
+    @Enumerated(EnumType.STRING)
+    @Column(name="kaution_behandlung", length=40)
+    private com.kcserver.vermietung.enumtype.KautionBehandlung kautionBehandlung;
+    @Column(name="kaution_einbehalt_betrag", precision=12, scale=2)
+    private BigDecimal kautionEinbehaltBetrag;
+    @Column(name="kaution_einbehalt_grund", columnDefinition="TEXT")
+    private String kautionEinbehaltGrund;
 
     @Column(name = "anzahlung_betrag", nullable = false, precision = 10, scale = 2)
     private BigDecimal anzahlungBetrag = BigDecimal.ZERO;
@@ -157,6 +177,13 @@ public class Buchung extends Auditable {
     @OneToMany(mappedBy="buchung",cascade=CascadeType.ALL,orphanRemoval=true)
     @OrderBy("sortierung ASC, id ASC")
     private List<BuchungEntschaedigung> entschaedigungen = new ArrayList<>();
+
+    @Column(name = "extra_reinigung_betrag", precision = 12, scale = 2)
+    private java.math.BigDecimal extraReinigungBetrag;
+    @Column(name="puffer_vor_stunden", nullable=false) private int pufferVorStunden;
+    @Column(name="puffer_nach_stunden", nullable=false) private int pufferNachStunden;
+    @Column(name="puffer_freigabe", length=64) private String pufferFreigabe;
+
     @Column(name="abrechnung_revision",nullable=false) private long abrechnungRevision;
     @Column(name="abschluss_revision",nullable=false) private long abschlussRevision;
     @PrePersist

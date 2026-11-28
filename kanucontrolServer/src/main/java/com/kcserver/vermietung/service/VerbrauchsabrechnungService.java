@@ -84,6 +84,7 @@ public class VerbrauchsabrechnungService {
         if (buchung.getStatus() == com.kcserver.vermietung.enumtype.Buchungsstatus.ABGESCHLOSSEN)
             return buchungVerbrauchskostenRepository.findByBuchungIdOrderByIdAsc(buchung.getId());
         if(buchung.getBuchungsquelle()==Buchungsquelle.AIRBNB)return List.of();
+        if (buchung.getVerbrauchsarten()!=null && buchung.getVerbrauchsarten().isBlank()) return List.of();
 
         if (buchung.getAnreise() == null || buchung.getAbreise() == null) {
             throw new IllegalArgumentException(
@@ -117,7 +118,7 @@ public class VerbrauchsabrechnungService {
         ));
 
         var konfigurationen = VerbrauchspreisAuswahl.zumDatum(
-                verbrauchskostenRepository.findByMietobjektIdOrderByIdAsc(buchung.getMietobjekt().getId()),
+                relevanteKonfigurationen(buchung),
                 anreiseZeitpunkt.toLocalDate());
 
         List<BuchungVerbrauchskosten> snapshots = new ArrayList<>();
@@ -260,6 +261,10 @@ public class VerbrauchsabrechnungService {
                             v.getAnfangsablesung(), v.getEndablesung(), v.getAbrechnungstage(), v.getKosten(), true, null))
                     .toList();
         }
+        if (buchung.getVerbrauchsarten()!=null && buchung.getVerbrauchsarten().isBlank()) return List.of();
+        List<Verbrauchskosten> relevanteKosten;
+        try { relevanteKosten=buchung.getBuchungsquelle()==Buchungsquelle.AIRBNB?List.of():buchung.getVerbrauchsarten()==null?null:relevanteKonfigurationen(buchung); }
+        catch(IllegalArgumentException ex){return List.of(fehlerVorschau(null,null,"Verbrauchskosten",null,null,null,null,ex.getMessage()));}
         List<VerbrauchskostenVorschauDTO> ergebnis = new ArrayList<>();
 
         if (buchung.getBuchungsquelle() == Buchungsquelle.AIRBNB) {
@@ -345,7 +350,7 @@ public class VerbrauchsabrechnungService {
         ));
 
         var konfigurationen = VerbrauchspreisAuswahl.zumDatum(
-                verbrauchskostenRepository.findByMietobjektIdOrderByIdAsc(buchung.getMietobjekt().getId()),
+                relevanteKosten==null?relevanteKonfigurationen(buchung):relevanteKosten,
                 anreiseZeitpunkt.toLocalDate());
 
         /*
@@ -721,6 +726,15 @@ public class VerbrauchsabrechnungService {
         snapshot.setAnfangsablesung(anfang.getAblesedatum());
         snapshot.setEndablesung(ende.getAblesedatum());
         snapshot.setKosten(kosten);
+    }
+
+    private List<Verbrauchskosten> relevanteKonfigurationen(Buchung b) {
+        var alle=verbrauchskostenRepository.findByMietobjektIdOrderByIdAsc(b.getMietobjekt().getId());
+        if(b.getVerbrauchsarten()==null)return alle;
+        var arten=new HashSet<>(Arrays.asList(b.getVerbrauchsarten().split(",")));arten.remove("");
+        for(String art:arten)if(alle.stream().noneMatch(k->k.getVerbrauchsart().name().equals(art)))
+            throw new IllegalArgumentException("Für die aktivierte Verbrauchsart "+art+" fehlen Verbrauchskosten und Preise.");
+        return alle.stream().filter(k->arten.contains(k.getVerbrauchsart().name())).toList();
     }
 
     public static void pruefeMietende(Buchung buchung) {

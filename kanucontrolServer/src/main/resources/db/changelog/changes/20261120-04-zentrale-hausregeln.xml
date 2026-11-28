@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+ <changeSet id="20261120-04-zentrale-hausregeln" author="codex">
+  <createTable tableName="vermietung_hausregeln">
+   <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+   <column name="version" type="BIGINT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+   <column name="hausregeln_url" type="VARCHAR(2048)"/>
+   <column name="konflikt" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+  </createTable>
+  <sql><![CDATA[
+   ALTER TABLE vermietung_hausregeln ADD CONSTRAINT ck_hausregeln_singleton CHECK (id = 1);
+   INSERT INTO vermietung_hausregeln(id,version,hausregeln_url,konflikt)
+   SELECT 1,0,CASE WHEN COUNT(DISTINCT NULLIF(TRIM(hausregeln_url),''))=1 THEN MIN(NULLIF(TRIM(hausregeln_url),'')) ELSE NULL END,
+          CASE WHEN COUNT(DISTINCT NULLIF(TRIM(hausregeln_url),''))>1 THEN TRUE ELSE FALSE END
+   FROM homepage_anbindung;
+  ]]></sql>
+ </changeSet>
+</databaseChangeLog>

@@ -96,7 +96,7 @@ export default function ReisekostenDetailPage() {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: { xs: 0, sm: 3 }, minWidth: 0, overflowWrap: "anywhere" }}>
       <Paper sx={{ p: 2, mb: 3 }}>
         <Typography variant="h6">Fahrer: {data.fahrerName}</Typography>
         <Typography sx={{ mb: 2 }}>Belegnummer: {data.belegnummer ?? "Bitte Konto zuordnen und speichern"}</Typography>
@@ -192,7 +192,11 @@ export default function ReisekostenDetailPage() {
         {isMobile ? (
           <>
             {/* Mobile Layout */}
-            <Stack spacing={2}>
+            <Stack spacing={2} sx={{ overflowWrap: "anywhere", "& .MuiStack-root > .MuiBox-root": { minWidth: 0 } }}>
+              <Box>
+                <Typography variant="caption" color="text.secondary">Datum</Typography>
+                <Typography variant="body1">{data.abrechnungsdatum}</Typography>
+              </Box>
               <Stack direction="row" spacing={3}>
                 <Box flex={1}>
                   <Typography variant="caption" color="text.secondary">

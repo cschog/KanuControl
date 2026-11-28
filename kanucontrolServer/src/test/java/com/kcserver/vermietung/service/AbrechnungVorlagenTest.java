@@ -72,6 +72,21 @@ class AbrechnungVorlagenTest {
   byte[] bytes=AbrechnungBriefLayout.render(papier,Map.of(),List.of("Einleitung","Abschließender Zahlungstext"),"Mit freundlichen Grüßen",null,"2025-30",new Abrechnungsbereich(rows));
   try(var doc=Loader.loadPDF(bytes)){assertTrue(doc.getNumberOfPages()>2);String text=new PDFTextStripper().getText(doc);assertTrue(text.contains("Position 119"));assertTrue(text.contains("Abschließender Zahlungstext"));assertEquals(doc.getNumberOfPages(),text.split("Position / Zahlung",-1).length-1);assertTrue(text.contains("Seite 2"));}java.nio.file.Files.write(java.nio.file.Path.of("/tmp/kc-rechnung-lang.pdf"),bytes);
  }
+ @ParameterizedTest @org.junit.jupiter.params.provider.CsvSource({"0,false","100,true","1000,true"})
+ void identischeRestzahlungWirdInBeidenPdfVariantenAusgeblendet(String bezahlt,boolean separateZeile)throws Exception {
+  var f=finanzen(n(bezahlt));
+  var papier=getClass().getResourceAsStream("/pdf/Briefpapier_Bootshaus.pdf").readAllBytes();
+  var bytes=AbrechnungBriefLayout.render(papier,Map.of(),List.of(),"",null,f.buchungsnummer(),Abrechnungsbereich.aus(f,List.of(),1));
+  try(var pdf=Loader.loadPDF(bytes)){
+   var text=new PDFTextStripper().getText(pdf);assertTrue(text.contains("Abrechnungssumme"));
+   assertEquals(separateZeile,text.contains(f.saldo().signum()<0?"Rückerstattung":"Restzahlung"));
+  }
+  try(var pdf=Loader.loadPDF(VermietungAbrechnungPdf.render(f,1))){
+   var text=new PDFTextStripper().getText(pdf);assertTrue(text.contains("Abrechnungssumme"));
+   assertEquals(separateZeile,text.contains(f.saldo().signum()<0?"Rückzahlung an Mieter":"Noch zu zahlen"));
+  }
+  if(!separateZeile)java.nio.file.Files.write(java.nio.file.Path.of("/tmp/kc-abrechnung-nur-summe.pdf"),bytes);
+ }
  @org.junit.jupiter.api.Test void auchEinfachesAbrechnungsPdfEnthaeltKeineRevisionsnummer()throws Exception{
   try(var pdf=org.apache.pdfbox.Loader.loadPDF(VermietungAbrechnungPdf.render(finanzen(new java.math.BigDecimal("1000")),7))){
    var text=new org.apache.pdfbox.text.PDFTextStripper().getText(pdf);

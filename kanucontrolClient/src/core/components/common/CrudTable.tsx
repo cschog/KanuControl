@@ -54,7 +54,7 @@ export default function CrudTable<T extends WithId>({
       onSelectRow={onSelectRow}
       mobileRenderRow={(row) => (
         <Stack spacing={1}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
+          <Stack direction="row" justifyContent="space-between" alignItems="center" useFlexGap flexWrap="wrap" spacing={1}>
             <Typography variant="subtitle1" fontWeight={600}>
               {title(row)}
             </Typography>
@@ -75,6 +75,7 @@ export default function CrudTable<T extends WithId>({
               {onEdit && (
                 <IconButton
                   size="small"
+                  aria-label="Bearbeiten"
                   onClick={(e) => {
                     e.stopPropagation();
                     onEdit(row);
@@ -87,6 +88,7 @@ export default function CrudTable<T extends WithId>({
               {onDelete && (
                 <IconButton
                   size="small"
+                  aria-label="Löschen"
                   color="error"
                   onClick={(e) => {
                     e.stopPropagation();

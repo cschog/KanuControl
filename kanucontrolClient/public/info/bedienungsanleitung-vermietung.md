@@ -157,7 +157,13 @@ Die Option ist standardmäßig ausgeschaltet. Abwählen oder Abbrechen erhält d
 
 Öffne **Vermietung → Abrechnung** oder die Schaltfläche **Abrechnung** einer Buchung. Dort werden Soll, erfasste Zahlungen, offene Beträge und Bewegungen zu Anzahlung, Miete, Verbrauchskosten und Kaution betrachtet.
 
-Die Liste startet mit dem aktuellen Jahr. Über **Jahr (Mietbeginn)** wählst du das Anreisejahr oder **Alle Jahre**. Der Filter lässt sich mit Mietobjekt und Status kombinieren. Diese Jahresauswahl bezieht sich auf den Mietbeginn; das Finanz-Dashboard wertet dagegen Zahlungsdaten aus.
+Die Liste startet mit dem aktuellen Jahr. Über **Jahr (Mietbeginn)** wählst du das Anreisejahr oder **Alle Jahre**. Der Filter lässt sich mit Mietobjekt und Status kombinieren. Bei Jahresmieten wird das jeweilige Abrechnungsjahr verwendet. Unbefristete Jahresmieten erscheinen im laufenden Kalenderjahr; andere Buchungen werden nach Mietbeginn gefiltert.
+
+### Jahresmiete und Jahreswechsel
+
+Bei Jahresmietbuchungen wird eine ausgeglichene Jahresmiete automatisch als **Abgeschlossen** geführt. Eine Teilzahlung oder ein nachträglich wieder offener Saldo führt zu **Bestätigt**. Für Jahresperioden mit noch abzurechnenden Verbrauchskosten bleibt die reguläre Schlussabrechnung erforderlich.
+
+Bei unbefristeten Jahresmieten zählen nur Mietzahlungen und Anzahlungen mit Zahlungsdatum im laufenden Kalenderjahr zum Jahressaldo. Im neuen Jahr wird die Jahresmiete erneut fällig; Zahlungen des Vorjahres und bestehende PDFs bleiben in der Historie erhalten. Die Belegung läuft weiter. Wiederkehrende Mietverhältnisse erhalten eine eigene bestätigte Folgejahresbuchung mit separatem Saldo; das bezahlte Vorjahr bleibt abgeschlossen. Jahreswechsel werden beim Serverstart, täglich und bei der Anzeige der bestehenden Buchungen geprüft. Es werden dabei keine E-Mails versendet.
 
 ### Sollbeträge und Zahlungseingänge
 
@@ -167,7 +173,11 @@ Die Anzahlung ist Teil der gesamten Miete und wird nicht zusätzlich zur Miete b
 
 ### Zahlungsvariante
 
-Bei Direktbuchungen stehen **Anzahlung**, **Zahlung bei Abrechnung**, **Gesamtmiete im Voraus** und **Ohne Abrechnung** zur Verfügung. Die Auswahl beeinflusst die angezeigten Zahlungsanforderungen. **Ohne Abrechnung** kennzeichnet eine kostenlose Buchung; prüfe diese Auswahl bewusst. Primäre bzw. alternative Bankverbindung und vereinbarte Beträge vor dem Speichern kontrollieren.
+Bei Direktbuchungen stehen **Anzahlung**, **Zahlung bei Abrechnung**, **Gesamtmiete im Voraus** und **Ohne Abrechnung** zur Verfügung. Die Auswahl beeinflusst die angezeigten Zahlungsanforderungen. **Ohne Abrechnung** kennzeichnet eine kostenlose Buchung; prüfe diese Auswahl bewusst. Primäre bzw. sekundäre Bankverbindung und vereinbarte Beträge vor dem Speichern kontrollieren.
+
+Die Kontodaten werden einmal für alle Mietobjekte des Mandanten unter **Verwaltung → Preise & Kosten → Bankverbindungen** gepflegt. Am Mietobjekt gibt es dafür keine eigenen Eingabefelder. Die Auswahl der primären oder sekundären Bankverbindung bleibt je Buchung erhalten. Änderungen zentraler Kontodaten gelten für neue Vorschauen; bereits gespeicherte PDF-Dokumente werden nicht verändert.
+
+Werden bei der Umstellung unterschiedliche bisherige Bankdaten erkannt, zeigt die zentrale Verwaltung die Konten mit dem jeweiligen Mietobjekt als Quelle an. Prüfe die abweichenden Konten, übernimm oder erfasse das gemeinsame Konto und bestätige die Auswahl ausdrücklich vor dem Speichern. Die betroffene Bankrolle ist bis zur Klärung gesperrt; bestehende Buchungszuordnungen und gespeicherte Dokumente bleiben erhalten.
 
 ### Rückzahlungen und Verrechnung
 
@@ -336,3 +346,37 @@ Bei einer gespeicherten Buchung ohne Enddatum steht im Anzeigemodus der Bereich 
 Die Buchung bleibt unbefristet und behält ihren bisherigen Status und ihre Kalenderbelegung. Der Jahresabschluss rechnet die vereinbarte Miete ohne zeitanteilige Kürzung ab. Er berücksichtigt Mietzahlungen und Anzahlungen nach ihrem Zahlungsdatum im Kalenderjahr. Zahlungen anderer Jahre, Kaution und Verbrauchskosten werden nicht eingerechnet. Eine Kaution wird dadurch nicht zurückgezahlt und das Mietverhältnis wird nicht beendet. Für eine tatsächliche Schlussabrechnung ist weiterhin ein tatsächliches Enddatum erforderlich.
 
 Die PDF-Vorschau verwendet die bestehende Abrechnungsvorlage und das Mandanten-Briefpapier. Es wird keine E-Mail automatisch versendet. Für Airbnb und „Ohne Abrechnung“ wird nur der Jahresabschluss ohne PDF gespeichert. Ein vorhandenes Dokument kann für das laufende Jahr neu erstellt werden und ersetzt dann die bisherige Fassung dieses Jahres. Abrechnungen anderer Kalenderjahre bleiben separat abrufbar. Nach Änderungen an Zahlungen, Mietpreisen oder Vorlagen muss die Vorschau erneut geprüft werden.
+
+
+### Sperren vor und nach einer Buchung
+
+Unter **Verwaltung → Sperrzeiten** das Mietobjekt **Bootshaus** auswählen. Im Bereich „Sperre vor und nach Buchungen“ lassen sich Vor- und Nachlauf getrennt in Stunden oder Tagen angeben. Ein Tag entspricht 24 Stunden ab Anreise beziehungsweise Abreise. Die Sperre betrifft das gesamte ausgewählte Mietobjekt einschließlich seiner Mietbereiche; andere Mietobjekte bleiben frei.
+
+Die Option „Diese Zeiten automatisch für alle neu erfassten Buchungen verwenden“ legt die Vorgabe für neue Buchungen fest. Bestehende Buchungen ändern sich dadurch nicht. Für vorhandene zukünftige Buchungen kann man alle, ausgewählte oder keine übernehmen. „Änderungen prüfen“ zeigt die betroffenen Buchungen und Konflikte. Erst die anschließende Bestätigung speichert die Änderung. Bei Konflikten bleiben vorhandene Buchungen bestehen; ihre Überschneidung mit den neuen Sperrzeiten muss ausdrücklich bestätigt werden. Mit 0 Stunden kann eine Sperre entfernt werden.
+
+In einer manuell erfassten oder bearbeiteten Buchung lassen sich die eigenen Vor- und Nachlaufzeiten ändern. Überschneidet die Buchung eine Buchungssperre, erscheint vor dem Speichern eine Konfliktabfrage. „Sperre überschreiben und speichern“ erlaubt genau die angezeigten Überschneidungen. Die Prüfung auf tatsächliche Doppelbelegungen und unabhängige manuelle Sperrzeiten bleibt bestehen. Die Homepage kann Buchungssperren nicht überschreiben.
+
+Buchungssperren wandern bei einer Terminänderung mit und entfallen bei Stornierung oder Ablehnung. Sie erscheinen im internen Kalender und auf der Homepage sowie im aktivierten Airbnb-Export. Bei unbefristeten Buchungen entsteht eine Nachlaufsperre erst nach Festlegung des tatsächlichen Endes. Änderungen an Vorgaben wirken nur auf neu angelegte oder ausdrücklich ausgewählte Buchungen.
+
+
+### Zeitanteile im KC-Belegungskalender
+
+Der Kalender zeigt Buchungen mit Buchungsnummer und Mietername sowie einem Balken auf einer Tagesachse von 00 bis 24 Uhr. Gelb steht für reserviert, Rot für belegt, schraffiertes Grau für gesperrt. Die Uhrzeiten unter dem Balken machen Anreise, Abreise und teilweise gesperrte Tage sichtbar. Ein Klick auf die Buchung öffnet ihre Details. Stornierte und abgelehnte Buchungen bleiben als durchgestrichene Hinweise sichtbar und belegen keinen Zeitraum.
+
+Überlappende oder direkt angrenzende Sperren desselben Mietobjekts erscheinen als ein gemeinsamer Sperrbalken. „2 Gründe“ bedeutet beispielsweise, dass sich der Nachlauf einer abreisenden Buchung und der Vorlauf der nächsten Buchung überschneiden. Ein Klick auf den Sperrbalken zeigt beide ursprünglichen Gründe mit ihrem vollständigen Zeitraum. Freie Lücken werden nicht überbrückt. Die einzelnen gespeicherten Sperrzeiten bleiben erhalten.
+
+
+### Kalenderposition und Statusfilter
+
+Beim Öffnen einer Buchung aus dem KC-Kalender bleiben der angezeigte Monat, die Tagesposition und eine markierte Zeitraumsauswahl für die Rückkehr erhalten. Das gilt auch auf Mobilgeräten im internen Scrollbereich der Anwendung.
+
+Beim Wechsel von der Liste in den Kalender wird dessen Statusfilter auf „Alle Status“ gestellt. Die Liste behält ihre eigene bisherige Statusauswahl; eine Änderung des Kalenderfilters verändert den Listenfilter nicht.
+
+Das WordPress-Plugin ab Version 0.1.18 zeigt pro Tag eine gemeinsame Sperrzeile. Überlappende Sperren werden vereinigt; getrennte Sperrzeiten behalten ihre freien Lücken im Balken. Die Tagesdetails zeigen weiterhin die einzelnen Originalzeiträume.
+
+
+### Kaution mit sämtlichen Nebenkosten verrechnen
+
+Die Kautionsverrechnung berücksichtigt die aktuellen Verbrauchskosten, die Extra-Reinigung und Entschädigungen gemeinsam. Bereits erfasste Zahlungen und Verrechnungen auf diese Nebenkosten werden angerechnet. Der Vorschlag ist auf die noch offenen Nebenkosten und die tatsächlich verfügbare Kaution begrenzt. Auch ohne Verbrauchskosten können Extra-Reinigung und Entschädigungen mit der Kaution verrechnet werden.
+
+Beispiel: 107,60 € Verbrauch + 30,00 € Extra-Reinigung + 20,00 € Entschädigung ergeben 157,60 € Nebenkosten. Sind 107,60 € bereits verrechnet, werden bei einer weiteren Verrechnung nur die offenen 50,00 € vorgeschlagen. Die Ausführung erfolgt weiterhin ausdrücklich über den Verrechnungsbutton; die Einzelpositionen der Rechnung bleiben erhalten.

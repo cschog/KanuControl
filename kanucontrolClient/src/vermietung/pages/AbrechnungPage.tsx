@@ -1,3 +1,8 @@
+import Kautionsbehandlung from "@/vermietung/components/buchung/Kautionsbehandlung";
+import { hatKautionsdaten } from "@/vermietung/utils/kaution";
+import { getMietobjekte } from "@/vermietung/api/mietobjektApi";
+import type { Mietobjekt } from "@/vermietung/types/Mietobjekt";
+import { BUCHUNGSSTATUS_LABELS, type Buchungsstatus } from "@/vermietung/enums/Buchungsstatus";
 import ZahlungenAuswahl from "@/vermietung/components/buchung/ZahlungenAuswahl";
 import { useEffect, useMemo, useState } from "react";
 import { Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography, Checkbox, FormControlLabel, MenuItem } from "@mui/material";
@@ -13,9 +18,10 @@ import { getApiErrorMessage } from "@/kjfp/api/utils/apiError";
 
 const kategorien: { key: Finanzkategorie; label: string }[] = [
   { key: "ANZAHLUNG", label: "Anzahlung" }, { key: "KAUTION", label: "Kaution" },
-  { key: "MIETE", label: "Miete" }, { key: "VERBRAUCHSKOSTEN", label: "Verbrauchskosten" },
+  { key: "MIETE", label: "Miete" }, { key: "VERBRAUCHSKOSTEN", label: "Nebenkosten" },
 ];
 const betragLabel = (v: number) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(v || 0);
+const zahlungssaldo = (row: BuchungFinanzen) => row.zahlungssaldo ?? row.saldo;
 const datumLabel = (v?: string | null) => v ? new Intl.DateTimeFormat("de-DE").format(new Date(v)) : "–";
 const offenNachBestaetigung = (status: string) => !["ANFRAGE", "ABGELEHNT", "STORNIERT"].includes(status);
 const bewegungsLabel = (b: Finanzbewegung) => ({ EINGANG: "Eingang", RUECKZAHLUNG: "Rückzahlung", VERRECHNUNG: "Verrechnung" }[b.art]);
@@ -43,13 +49,13 @@ function mietUeberzahlungVorRueckzahlung(row: BuchungFinanzen) {
   return Math.max(0, eingegangen - mietSollGesamt);
 }
 function kautionAusMietRueckzahlung(row: BuchungFinanzen) {
-  return Math.max(0, mietRueckzahlung(row) - mietUeberzahlungVorRueckzahlung(row));
+  return row.abrechnungsjahr ? 0 : Math.max(0, mietRueckzahlung(row) - mietUeberzahlungVorRueckzahlung(row));
 }
 function rentPaid(row: BuchungFinanzen) {
   const eingegangen = mietbewegungen(row)
     .filter((b) => b.art === "EINGANG")
     .reduce((sum, b) => sum + b.betrag, 0);
-  return Math.max(0, eingegangen - Math.min(mietRueckzahlung(row), mietUeberzahlungVorRueckzahlung(row)));
+  return Math.max(0, eingegangen - (row.abrechnungsjahr ? mietRueckzahlung(row) : Math.min(mietRueckzahlung(row), mietUeberzahlungVorRueckzahlung(row))));
 }
 function kautionEingegangen(row: BuchungFinanzen) {
   return row.bewegungen
@@ -70,7 +76,7 @@ function kautionZurueckzuzahlen(row: BuchungFinanzen) {
   const rueckgezahlt = row.bewegungen
     .filter((b) => b.kategorie === "KAUTION" && b.art === "RUECKZAHLUNG")
     .reduce((sum, b) => sum + b.betrag, 0);
-  return Math.max(0, kautionEingegangen(row) - kautionVerrechnet(row) - rueckgezahlt - kautionAusMietRueckzahlung(row));
+  return Math.max(0, kautionEingegangen(row) - (row.kautionEinbehalt ?? 0) - kautionVerrechnet(row) - rueckgezahlt - kautionAusMietRueckzahlung(row));
 }
 function advanceSoll(row: BuchungFinanzen) {
   return soll(row, "ANZAHLUNG");
@@ -109,7 +115,7 @@ function statusText(row: BuchungFinanzen) {
   return "Bezahlt";
 }
 const aktuellesJahr = () => new Intl.DateTimeFormat("de-DE", { year: "numeric", timeZone: "Europe/Berlin" }).format(new Date());
-const buchungsjahr = (row: BuchungFinanzen) => row.anreise?.match(/^(\d{4})-/)?.[1];
+const buchungsjahr = (row: BuchungFinanzen) => row.abrechnungsjahr ? String(row.abrechnungsjahr) : row.anreise?.match(/^(\d{4})-/)?.[1];
 
 const AbrechnungPage = () => {
   const [rows, setRows] = useState<BuchungFinanzen[]>([]);
@@ -118,8 +124,15 @@ const AbrechnungPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const jahrParameter = searchParams.get("jahr");
   const jahr = jahrParameter === "ALLE" || /^\d{4}$/.test(jahrParameter ?? "") ? jahrParameter! : aktuellesJahr();
+  const offeneZahlungen = searchParams.get("zahlungen") === "offen";
+  const [suche, setSuche] = useState("");
+  const [sortierung, setSortierung] = useState("anreiseAb");
   const nurOffenerSaldo = searchParams.get("saldo") === "offen";
-  const nurAbrechenbar = searchParams.get("status") === "ABRECHENBAR";
+  const objektParameter = searchParams.get("mietobjektId");
+  const mietobjektId = /^\d+$/.test(objektParameter ?? "") && Number.isSafeInteger(Number(objektParameter)) && Number(objektParameter)>0 ? Number(objektParameter) : null;
+  const statusParameter = searchParams.get("status");
+  const status: Buchungsstatus | "ALLE" = Object.keys(BUCHUNGSSTATUS_LABELS).includes(statusParameter ?? "") && statusParameter!=="ANFRAGE" ? statusParameter as Buchungsstatus : "ALLE";
+  const [mietobjekte, setMietobjekte] = useState<Mietobjekt[]>([]);
   const setFilter = (key: string, value: string | null) => {
     setSearchParams(current => {
       const next = new URLSearchParams(current);
@@ -138,15 +151,24 @@ const AbrechnungPage = () => {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
-  const laden = async () => setRows(await getBuchungFinanzen());
-  useEffect(() => { void laden().catch((e: unknown) => setError(getApiErrorMessage(e))).finally(() => setLoading(false)); }, []);
+  const laden = async () => setRows(await getBuchungFinanzen(offeneZahlungen));
+  useEffect(() => {
+    let aktiv = true;
+    setLoading(true); setError(null);
+    void Promise.all([getBuchungFinanzen(offeneZahlungen), getMietobjekte()]).then(([daten, objekte]) => {
+      if (aktiv) { setRows(daten); setMietobjekte(objekte); }
+    }).catch((e: unknown) => { if (aktiv) setError(getApiErrorMessage(e)); }).finally(() => { if (aktiv) setLoading(false); });
+    return () => { aktiv = false; };
+  }, [offeneZahlungen]);
   const jahre = useMemo(() => [...new Set([aktuellesJahr(), ...(jahr !== "ALLE" ? [jahr] : []),
     ...rows.map(buchungsjahr).filter((value): value is string => !!value)])].sort((a,b) => b.localeCompare(a)), [rows, jahr]);
   const sortiert = useMemo(() => rows.filter(row =>
     (jahr === "ALLE" || buchungsjahr(row) === jahr) &&
-    (!nurOffenerSaldo || Math.round(Math.abs(row.saldo) * 100) > 0) &&
-    (!nurAbrechenbar || row.buchungsstatus === "ABRECHENBAR")
-  ).sort((a,b) => (b.anreise ?? "").localeCompare(a.anreise ?? "")), [rows, jahr, nurOffenerSaldo, nurAbrechenbar]);
+    (!suche || `${row.buchungsnummer} ${row.mieter} ${row.mietobjekt}`.toLocaleLowerCase("de-DE").includes(suche.toLocaleLowerCase("de-DE"))) &&
+    (!nurOffenerSaldo || Math.round(Math.abs(offeneZahlungen ? zahlungssaldo(row) : row.saldo) * 100) > 0) &&
+    (mietobjektId === null || row.mietobjektId === mietobjektId) &&
+    (status === "ALLE" || row.buchungsstatus === status)
+  ).sort((a,b) => sortierung === "betragAuf" ? Math.abs(zahlungssaldo(a))-Math.abs(zahlungssaldo(b)) : sortierung === "betragAb" ? Math.abs(zahlungssaldo(b))-Math.abs(zahlungssaldo(a)) : sortierung === "abreiseAuf" ? (a.abreise ?? "").localeCompare(b.abreise ?? "") : sortierung === "abreiseAb" ? (b.abreise ?? "").localeCompare(a.abreise ?? "") : (b.anreise ?? "").localeCompare(a.anreise ?? "")), [rows, jahr, nurOffenerSaldo, mietobjektId, status, suche, sortierung, offeneZahlungen]);
   const markierteBuchungAusgeblendet = rows.some(row => row.buchungId === markierteBuchungId) &&
     !sortiert.some(row => row.buchungId === markierteBuchungId);
   useEffect(() => {
@@ -184,26 +206,43 @@ const AbrechnungPage = () => {
       )}
     </Stack>
     <Typography color="text.secondary" sx={{ mb: 2 }}>Zahlungseingänge, Rückzahlungen und offene Beträge je Buchung. Anzahlung und Kaution werden bei bestätigten Direktbuchungen als angefragt ausgewiesen.</Typography>
-    <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }} sx={{ mb: 2 }}>
-      <TextField select size="small" label="Jahr (Mietbeginn)" value={jahr}
-        onChange={event => setFilter("jahr", event.target.value)} sx={{ minWidth: { md: 200 } }}>
+    <Box sx={{ display:"flex", flexWrap:"wrap", gap:2, alignItems:"center", mb:2 }}>
+      <TextField select size="small" label="Mietobjekt" slotProps={{select:{displayEmpty:true},inputLabel:{shrink:true}}} value={mietobjektId === null ? "" : String(mietobjektId)}
+        onChange={event => setFilter("mietobjektId", event.target.value || null)} sx={{ width:{xs:"100%",sm:240} }}>
+        <MenuItem value="">Alle Mietobjekte</MenuItem>
+        {mietobjektId!==null && !mietobjekte.some(o=>o.id===mietobjektId) && <MenuItem value={String(mietobjektId)}>Mietobjekt #{mietobjektId}</MenuItem>}
+        {mietobjekte.map(objekt=><MenuItem key={objekt.id} value={String(objekt.id)}>{objekt.bezeichnung}</MenuItem>)}
+      </TextField>
+      <TextField select size="small" label="Jahr" value={jahr}
+        onChange={event => setFilter("jahr", event.target.value)} sx={{ width:{xs:"100%",sm:150} }}>
         <MenuItem value="ALLE">Alle Jahre</MenuItem>
         {jahre.map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}
       </TextField>
+      <TextField select size="small" label="Status" value={status}
+        onChange={event => setFilter("status", event.target.value === "ALLE" ? null : event.target.value)} sx={{width:{xs:"100%",sm:230}}}>
+        <MenuItem value="ALLE">Alle Status</MenuItem>
+        {Object.entries(BUCHUNGSSTATUS_LABELS).filter(([value])=>value!=="ANFRAGE").map(([value,label])=><MenuItem key={value} value={value}>{label}</MenuItem>)}
+      </TextField>
+      <FormControlLabel control={<Checkbox checked={offeneZahlungen} onChange={(_, checked) => {
+        setSearchParams(current => { const next = new URLSearchParams(current); if(checked){next.set("zahlungen","offen");next.set("jahr","ALLE");next.delete("status");}else next.delete("zahlungen");return next; }, { replace:true });
+      }}/>} label="Offene Zahlungen" />
+      <TextField size="small" label="Buchung oder Mieter suchen" value={suche} onChange={e => setSuche(e.target.value)} sx={{width:{xs:"100%",sm:240}}}/>
+      <TextField select size="small" label="Sortieren" value={sortierung} onChange={e => setSortierung(e.target.value)} sx={{width:{xs:"100%",sm:240}}}>
+        <MenuItem value="anreiseAb">Anreise absteigend</MenuItem><MenuItem value="abreiseAuf">Mietende aufsteigend</MenuItem><MenuItem value="abreiseAb">Mietende absteigend</MenuItem><MenuItem value="betragAuf">Offener Betrag aufsteigend</MenuItem><MenuItem value="betragAb">Offener Betrag absteigend</MenuItem>
+      </TextField>
       <FormControlLabel control={<Checkbox checked={nurOffenerSaldo}
         onChange={(_, checked) => setFilter("saldo", checked ? "offen" : null)} />} label="Nur nicht ausgeglichener Saldo" />
-      <FormControlLabel control={<Checkbox checked={nurAbrechenbar}
-        onChange={(_, checked) => setFilter("status", checked ? "ABRECHENBAR" : null)} />} label="Nur abrechenbare Buchungen" />
-    </Stack>
+    </Box>
     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
       {loading ? "Abrechnungen werden geladen …" : `${sortiert.length} von ${rows.length} Buchungen`}
+      {offeneZahlungen && " · Nur Buchungen nach Mietende mit noch auszugleichendem Betrag."}
       {nurOffenerSaldo && " · Einschließlich offener Rückzahlungen (negativer Saldo)."}
     </Typography>
     {markierteBuchungAusgeblendet && <Alert severity="info" sx={{ mb: 2 }} action={<Button onClick={() => {
       setSearchParams(current => {
         const next = new URLSearchParams(current);
         next.set("jahr", buchungsjahr(rows.find(row => row.buchungId === markierteBuchungId)!) ?? "ALLE");
-        next.delete("saldo"); next.delete("status");
+        next.delete("zahlungen"); next.delete("saldo"); next.delete("status"); next.delete("mietobjektId");
         return next;
       }, { replace: true });
     }}>Buchung anzeigen</Button>}>Die aufgerufene Buchung ist durch die aktuellen Filter ausgeblendet.</Alert>}
@@ -214,22 +253,24 @@ const AbrechnungPage = () => {
             backgroundColor: "#FFF3E0",
           },
         } : {}), border: 1, borderColor: row.buchungId === markierteBuchungId ? "primary.main" : "divider", borderWidth: row.buchungId === markierteBuchungId ? 2 : 1, borderRadius: "4px !important", "&:before": {display: "none"}}}>
-        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-          <Stack direction={{xs:"column",md:"row"}} justifyContent="space-between" alignItems={{xs:"flex-start",md:"center"}} spacing={1} sx={{width:"100%",pr:1}}>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ "& .MuiAccordionSummary-content": { minWidth: 0 } }}>
+          <Stack direction={{xs:"column",md:"row"}} justifyContent="space-between" alignItems={{xs:"flex-start",md:"center"}} spacing={1} sx={{width:"100%",pr:1,minWidth:0,overflowWrap:"anywhere"}}>
             <Box>
               <Typography variant="h6">{row.buchungsnummer} · {datumLabel(row.anreise)} bis {row.unbefristet ? "unbegrenzt" : datumLabel(row.abreise)}</Typography>
               <Typography color="text.secondary">{row.mieter || "ohne Mieter"} · {row.mietobjekt} · {row.buchungsquelle === "AIRBNB" ? "Airbnb" : "Direkt"}</Typography>
             </Box>
-            <Stack direction="row" alignItems="center" spacing={2}>
+            <Stack direction={{xs:"column",sm:"row"}} alignItems={{xs:"flex-start",sm:"center"}} spacing={1} sx={{minWidth:0,maxWidth:"100%"}}>
               <Box sx={{textAlign:{xs:"left",md:"right"}}}>
                 <Typography variant="caption" color="text.secondary">{row.buchungsstatus === "STORNIERT" ? "Einbehalt" : "Umsatz"}</Typography>
                 <Typography fontWeight={700}>{betragLabel(row.buchungsstatus === "STORNIERT" ? row.stornoEinbehalt ?? 0 : row.abrechnungGesamt)}</Typography>
               </Box>
+              {offeneZahlungen && <Box><Typography fontWeight={700}>{zahlungssaldo(row)<0?"Rückzahlung":"Restzahlung"}: {betragLabel(Math.abs(zahlungssaldo(row)))}</Typography><Typography variant="body2">{row.zahlungsstatus ?? "Offen"}</Typography></Box>}
               <Chip label={statusText(row)} color={statusText(row) === "Abgerechnet · Ausgeglichen" ? "success" : statusText(row).includes("offen") ? "warning" : statusText(row) === "Angezahlt" ? "info" : "default"} />
             </Stack>
           </Stack>
         </AccordionSummary>
         <AccordionDetails>
+        {row.abrechnungsjahr && <Alert severity="info" sx={{mb:2}}>Jahresmiete {row.abrechnungsjahr}: Bei ausgeglichenem Saldo wird die Jahresperiode automatisch abgeschlossen. Bei unbefristeten Jahresmieten beginnt im nächsten Kalenderjahr ein neuer offener Jahressaldo.</Alert>}
           <Stack direction="row" justifyContent="flex-end" sx={{mb:1}}>
             <Button size="small" onClick={() => {
               const params = new URLSearchParams(location.search);
@@ -238,7 +279,7 @@ const AbrechnungPage = () => {
             }}>Buchung öffnen</Button>
           </Stack>
         {(() => {
-          const saldo = row.saldo;
+          const saldo = offeneZahlungen ? zahlungssaldo(row) : row.saldo;
           const abgerechnet = row.buchungsstatus === "ABGESCHLOSSEN";
           const saldoText = saldo > 0
             ? `Der Mieter muss noch ${betragLabel(saldo)} nachzahlen.`
@@ -280,12 +321,12 @@ const AbrechnungPage = () => {
                 <Button size="small" startIcon={<AddIcon/>} onClick={()=>openDialog(row,category.key,"EINGANG")}>Eingang</Button>
                 {category.key === "KAUTION" && <>
                   {kautionZurueckzuzahlen(row) > 0 && <Button size="small" onClick={()=>openDialog(row,category.key,"RUECKZAHLUNG")}>Rückzahlen</Button>}
-                  {paidFor(row, "KAUTION") > 0 && offeneSumme(row, "VERBRAUCHSKOSTEN") > 0 && <Button size="small" onClick={()=>openDialog(row,category.key,"VERRECHNUNG")}>Verrechnen</Button>}
+                  {! ["VOLLSTAENDIG_ZURUECKZAHLEN","VOLLSTAENDIG_EINBEHALTEN"].includes(row.kautionsabrechnung?.behandlung ?? "") && paidFor(row, "KAUTION") - (row.kautionEinbehalt ?? 0) > 0 && offeneSumme(row, "VERBRAUCHSKOSTEN") > 0 && <Button size="small" onClick={()=>openDialog(row,category.key,"VERRECHNUNG")}>Verrechnen</Button>}
                 </>}
                 {category.key !== "KAUTION" && paid > 0 && <Button size="small" onClick={()=>openDialog(row,category.key,"RUECKZAHLUNG")}>Rückzahlen</Button>}
               </Stack>
               {category.key === "KAUTION" && <Typography variant="body2" color="text.secondary" sx={{gridColumn:"1 / -1"}}>
-                Noch vom Mieter offen: {betragLabel(offeneSumme(row, "KAUTION"))} · Mit Verbrauchskosten verrechnet: {betragLabel(kautionVerrechnet(row))}{kautionAusMietRueckzahlung(row) > 0 ? ` · Durch Mietrückzahlung erledigt: ${betragLabel(kautionAusMietRueckzahlung(row))}` : ""}
+                Noch vom Mieter offen: {betragLabel(offeneSumme(row, "KAUTION"))} · Mit Nebenkosten verrechnet: {betragLabel(kautionVerrechnet(row))}{kautionAusMietRueckzahlung(row) > 0 ? ` · Durch Mietrückzahlung erledigt: ${betragLabel(kautionAusMietRueckzahlung(row))}` : ""}
               </Typography>}
               {category.key === "MIETE" && row.mietkosten.length > 0 && <Box sx={{gridColumn:"1 / -1",pl:1,borderLeft:2,borderColor:"divider"}}>
                 {row.mietkosten.map((item,index)=><Typography key={index} variant="body2" color="text.secondary">
@@ -297,22 +338,26 @@ const AbrechnungPage = () => {
             </Box>;
           })}
         </Stack>}
+        {row.buchungsquelle === "DIREKT" && ["ABRECHENBAR","ABGESCHLOSSEN"].includes(row.buchungsstatus) && hatKautionsdaten(row) && <Kautionsbehandlung key={`${row.buchungId}-${row.kautionsabrechnung?.revision}`} row={row} onChanged={laden}/>}
+        {row.buchungsstatus !== "STORNIERT" && row.extraReinigungBetrag != null && <Box sx={{mt:2}}>
+          <Typography fontWeight={600}>Extra-Reinigung: {betragLabel(row.extraReinigungBetrag)}</Typography>
+          <Typography variant="body2">Für Zahlung und Kautionsverrechnung im Soll der Nebenkosten enthalten.</Typography>
+        </Box>}
         {row.buchungsstatus !== "STORNIERT" && row.entschaedigungen.length > 0 && <Box sx={{mt:2}}>
           <Typography variant="h6">Entschädigung</Typography>
           {row.entschaedigungen.map((p,i)=><Typography key={p.id??i} sx={{overflowWrap:'anywhere'}}>{p.anzahl} × {p.bezeichnung} · {p.anlass==='VERLUST'?'Verlust':'Beschädigung'} · {betragLabel(p.einzelpreis)} = {betragLabel(p.gesamtbetrag??0)}</Typography>)}
           <Typography fontWeight={600}>Entschädigung gesamt: {betragLabel(row.entschaedigungSoll)}</Typography>
-          <Typography variant="body2">Für Zahlung und Kautionsverrechnung im Soll der Verbrauchskosten enthalten.</Typography>
+          <Typography variant="body2">Für Zahlung und Kautionsverrechnung im Soll der Nebenkosten enthalten.</Typography>
         </Box>}
-        <Button sx={{mt:2}} startIcon={<AddIcon/>} onClick={()=>openDialog(row,"MIETE","EINGANG")}>Zahlung erfassen</Button>
-        {row.bewegungen.length > 0 && <ZahlungenAuswahl row={row} onChanged={laden}/>}
+        {(row.zahlungshistorie ?? row.bewegungen).length > 0 && <ZahlungenAuswahl row={{...row, bewegungen: row.zahlungshistorie ?? row.bewegungen}} onChanged={laden}/>}
         </AccordionDetails></Accordion>)}
       {!loading && !error && sortiert.length === 0 && <Alert severity="info">{rows.length === 0 ? "Es gibt noch keine Buchungen." : "Keine Buchungen für die gewählten Filter gefunden."}</Alert>}
     </Stack>
     <Dialog open={!!dialog} onClose={()=>!saving&&setDialog(null)} fullWidth maxWidth="sm">
-      <DialogTitle>{art==="EINGANG"?"Zahlungseingang erfassen":art==="RUECKZAHLUNG"?"Rückzahlung erfassen":"Kaution mit Verbrauchskosten verrechnen"}</DialogTitle>
+      <DialogTitle>{art==="EINGANG"?"Zahlungseingang erfassen":art==="RUECKZAHLUNG"?"Rückzahlung erfassen":"Kaution mit Nebenkosten verrechnen"}</DialogTitle>
       <DialogContent><Stack spacing={2} sx={{pt:1}}>
         <Typography>{dialog?.row.buchungsnummer} · {dialog?.row.mieter} · {kategorien.find(k=>k.key===dialog?.category)?.label}</Typography>
-        <TextField select label="Zahlungsposition" value={dialog?.category??"MIETE"} disabled={saving} onChange={e=>setDialog(current=>current?{...current,category:e.target.value as Finanzkategorie}:null)}>{kategorien.map(k=><MenuItem key={k.key} value={k.key}>{k.label}</MenuItem>)}</TextField>
+        <TextField select label="Zahlungsposition" value={dialog?.category??"MIETE"} disabled={saving} onChange={e=>setDialog(current=>current?{...current,category:e.target.value as Finanzkategorie}:null)}>{kategorien.filter(k=>k.key!=="KAUTION" || !!dialog && hatKautionsdaten(dialog.row)).map(k=><MenuItem key={k.key} value={k.key}>{k.label}</MenuItem>)}</TextField>
         <TextField select label="Bewegung" value={art} disabled={saving} onChange={e=>setArt(e.target.value as Finanzbewegungsart)}><MenuItem value="EINGANG">Zahlungseingang</MenuItem><MenuItem value="RUECKZAHLUNG">Ausgeführte Rückzahlung</MenuItem><MenuItem value="VERRECHNUNG">Kautionsverrechnung</MenuItem></TextField>
         <TextField
           label="Betrag (€)"
@@ -321,7 +366,7 @@ const AbrechnungPage = () => {
           onChange={(e)=>setBetrag(e.target.value)}
           inputProps={{min:0.01,step:"0.01"}}
           helperText={art === "VERRECHNUNG" && dialog?.row.verbrauchVorschauVollstaendig
-            ? `Vorschlag: ${betragLabel(Math.min(Math.max(0, paidFor(dialog.row, "KAUTION")), Math.max(0, offeneSumme(dialog.row, "VERBRAUCHSKOSTEN"))))} (offene Verbrauchskosten, höchstens Kautionssaldo)`
+            ? `Vorschlag: ${betragLabel(Math.min(Math.max(0, paidFor(dialog.row, "KAUTION")), Math.max(0, offeneSumme(dialog.row, "VERBRAUCHSKOSTEN"))))} (offene Nebenkosten einschließlich Extra-Reinigung und Entschädigungen, höchstens Kautionssaldo)`
             : undefined}
           required
         />

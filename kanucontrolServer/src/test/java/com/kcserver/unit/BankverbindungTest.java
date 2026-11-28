@@ -16,42 +16,31 @@ class BankverbindungTest {
     private Bankverbindung primaer() { return new Bankverbindung(" Verein A ", " Bank A ", "de89 3704 0044 0532 0130 00", "cobadeffxxx"); }
     private Bankverbindung alternativ() { return new Bankverbindung("Verein B", "Bank B", "DE12500105170648489890", "INGDDEFFXXX"); }
 
-    @Test void beideKontenWerdenMitAllenVierFeldernGespeichertUndGeladen() throws Exception {
-        var repository = mock(MietobjektRepository.class);
-        when(repository.save(any())).thenAnswer(call -> { Mietobjekt o = call.getArgument(0); o.setId(7L); return o; });
-        var service = new MietobjektService(repository);
-        var dto = new MietobjektDTO(); dto.setBezeichnung("Haus");
-        dto.setBankverbindungPrimaer(primaer()); dto.setBankverbindungAlternativ(alternativ());
-        var created = service.create(dto);
-        assertBank(created.getBankverbindungPrimaer(), "Verein A", "Bank A", "DE89370400440532013000", "COBADEFFXXX");
-        assertBank(created.getBankverbindungAlternativ(), "Verein B", "Bank B", "DE12500105170648489890", "INGDDEFFXXX");
-        var captor = org.mockito.ArgumentCaptor.forClass(Mietobjekt.class);
-        verify(repository).save(captor.capture());
-        when(repository.findById(7L)).thenReturn(Optional.of(captor.getValue()));
-        dto.getBankverbindungAlternativ().setKontoinhaber("Neuer Inhaber");
-        dto.getBankverbindungAlternativ().setBankName("Neue Bank");
-        service.update(7L, dto);
-        assertBank(service.getById(7L).getBankverbindungAlternativ(), "Neuer Inhaber", "Neue Bank", "DE12500105170648489890", "INGDDEFFXXX");
-        var mapper = new ObjectMapper().findAndRegisterModules();
-        String json = mapper.writeValueAsString(service.getById(7L));
-        assertFalse(json.contains("vollstaendig"));
-        assertEquals("Neuer Inhaber", mapper.readValue(json, MietobjektDTO.class).getBankverbindungAlternativ().getKontoinhaber());
+    @Test void beideZentralenKontenWerdenMitAllenVierFeldernGespeichertUndGeladen() throws Exception {
+        var repository=mock(com.kcserver.vermietung.repository.VermietungBankverbindungenRepository.class);
+        var zentral=new VermietungBankverbindungen();when(repository.findLocked()).thenReturn(Optional.of(zentral));
+        when(repository.findById(1L)).thenReturn(Optional.of(zentral));when(repository.saveAndFlush(any())).thenAnswer(i->i.getArgument(0));
+        var service=new VermietungBankverbindungenService(repository,mock(MietobjektRepository.class));
+        var created=service.speichern(new VermietungBankverbindungenService.Aenderung(0L,primaer(),alternativ(),false));
+        assertBank(created.bankverbindungPrimaer(),"Verein A","Bank A","DE89370400440532013000","COBADEFFXXX");
+        assertBank(created.bankverbindungAlternativ(),"Verein B","Bank B","DE12500105170648489890","INGDDEFFXXX");
+        var alt=alternativ();alt.setKontoinhaber("Neuer Inhaber");alt.setBankName("Neue Bank");
+        service.speichern(new VermietungBankverbindungenService.Aenderung(0L,primaer(),alt,false));
+        assertBank(service.lesen().bankverbindungAlternativ(),"Neuer Inhaber","Neue Bank","DE12500105170648489890","INGDDEFFXXX");
+        var mapper=new ObjectMapper().findAndRegisterModules();String json=mapper.writeValueAsString(service.lesen());
+        assertFalse(json.contains("vollstaendig"));assertEquals("Neuer Inhaber",mapper.readValue(json,VermietungBankverbindungenService.Ansicht.class).bankverbindungAlternativ().getKontoinhaber());
+        assertFalse(mapper.writeValueAsString(new MietobjektDTO()).contains("bankverbindung"));
     }
 
-    @Test void validierungPrueftBeideIbansUndFehlendeIban() {
-        try (var factory = Validation.buildDefaultValidatorFactory()) {
-            var validator = factory.getValidator();
-            var dto = new MietobjektDTO(); dto.setBezeichnung("Haus");
-            dto.setBankverbindungPrimaer(primaer()); dto.setBankverbindungAlternativ(alternativ());
-            assertTrue(validator.validate(dto).isEmpty());
-            dto.getBankverbindungAlternativ().setIban("DE00000000000000000000");
-            assertFalse(validator.validate(dto).isEmpty());
-            dto.setBankverbindungAlternativ(alternativ()); dto.getBankverbindungPrimaer().setIban("");
-            assertFalse(validator.validate(dto).isEmpty());
-            dto.setBankverbindungPrimaer(null); dto.setBankverbindungAlternativ(null);
-            assertTrue(validator.validate(dto).isEmpty());
+    @Test void validierungPrueftBeideZentralenIbansUndFehlendeIban() {
+        try(var factory=Validation.buildDefaultValidatorFactory()){
+            var validator=factory.getValidator();var a=primaer();var b=alternativ();
+            var dto=new VermietungBankverbindungenService.Aenderung(0L,a,b,false);
+            assertTrue(validator.validate(dto).isEmpty());b.setIban("DE00000000000000000000");assertFalse(validator.validate(dto).isEmpty());
+            b.setIban("DE12500105170648489890");a.setIban("");assertFalse(validator.validate(dto).isEmpty());
+            assertTrue(validator.validate(new VermietungBankverbindungenService.Aenderung(0L,null,null,false)).isEmpty());
         }
-        assertNull(Bankverbindung.normalisiert(new Bankverbindung(" ", "", null, "")));
+        assertNull(Bankverbindung.normalisiert(new Bankverbindung(" ","",null,"")));
     }
 
     @Test void standardAuswahlAlternativUndAeltereClients() {

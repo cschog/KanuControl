@@ -65,9 +65,9 @@ class ProgrammentwurfTest {
         p.addPosition(kultur);
         try (var doc = Loader.loadPDF(generate(p))) {
             var form = doc.getDocumentCatalog().getAcroForm();
-            assertThat(form.getField("sonstige_kosten").getValueAsString()).isEqualTo("234,56");
-            assertThat(form.getField("summe_ausgaben").getValueAsString()).isEqualTo("234,56");
-            assertThat(form.getField("summe_einnahmen").getValueAsString()).isEqualTo("234,56");
+            assertThat(form.getField("sonstige_kosten").getValueAsString()).isEqualTo("234,56 €");
+            assertThat(form.getField("summe_ausgaben").getValueAsString()).isEqualTo("234,56 €");
+            assertThat(form.getField("summe_einnahmen").getValueAsString()).isEqualTo("234,56 €");
         }
         var categories = new com.kcserver.kjfp.enumtype.FinanzKategorie[] {
             com.kcserver.kjfp.enumtype.FinanzKategorie.SONSTIGE_KOSTEN,
@@ -81,11 +81,11 @@ class ProgrammentwurfTest {
         }
         try (var doc = Loader.loadPDF(generate(p))) {
             var form = doc.getDocumentCatalog().getAcroForm();
-            assertThat(form.getField("sonstige_kosten").getValueAsString()).isEqualTo("280,23");
-            assertThat(form.getField("mietkosten").getValueAsString()).isEqualTo("80,00");
-            assertThat(form.getField("fahrtkosten").getValueAsString()).isEqualTo("12,34");
-            assertThat(form.getField("summe_ausgaben").getValueAsString()).isEqualTo("372,57");
-            assertThat(form.getField("summe_einnahmen").getValueAsString()).isEqualTo("372,57");
+            assertThat(form.getField("sonstige_kosten").getValueAsString()).isEqualTo("280,23 €");
+            assertThat(form.getField("mietkosten").getValueAsString()).isEqualTo("80,00 €");
+            assertThat(form.getField("fahrtkosten").getValueAsString()).isEqualTo("12,34 €");
+            assertThat(form.getField("summe_ausgaben").getValueAsString()).isEqualTo("372,57 €");
+            assertThat(form.getField("summe_einnahmen").getValueAsString()).isEqualTo("372,57 €");
             form.flatten();
             assertThat(new PDFTextStripper().getText(doc)).contains("280,23", "372,57");
             javax.imageio.ImageIO.write(new PDFRenderer(doc).renderImage(1), "png", Path.of(System.getProperty("java.io.tmpdir"), "kjfp-kultur.png").toFile());
@@ -95,8 +95,8 @@ class ProgrammentwurfTest {
         byte[] pdf = generate(event(), new java.math.BigDecimal("123.45"));
         try (var doc = Loader.loadPDF(pdf)) {
             var form = doc.getDocumentCatalog().getAcroForm();
-            assertThat(form.getField("fahrtkosten").getValueAsString()).isEqualTo("123,45");
-            assertThat(form.getField("summe_ausgaben").getValueAsString()).isEqualTo("123,45");
+            assertThat(form.getField("fahrtkosten").getValueAsString()).isEqualTo("123,45 €");
+            assertThat(form.getField("summe_ausgaben").getValueAsString()).isEqualTo("123,45 €");
             var widgets = form.getField("fahrtkosten").getWidgets();
             assertThat(widgets).isNotEmpty();
             assertThat(widgets.get(0).getAppearance().getNormalAppearance().getAppearanceStream().getCOSObject().getLength()).isPositive();
@@ -106,7 +106,7 @@ class ProgrammentwurfTest {
             javax.imageio.ImageIO.write(new PDFRenderer(doc).renderImage(1), "png", Path.of(System.getProperty("java.io.tmpdir"), "kjfp-fahrkosten.png").toFile());
         }
         try (var doc = Loader.loadPDF(generate(event()))) {
-            assertThat(doc.getDocumentCatalog().getAcroForm().getField("fahrtkosten").getValueAsString()).isEqualTo("0,00");
+            assertThat(doc.getDocumentCatalog().getAcroForm().getField("fahrtkosten").getValueAsString()).isEqualTo("0,00 €");
         }
     }
     @Test void pdfExamplesAndUnchangedFirstPage() throws Exception {
@@ -120,7 +120,7 @@ class ProgrammentwurfTest {
         try (var before=Loader.loadPDF(baseline); var doc=Loader.loadPDF(shortPdf)) {
             assertThat(doc.getNumberOfPages()).isEqualTo(3);
             String text=new PDFTextStripper().getText(doc); assertThat(text).contains("Programmentwurf","Begrüßung","Kennenlernen","ÄÖÜ äöü ß €","1. Aufwärmen","2. Paddeln","2026-11-13 bis 2026-11-15");
-            assertThat(text).doesNotContain("Veranstaltung 42");
+            assertThat(text).doesNotContain("Veranstaltung 42", "|  Seite");
             var a = new PDFRenderer(before).renderImage(0); var b = new PDFRenderer(doc).renderImage(0);
             assertThat(a.getRGB(0,0,a.getWidth(),a.getHeight(),null,0,a.getWidth())).isEqualTo(b.getRGB(0,0,b.getWidth(),b.getHeight(),null,0,b.getWidth()));
             assertThat(doc.getDocumentCatalog().getAcroForm().getField("veranstaltung_name").getValueAsString()).isEqualTo(event.getName());
@@ -131,6 +131,13 @@ class ProgrammentwurfTest {
         try(var doc=Loader.loadPDF(longPdf)) {
             assertThat(doc.getNumberOfPages()).isGreaterThan(3);
             assertThat(new PDFTextStripper().getText(doc)).contains("ENDE-DES-PROGRAMMS");
+            for (int page = 3; page <= doc.getNumberOfPages(); page++) {
+                var stripper = new PDFTextStripper();
+                stripper.setStartPage(page);
+                stripper.setEndPage(page);
+                assertThat(stripper.getText(doc)).contains("KanuControl  |  Programmentwurf")
+                        .doesNotContain("Seite ");
+            }
             javax.imageio.ImageIO.write(new PDFRenderer(doc).renderImage(doc.getNumberOfPages()-1), "png", examples.resolve("letzte-seite.png").toFile());
         }
         event.setProgrammentwurfInhalt("");

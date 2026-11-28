@@ -165,6 +165,7 @@ const Navigation = () => {
         <Box
           sx={{
             flexGrow: 1,
+            minWidth: 0,
             width: "100%",
             display: "flex",
             flexDirection: "column",
@@ -270,6 +271,7 @@ const Navigation = () => {
                   sx={{
                     opacity: 0.98,
                     fontSize: isMobile ? "0.9rem" : "1.2rem",
+                    overflowWrap: "anywhere",
                     letterSpacing: 0.2,
                     lineHeight: 1.3,
                   }}
@@ -308,6 +310,7 @@ const Navigation = () => {
                   sx={{
                     opacity: 0.98,
                     fontSize: isMobile ? "0.9rem" : "1.2rem",
+                    overflowWrap: "anywhere",
                     letterSpacing: 0.2,
                     lineHeight: 1.3,
                   }}
@@ -356,6 +359,7 @@ const Navigation = () => {
                   sx={{
                     opacity: 0.98,
                     fontSize: isMobile ? "0.9rem" : "1.2rem",
+                    overflowWrap: "anywhere",
                     letterSpacing: 0.2,
                     lineHeight: 1.3,
                   }}
@@ -384,7 +388,7 @@ const Navigation = () => {
               <HelpOutlineIcon />
             </IconButton>
 
-            <IconButton color="inherit" onClick={handleLogout}>
+            <IconButton aria-label="Abmelden" color="inherit" onClick={handleLogout}>
               <LogoutIcon />
             </IconButton>
           </Box>

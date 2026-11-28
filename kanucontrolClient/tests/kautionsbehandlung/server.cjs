@@ -1,0 +1,16 @@
+const path = require('node:path');
+const client = path.resolve(__dirname, '../..');
+const { createServer } = require(path.join(client, 'node_modules/vite'));
+const data = `
+const move=(id,kategorie,art,betrag)=>({id,kategorie,art,betrag,datum:'2026-11-20'});
+const make=(id,year,saldo,status='ABGESCHLOSSEN')=>({buchungId:id,buchungsnummer:'TEST-'+id,mieter:'Mieter '+id,mietobjekt:'Bootshaus',mietobjektId:1,buchungsquelle:'DIREKT',buchungsstatus:status,anreise:year+'-01-01',abreise:year+'-01-03',unbefristet:false,anzahlungSoll:0,kautionSoll:200,mieteSoll:0,mietkosten:[],mietrabatt:0,verbrauchSoll:0,verbrauchVorschauVollstaendig:true,bewegungen:[move(1,'KAUTION','EINGANG',200)],entschaedigungen:[],entschaedigungSoll:0,nebenkostenSoll:0,abrechnungGesamt:0,saldo,zahlungssaldo:saldo,kautionGeleistet:200,kautionEinbehalt:0,kautionsabrechnung:{behandlung:null,einbehaltBetrag:0,grund:null,revision:0},zahlungsstatus:'Offen'});
+let rows=[make(1,'2025',-200),make(2,'2026',30,'ABRECHENBAR'),make(3,'2999',-200),make(4,'2026',0)];
+export const getMietobjekte=async()=>[{id:1,bezeichnung:'Bootshaus'}];
+export const getBuchungFinanzen=async(offen)=>rows.filter(r=>!offen || r.abreise<'2027'&&r.zahlungssaldo!==0);
+export const getBuchungFinanzenById=async(id)=>rows.find(r=>r.buchungId===id);
+export const speichereKautionBehandlung=async(id,data)=>{let result;rows=rows.map(r=>{if(r.buchungId!==id)return r;const saldo=r.zahlungssaldo-r.kautionEinbehalt+data.einbehaltBetrag;return result={...r,saldo,zahlungssaldo:saldo,kautionEinbehalt:data.einbehaltBetrag,kautionsabrechnung:{...data,revision:r.kautionsabrechnung.revision+1}};});return result;};
+export const erfasseFinanzbewegung=async(id,data)=>{rows=rows.map(r=>r.buchungId!==id?r:{...r,bewegungen:[...r.bewegungen,{...data,id:9}],saldo:r.saldo+data.betrag,zahlungssaldo:r.zahlungssaldo+data.betrag,zahlungsstatus:'Teilweise bezahlt',kautionsabrechnung:{...r.kautionsabrechnung,revision:r.kautionsabrechnung.revision+1}});};
+`;
+(async()=>{
+ const server=await createServer({configFile:false,root:client,cacheDir:'/tmp/kc-kautionsbehandlung-vite',resolve:{alias:{'@':path.join(client,'src')}},server:{host:'127.0.0.1',port:18779,strictPort:true},plugins:[{name:'kaution-fixture',enforce:'pre',resolveId(id){if(id.startsWith('virtual:'))return '\0'+id;},load(id){if(id==='\0virtual:data')return data;if(id==='\0virtual:entry')return `import React from 'react';import{createRoot}from'react-dom/client';import{BrowserRouter}from'react-router-dom';import Page from '@/vermietung/pages/AbrechnungPage';createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(Page)));`;},transform(code,id){if(id.includes('/src/vermietung/'))return code.replaceAll('"@/vermietung/api/finanzenApi"','"virtual:data"').replaceAll('"@/vermietung/api/mietobjektApi"','"virtual:data"');},configureServer(s){s.middlewares.use((req,res,next)=>{if(req.url.startsWith('/test')){res.setHeader('Content-Type','text/html');res.end('<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0"><div id="root"></div><script type="module" src="/@id/virtual:entry"></script></body></html>');}else next();});}}]});await server.listen();console.log('Kautionsbehandlung Testserver bereit');
+})();

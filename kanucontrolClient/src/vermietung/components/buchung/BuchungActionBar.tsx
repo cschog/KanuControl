@@ -20,6 +20,7 @@ interface Props {
   notifyByEmail?: boolean;
   abschlussErforderlich?: boolean;
 
+  onOpenFinanzen?: () => void;
   onEdit: () => void;
   onCancelEdit: () => void;
   onReopen: (sendEmail: boolean, fingerprint?: string) => Promise<void>;
@@ -38,7 +39,7 @@ interface Props {
 
 const nachrichtNamen: Record<string,string> = { RESERVIERT: "Reservierung", BESTAETIGT: "Bestätigung", ABGELEHNT: "Ablehnung", STORNIERT: "Stornierung", ABGESCHLOSSEN: "Abrechnung / Rechnung" };
 interface Kurz {id:string;ziel:Buchungsstatus;ausgefuehrt:boolean;ergebnis:string|null;}
-export const BuchungActionBar: React.FC<Props> = ({saving=false,buchung,status,editMode,abschlussErforderlich=false,onEdit,onCancelEdit,onSave,onDelete,disableDelete,onReopen,onRefresh,onDokumentVersandt}) => {
+export const BuchungActionBar: React.FC<Props> = ({saving=false,buchung,status,editMode,abschlussErforderlich=false,onEdit,onCancelEdit,onSave,onDelete,disableDelete,onReopen,onRefresh,onDokumentVersandt,onOpenFinanzen}) => {
  const [weitereAnchor,setWeitereAnchor]=useState<HTMLElement|null>(null);
  const [vorschauAnchor,setVorschauAnchor]=useState<HTMLElement|null>(null),[vorschauZiel,setVorschauZiel]=useState<Buchungsstatus|null>(null);
  const [restore,setRestore]=useState(false),[restoring,setRestoring]=useState(false);
@@ -69,6 +70,7 @@ export const BuchungActionBar: React.FC<Props> = ({saving=false,buchung,status,e
     {!buchung?.unbefristet&&(status==="ABRECHENBAR" || status==="ABGESCHLOSSEN"&&abschlussErforderlich)&&<Button variant="contained" onClick={()=>open("ABGESCHLOSSEN")}>{kostenlos?"Verbrauchswerte prüfen und abschließen":"Abschluss und Nachricht prüfen"}</Button>}
     {status==="ABGESCHLOSSEN"&&<Button onClick={()=>setReopen(true)}>{kostenlos?"Verbrauchswerte ergänzen":"Wieder öffnen"}</Button>}
     {buchung&&!buchung.unbefristet&&buchung.buchungsquelle!=="AIRBNB"&&!kostenlos&&status==="ABGESCHLOSSEN"&&<Button onClick={()=>{setSpaetereAbschlussmail(true);setVorschauZiel("ABGESCHLOSSEN");}}>Abschlussmail senden</Button>}
+    {buchung&&onOpenFinanzen&&<Button variant="outlined" onClick={onOpenFinanzen}>Zur Abrechnung</Button>}
     <Button onClick={onEdit}>Ändern</Button>
    </>}
    {buchung&&!kostenlos&&buchung.buchungsquelle!=="AIRBNB"&&<Button startIcon={<VisibilityOutlinedIcon/>} aria-haspopup="menu" aria-expanded={!!vorschauAnchor} onClick={e=>setVorschauAnchor(e.currentTarget)}>Vorschau</Button>}

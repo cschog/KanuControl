@@ -27,7 +27,11 @@ final class AbrechnungBriefLayout implements AutoCloseable {
    var font=PDType0Font.load(d,Objects.requireNonNull(in));
    try(var l=new AbrechnungBriefLayout(d,font,a,nummer)) {
     if(!texte.isEmpty())l.absatz(texte.getFirst());
-    l.header();for(var row:t.zeilen())l.row(row);
+    var abrechnungssumme=t.zeilen().stream().filter(row->row.beschreibung().equals("Abrechnungssumme")).map(Abrechnungsbereich.Zeile::betrag).findFirst().orElse(null);
+    l.header();for(var row:t.zeilen()){
+     if(row.beschreibung().equals("Restzahlung") && row.betrag().equals(abrechnungssumme))continue;
+     l.row(row);
+    }
     l.y-=8;
     for(int i=1;i<texte.size();i++)l.absatz(texte.get(i));
     var abschluss=Objects.toString(gruss, "").strip();
@@ -63,7 +67,7 @@ final class AbrechnungBriefLayout implements AutoCloseable {
  private void header()throws IOException {ensure(25,false);cells(new Abrechnungsbereich.Zeile("Position / Zahlung","Menge","Einzelpreis","Betrag"),false);}
  private void row(Abrechnungsbereich.Zeile z)throws IOException {cells(z,true);}
  private void cells(Abrechnungsbereich.Zeile z,boolean repeat)throws IOException {
-  PDFont rowFont=!repeat || Set.of("Abrechnungssumme","Restzahlung").contains(z.beschreibung())?boldFont:font;
+  PDFont rowFont=!repeat || Set.of("Abrechnungssumme","Restzahlung","Rückerstattung","Rückzahlung an Mieter","Guthaben (Miete)").contains(z.beschreibung())?boldFont:font;
   float[] widths={width*.49f,width*.17f,width*.17f,width*.17f};
   var values=List.of(z.beschreibung(),z.menge(),z.preis(),z.betrag());var lines=new ArrayList<List<String>>();int count=1;
   for(int i=0;i<4;i++){var v=BriefpapierPdf.wrap(values.get(i),rowFont,9,widths[i]-8);lines.add(v);count=Math.max(count,v.size());}

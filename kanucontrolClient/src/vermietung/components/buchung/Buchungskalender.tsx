@@ -1,13 +1,15 @@
+import { tagesanteil, sperrenAmTag, minutenLabel, type Sperrgruppe } from "@/vermietung/utils/kalenderBelegung";
+import { getPufferKalender } from "@/vermietung/api/buchungspufferApi";
 import { formatPersonName } from "@/core/utils/personName";
 import { getSperrzeiten, type Sperrzeit } from "@/vermietung/api/sperrzeitApi";
 import { getApiErrorMessage } from "@/kjfp/api/utils/apiError";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Box,
   Button,
   ButtonBase,
-  Chip,
+  Dialog, DialogTitle, DialogContent, DialogActions,
   Paper,
   Stack,
   Tooltip,
@@ -21,7 +23,14 @@ import "dayjs/locale/de";
 
 import type { Buchung } from "@/vermietung/types/Buchung";
 
+export interface KalenderZustand {
+  monat: string;
+  zeitraum: { start: string; ende: string | null } | null;
+  position?: { scrollY: number; tag?: string; offset?: number };
+}
 interface Props {
+  zustand?: KalenderZustand;
+  onZustandChange?: (zustand: KalenderZustand) => void;
   objekte: { id: number; bezeichnung: string }[];
   buchungen: Buchung[];
   onSelect: (buchung: Buchung) => void;
@@ -42,107 +51,101 @@ const statusLabel: Record<KalenderBuchung["status"], string> = {
   STORNIERT: "Storniert",
 };
 
-const statusFarbe: Record<KalenderBuchung["status"], "warning" | "success" | "info" | "error" | "default"> = {
-  RESERVIERT: "warning",
-  BESTAETIGT: "success",
-  ABRECHENBAR: "info",
-  ABGESCHLOSSEN: "default",
-  ABGELEHNT: "error",
-  STORNIERT: "error",
-};
-
-const mietobjektMarkierungen = ["#1565c0", "#6a1b9a", "#00838f", "#ef6c00", "#2e7d32", "#ad1457"];
-const mietobjektFarbe = (mietobjektId: number) =>
-  mietobjektMarkierungen[Math.abs(mietobjektId) % mietobjektMarkierungen.length];
-
-const formatUhrzeit = (datum: string) => dayjs(datum).format("HH:mm");
-
-function BuchungChip({ buchung, onSelect, fullWidth = false }: {
-  buchung: KalenderBuchung;
-  onSelect: (buchung: Buchung) => void;
-  fullWidth?: boolean;
+const belegungsFarbe = (status: KalenderBuchung["status"]) => status === "RESERVIERT" ? "#d9a51c" : "#bd4933";
+function Belegungsbalken({ label, detail, von, bis, farbe, gesperrt, inaktiv, titel, onClick }: {
+  label: string; detail?: string; von: number; bis: number; farbe: string; gesperrt?: boolean; inaktiv?: boolean; titel: string; onClick: () => void;
 }) {
-  const mietername = `${formatPersonName(buchung.mieterName, buchung.mieterVorname, "first")}`.trim();
-  const titel = [
-    mietername,
-    `Buchung ${buchung.buchungsnummer}`,
-    `Status: ${statusLabel[buchung.status]}`,
-    buchung.mietobjektBezeichnung,
-    `${formatUhrzeit(buchung.anreise)}–${buchung.unbefristet ? "unbefristet" : formatUhrzeit(buchung.abreise)}`,
-  ].filter(Boolean).join(" · ");
-  const mietobjektfarbe = mietobjektFarbe(buchung.mietobjektId);
-
-  return (
-    <Tooltip title={titel} arrow>
-      <Chip
-        size="small"
-        color={statusFarbe[buchung.status]}
-        variant={buchung.status === "ABGELEHNT" || buchung.status === "STORNIERT" ? "outlined" : "filled"}
-        icon={(
-          <Box
-            aria-hidden="true"
-            sx={{
-              width: 9,
-              height: 18,
-              borderRadius: 0.5,
-              border: "1px solid",
-              borderColor: mietobjektfarbe,
-              background: `repeating-linear-gradient(135deg, ${mietobjektfarbe} 0 3px, transparent 3px 6px)`,
-              flexShrink: 0,
-            }}
-          />
-        )}
-        label={mietername || `Buchung ${buchung.buchungsnummer}`}
-        onClick={(event) => {
-          event.stopPropagation();
-          onSelect(buchung);
-        }}
-        sx={{
-          justifyContent: "flex-start",
-          maxWidth: "100%",
-          width: fullWidth ? "100%" : undefined,
-          cursor: "pointer",
-          "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-        }}
-      />
-    </Tooltip>
-  );
+  return <Tooltip title={titel} arrow>
+    <ButtonBase aria-label={titel} onKeyDown={event=>event.stopPropagation()} onClick={event => { event.stopPropagation(); onClick(); }}
+      sx={{ display:'flex', flexDirection:'column', alignItems:'stretch', width:'100%', minWidth:0, textAlign:'left', borderRadius:0.5, py:0.25,
+        '&:hover':{bgcolor:'action.hover'}, '&.Mui-focusVisible':{outline:'2px solid',outlineColor:'primary.main'} }}>
+      <Typography variant="caption" component="span" sx={{fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', color:inaktiv?'text.disabled':'text.primary', textDecoration:inaktiv?'line-through':undefined}}>{label}</Typography>
+      <Box aria-hidden="true" sx={{position:'relative',height:10,borderRadius:0.5,overflow:'hidden',border:'1px solid',borderColor:inaktiv?'divider':'#b8ccc3',bgcolor:inaktiv?'action.hover':'#e6f3ec'}}>
+        {!inaktiv && <Box sx={{position:'absolute',top:0,bottom:0,left:`${von/1440*100}%`,width:`${(bis-von)/1440*100}%`,bgcolor:farbe,
+          backgroundImage:gesperrt?'repeating-linear-gradient(135deg, #666 0 5px, #999 5px 10px)':undefined}}/>}
+      </Box>
+      <Typography variant="caption" component="span" sx={{color:'text.secondary',fontSize:'0.65rem',lineHeight:1.4,fontVariantNumeric:'tabular-nums'}}>
+        {inaktiv ? `${detail} · keine Belegung` : `${minutenLabel(von)}–${minutenLabel(bis)}${detail?` · ${detail}`:''}`}
+      </Typography>
+    </ButtonBase>
+  </Tooltip>;
 }
 
-export default function Buchungskalender({ objekte, buchungen, onSelect, canCreateRange, onCreateRange }: Props) {
+export default function Buchungskalender({ objekte, buchungen, onSelect, canCreateRange, onCreateRange, zustand, onZustandChange }: Props) {
   const sichtbareBuchungen = useMemo(() => buchungen.filter((b): b is KalenderBuchung => b.status !== "ANFRAGE"), [buchungen]);
   const [sperren, setSperren] = useState<(Sperrzeit & { objektId: number })[]>([]);
+  const [sperrenGeladen,setSperrenGeladen] = useState(false);
   const [sperrfehler, setSperrfehler] = useState<string | null>(null);
   const objektKey = objekte.map(o => o.id).sort((a, b) => a - b).join(",");
   useEffect(() => {
     let cancelled = false;
-    setSperren([]); setSperrfehler(null);
+    setSperren([]); setSperrfehler(null); setSperrenGeladen(false);
     const ids = objektKey ? objektKey.split(",").map(Number) : [];
-    Promise.all(ids.map(async id => (await getSperrzeiten(id)).map(s => ({ ...s, objektId: id }))))
+    Promise.all(ids.map(async id => (await Promise.all([getSperrzeiten(id),getPufferKalender(id)])).flat().map(s => ({ ...s, objektId: id }))))
       .then(data => { if (!cancelled) setSperren(data.flat()); })
-      .catch((err: unknown) => { if (!cancelled) setSperrfehler(getApiErrorMessage(err, "Sperrzeiten konnten nicht geladen werden.")); });
+      .catch((err: unknown) => { if (!cancelled) setSperrfehler(getApiErrorMessage(err, "Sperrzeiten konnten nicht geladen werden.")); })
+      .finally(()=>{if(!cancelled)setSperrenGeladen(true);});
     return () => { cancelled = true; };
-  }, [objektKey]);
-  const sperrChips = (tag: Dayjs) => sperren.filter(s =>
-    dayjs(s.von).isBefore(tag.add(1, "day").startOf("day")) && dayjs(s.bis).isAfter(tag.startOf("day"))
-  ).map(s => <Tooltip key={s.id} title={`${objekte.find(o => o.id === s.objektId)?.bezeichnung ?? "Mietobjekt"}: ${s.grund} · ${dayjs(s.von).format("DD.MM. HH:mm")}–${dayjs(s.bis).format("DD.MM. HH:mm")}`}>
-    <Chip size="small" label="Gesperrt" sx={{ bgcolor: "grey.700", color: "common.white" }} />
-  </Tooltip>);
-  const [monat, setMonat] = useState<Dayjs>(() => dayjs().locale("de").startOf("month"));
-  const [zeitraum, setZeitraum] = useState<{ start: Dayjs; ende: Dayjs | null } | null>(null);
+  }, [objektKey, buchungen]);
+  const [sperrDetails,setSperrDetails] = useState<Sperrgruppe|null>(null);
+  const tagesInhalt = (tag: Dayjs, tagBuchungen: KalenderBuchung[]) => {
+    const datum=tag.format('YYYY-MM-DD');
+    const gruppen=sperrenAmTag(sperren,datum);
+    const buchungsZeilen=tagBuchungen.flatMap(buchung=>{
+      const zeit=tagesanteil(buchung.anreise,buchung.unbefristet?'3000-12-31T00:00:00':buchung.abreise,datum);
+      if(!zeit)return [];
+      const name=formatPersonName(buchung.mieterName,buchung.mieterVorname,'first').trim();
+      const inaktiv=buchung.status==='STORNIERT'||buchung.status==='ABGELEHNT';
+      const titel=`Buchung ${buchung.buchungsnummer} · ${name} · ${statusLabel[buchung.status]} · ${buchung.mietobjektBezeichnung} · ${dayjs(buchung.anreise).format('DD.MM.YYYY HH:mm')} bis ${buchung.unbefristet?'unbefristet':dayjs(buchung.abreise).format('DD.MM.YYYY HH:mm')}`;
+      return [{key:`buchung-${buchung.id}`,von:zeit.von,inhalt:<Belegungsbalken label={`${buchung.buchungsnummer} · ${name}${objekte.length>1?` · ${buchung.mietobjektBezeichnung}`:''}`} detail={inaktiv?statusLabel[buchung.status]:undefined} {...zeit} farbe={belegungsFarbe(buchung.status)} inaktiv={inaktiv} titel={titel} onClick={()=>{merkeZustand(tag);onSelect(buchung);}}/>}];
+    });
+    const sperrZeilen=gruppen.map((g,index)=>{
+      const objekt=objekte.find(o=>o.id===g.objektId)?.bezeichnung??'Mietobjekt';
+      const grund=g.quellen.length>1?`${g.quellen.length} Gründe`:g.quellen[0].grund;
+      const titel=`${objekt}: Gesperrt ${minutenLabel(g.von)}–${minutenLabel(g.bis)} · ${g.quellen.map(q=>`${q.grund} (${dayjs(q.von).format('DD.MM. HH:mm')}–${dayjs(q.bis).format('DD.MM. HH:mm')})`).join(' · ')}`;
+      return {key:`sperre-${g.objektId}-${index}`,von:g.von,inhalt:<Belegungsbalken label={objekte.length>1?`Gesperrt · ${objekt}`:'Gesperrt'} detail={grund} von={g.von} bis={g.bis} farbe="#777" gesperrt titel={titel} onClick={()=>setSperrDetails(g)}/>};
+    });
+    const zeilen=[...buchungsZeilen,...sperrZeilen].sort((a,b)=>a.von-b.von);
+    return zeilen.length?zeilen.map(z=><Box key={z.key} sx={{minWidth:0}}>{z.inhalt}</Box>):<Typography variant="caption" color="text.disabled">Keine Belegung</Typography>;
+  };
+  const [monat, setMonat] = useState<Dayjs>(() => (zustand?.monat ? dayjs(zustand.monat+"-01") : dayjs()).locale("de").startOf("month"));
+  const [zeitraum, setZeitraum] = useState<{ start: Dayjs; ende: Dayjs | null } | null>(()=>zustand?.zeitraum?{start:dayjs(zustand.zeitraum.start),ende:zustand.zeitraum.ende?dayjs(zustand.zeitraum.ende):null}:null);
+
+  const kalenderRef=useRef<HTMLDivElement>(null);
+  function scrollBereich(){
+    let element=kalenderRef.current?.parentElement;
+    while(element && element!==document.body){
+      if(/auto|scroll/.test(getComputedStyle(element).overflowY))return element;
+      element=element.parentElement;
+    }
+    return null;
+  }
+  const [rueckkehr] = useState(()=>zustand?.position);
+  const wiederhergestellt = useRef(false);
+  useEffect(()=>{
+    if(!rueckkehr || !sperrenGeladen || wiederhergestellt.current)return;
+    const frame=requestAnimationFrame(()=>{
+      const tag=rueckkehr.tag ? Array.from(kalenderRef.current?.querySelectorAll<HTMLElement>('[data-kalendertag]')??[]).find(el=>el.dataset.kalendertag===rueckkehr.tag && el.getClientRects().length>0) : undefined;
+      const bereich=scrollBereich();
+      const top=tag && rueckkehr.offset!==undefined ? (bereich?.scrollTop??window.scrollY)+tag.getBoundingClientRect().top-rueckkehr.offset : rueckkehr.scrollY;
+      (bereich??window).scrollTo({top,behavior:'instant'});wiederhergestellt.current=true;
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[rueckkehr,sperrenGeladen]);
+  function merkeZustand(tag?:Dayjs, neuerMonat=monat, neueAuswahl=zeitraum){
+    const datum=tag?.format('YYYY-MM-DD');
+    const element=datum ? Array.from(kalenderRef.current?.querySelectorAll<HTMLElement>('[data-kalendertag]')??[]).find(el=>el.dataset.kalendertag===datum && el.getClientRects().length>0) : undefined;
+    onZustandChange?.({monat:neuerMonat.format('YYYY-MM'),zeitraum:neueAuswahl?{start:neueAuswahl.start.format('YYYY-MM-DD'),ende:neueAuswahl.ende?.format('YYYY-MM-DD')??null}:null,
+      position:{scrollY:scrollBereich()?.scrollTop??window.scrollY,tag:datum,offset:element?.getBoundingClientRect().top}});
+  }
+  function wechselMonat(neuerMonat:Dayjs){setMonat(neuerMonat);merkeZustand(undefined,neuerMonat);}
 
   const waehleTag = (tag: Dayjs) => {
     const ausgewaehlterTag = tag.startOf("day");
-    if (!zeitraum || zeitraum.ende) {
-      setZeitraum({ start: ausgewaehlterTag, ende: null });
-      return;
-    }
-
-    if (ausgewaehlterTag.isBefore(zeitraum.start, "day")) {
-      setZeitraum({ start: ausgewaehlterTag, ende: zeitraum.start });
-    } else {
-      setZeitraum({ ...zeitraum, ende: ausgewaehlterTag });
-    }
+    const auswahl = !zeitraum || zeitraum.ende ? {start:ausgewaehlterTag,ende:null}
+      : ausgewaehlterTag.isBefore(zeitraum.start,'day') ? {start:ausgewaehlterTag,ende:zeitraum.start}
+      : {...zeitraum,ende:ausgewaehlterTag};
+    setZeitraum(auswahl);merkeZustand(tag,monat,auswahl);
   };
 
   const rangeIncludesDay = (tag: Dayjs) => Boolean(
@@ -157,7 +160,7 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
     const monatsanfang = monat.startOf("month");
     const versatz = (monatsanfang.day() + 6) % 7;
     const kalenderanfang = monatsanfang.subtract(versatz, "day");
-    return Array.from({ length: 42 }, (_, index) => kalenderanfang.add(index, "day"));
+    return Array.from({ length: Math.ceil((versatz + monat.daysInMonth()) / 7) * 7 }, (_, index) => kalenderanfang.add(index, "day"));
   }, [monat]);
 
   const mobileTage = useMemo(
@@ -173,8 +176,8 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
         const anreise = dayjs(buchung.anreise);
         const abreise = dayjs(buchung.abreise);
         return (
-          !anreise.isAfter(tag.endOf("day")) &&
-          (buchung.unbefristet || !abreise.isBefore(tag.startOf("day")))
+          anreise.isBefore(tag.add(1,"day").startOf("day")) &&
+          (buchung.unbefristet || abreise.isAfter(tag.startOf("day")))
         );
       });
 
@@ -185,12 +188,9 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
     return ergebnis;
   }, [sichtbareBuchungen, tage]);
 
-  const mietobjekte = Array.from(
-    new Map(sichtbareBuchungen.map((buchung) => [buchung.mietobjektId, buchung.mietobjektBezeichnung])).entries(),
-  );
 
   return (
-    <Box>
+    <Box ref={kalenderRef}>
       {sperrfehler && <Alert severity="error" sx={{ mb: 2 }}>{sperrfehler}</Alert>}
       <Box
         sx={{
@@ -215,6 +215,7 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
             disabled={!zeitraum?.ende || !canCreateRange}
             onClick={() => {
               if (zeitraum?.ende) {
+                merkeZustand(zeitraum.start);
                 onCreateRange(zeitraum.start.format("YYYY-MM-DD"), zeitraum.ende.format("YYYY-MM-DD"));
               }
             }}
@@ -227,7 +228,7 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
               size="small"
               variant="outlined"
               startIcon={<TodayIcon />}
-              onClick={() => setMonat(dayjs().locale("de").startOf("month"))}
+              onClick={() => wechselMonat(dayjs().locale("de").startOf("month"))}
             >
               Heute
             </Button>
@@ -235,7 +236,7 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
               size="small"
               variant="outlined"
               aria-label="Vorheriger Monat"
-              onClick={() => setMonat((aktuell) => aktuell.subtract(1, "month"))}
+              onClick={() => wechselMonat(monat.subtract(1, "month"))}
             >
               <ChevronLeftIcon />
             </Button>
@@ -243,7 +244,7 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
               size="small"
               variant="outlined"
               aria-label="Nächster Monat"
-              onClick={() => setMonat((aktuell) => aktuell.add(1, "month"))}
+              onClick={() => wechselMonat(monat.add(1, "month"))}
             >
               <ChevronRightIcon />
             </Button>
@@ -261,35 +262,14 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
       </Typography>
 
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 1.5 }}>
-        {(Object.keys(statusLabel) as KalenderBuchung["status"][]).map((status) => (
-          <Chip key={status} size="small" color={statusFarbe[status]} label={statusLabel[status]} />
-        ))}
-        <Chip size="small" label="Gesperrt" sx={{ bgcolor: "grey.700", color: "common.white" }} />
+        {[['Frei','#e6f3ec'],['Reserviert','#d9a51c'],['Belegt','#bd4933'],['Gesperrt','#777']].map(([label,farbe])=><Box key={label} sx={{display:'inline-flex',alignItems:'center',gap:0.5}}>
+          <Box sx={{width:18,height:10,borderRadius:0.5,bgcolor:farbe,backgroundImage:label==='Gesperrt'?'repeating-linear-gradient(135deg, #666 0 5px, #999 5px 10px)':undefined}}/><Typography variant="caption">{label}</Typography>
+        </Box>)}
       </Box>
 
-      {mietobjekte.length > 0 && (
-        <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 1.5 }}>
-          <Typography variant="caption" color="text.secondary">Mietobjekte:</Typography>
-          {mietobjekte.map(([id, bezeichnung]) => (
-            <Box key={id} sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}>
-              <Box
-                aria-hidden="true"
-                sx={{
-                  width: 14,
-                  height: 14,
-                  border: "1px solid",
-                  borderColor: mietobjektFarbe(id),
-                  background: `repeating-linear-gradient(135deg, ${mietobjektFarbe(id)} 0 3px, transparent 3px 6px)`,
-                }}
-              />
-              <Typography variant="caption" color="text.secondary">{bezeichnung}</Typography>
-            </Box>
-          ))}
-        </Box>
-      )}
 
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-        Reservierte und bestätigte Buchungen belegen ihre ausgewählten Mietbereiche.
+        Balken zeigen die belegten Uhrzeiten von 00 bis 24 Uhr. Buchungen öffnen sich per Klick. Überlappende Sperren desselben Mietobjekts sind zusammengefasst; ein Klick zeigt alle Gründe. Stornierte und abgelehnte Buchungen belegen nicht.
       </Typography>
 
       <Stack spacing={1} sx={{ display: { xs: "flex", sm: "none" } }}>
@@ -301,6 +281,7 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
           return (
             <Paper
               key={tag.format("YYYY-MM-DD")}
+              data-kalendertag={tag.format("YYYY-MM-DD")}
               variant="outlined"
               role="button"
               tabIndex={0}
@@ -343,14 +324,7 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
                 </Typography>
               </ButtonBase>
               <Stack spacing={0.5} sx={{ flex: 1, minWidth: 0 }}>
-                {sperrChips(tag)}
-                {tagBuchungen.length ? tagBuchungen.map((buchung) => (
-                  <BuchungChip key={buchung.id} buchung={buchung} onSelect={onSelect} fullWidth />
-                )) : (
-                  sperrChips(tag).length === 0 && <Typography variant="caption" color="text.disabled" sx={{ py: 1 }}>
-                    Keine Buchungen
-                  </Typography>
-                )}
+                {tagesInhalt(tag,tagBuchungen)}
               </Stack>
             </Paper>
           );
@@ -358,7 +332,7 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
       </Stack>
 
       <Box sx={{ display: { xs: "none", sm: "block" }, overflowX: "auto" }}>
-        <Box sx={{ minWidth: 840 }}>
+        <Box sx={{ minWidth: 700 }}>
           <Box sx={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 0.5, mb: 0.5 }}>
             {wochentage.map((tag) => (
               <Typography key={tag} variant="subtitle2" color="text.secondary" textAlign="center" sx={{ py: 1 }}>
@@ -376,6 +350,7 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
               return (
                 <Paper
                   key={tag.format("YYYY-MM-DD")}
+                  data-kalendertag={tag.format("YYYY-MM-DD")}
                   variant="outlined"
                   role="button"
                   tabIndex={0}
@@ -387,7 +362,8 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
                     }
                   }}
                   sx={{
-                    minHeight: 124,
+                    minHeight: 148,
+                    minWidth: 0,
                     p: 0.75,
                     bgcolor: rangeIncludesDay(tag) ? "action.selected" : imMonat ? "background.paper" : "action.hover",
                     borderColor: heute || rangeIncludesDay(tag) ? "primary.main" : "divider",
@@ -420,15 +396,7 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
                   </ButtonBase>
 
                   <Stack spacing={0.5}>
-                    {sperrChips(tag)}
-                    {tagBuchungen.slice(0, 4).map((buchung) => (
-                      <BuchungChip key={buchung.id} buchung={buchung} onSelect={onSelect} />
-                    ))}
-                    {tagBuchungen.length > 4 && (
-                      <Typography variant="caption" color="text.secondary" sx={{ px: 0.5 }}>
-                        +{tagBuchungen.length - 4} weitere
-                      </Typography>
-                    )}
+                    {tagesInhalt(tag,tagBuchungen)}
                   </Stack>
                 </Paper>
               );
@@ -436,6 +404,14 @@ export default function Buchungskalender({ objekte, buchungen, onSelect, canCrea
           </Box>
         </Box>
       </Box>
+      <Dialog open={!!sperrDetails} onClose={()=>setSperrDetails(null)} fullWidth maxWidth="sm">
+        <DialogTitle>Gründe der Kalendersperre</DialogTitle>
+        <DialogContent><Stack spacing={2}>
+          {sperrDetails && <Typography>{objekte.find(o=>o.id===sperrDetails.objektId)?.bezeichnung} · {sperrDetails.quellen.length} {sperrDetails.quellen.length===1?'Sperrzeit':'zusammengefasste Sperrzeiten'}</Typography>}
+          {sperrDetails?.quellen.map(q=><Box key={q.id}><Typography fontWeight={600}>{q.grund}</Typography><Typography variant="body2">{dayjs(q.von).format('DD.MM.YYYY HH:mm')} bis {dayjs(q.bis).format('DD.MM.YYYY HH:mm')} Uhr</Typography></Box>)}
+        </Stack></DialogContent>
+        <DialogActions><Button onClick={()=>setSperrDetails(null)}>Schließen</Button></DialogActions>
+      </Dialog>
     </Box>
   );
 }

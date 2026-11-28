@@ -36,5 +36,23 @@ await page.getByRole('button',{name:'Ändern',exact:true}).click();await all();a
 assert.equal(await page.getByLabel('Bemerkung',{exact:true}).inputValue(),'Ungespeicherte Notiz');await page.getByRole('button',{name:'Abbrechen',exact:true}).click();
 await head('mieter').focus();await page.keyboard.press('Enter');assert.equal(await head('mieter').getAttribute('aria-expanded'),'false');console.log('PASS Abbrechen stellt gespeicherten Zustand her; Accordion per Tastatur bedienbar.');
 await page.goto('http://127.0.0.1:18769/test?neu');await head('mieter').waitFor();assert.deepEqual(await expanded(),['mieter','aufenthalt']);assert.match(await head('aufenthalt').innerText(),/Teilnehmer nicht erfasst/);console.log('PASS Startzustand neue Buchung und neutrale fehlende Angaben.');
+await page.goto('http://127.0.0.1:18769/test?ohnekaution');await page.getByRole('button',{name:'Zur Abrechnung',exact:true}).first().waitFor();
+assert.equal(await page.getByRole('button',{name:'Zur Abrechnung',exact:true}).count(),2);
+await page.getByRole('button',{name:'Zur Abrechnung',exact:true}).first().click();await page.getByRole('button',{name:'Zur Abrechnung',exact:true}).last().click();assert.equal(await page.evaluate(()=>window.__finanzenCalls),2);
+assert.equal(await page.evaluate(()=>window.__mutations||0),0);assert.equal(await page.evaluate(()=>window.__saveCalls.length),0);await page.getByText('Bestätigt',{exact:true}).waitFor();console.log('PASS direkte Abrechnung im Kopf und Fuß einer bestätigten Buchung, ohne Statusänderung oder Schreibzugriff.');
+await page.getByRole('button',{name:'Abrechnung vorbereiten',exact:true}).click();await page.getByRole('button',{name:'Abrechnung öffnen',exact:true}).waitFor();
+let uebersicht=page.getByText('Abrechnung vorbereiten · gespeicherter Stand',{exact:true}).locator('..');
+await page.waitForFunction(()=>document.querySelector('dl')?.textContent.includes('Zahlungseingänge'));
+assert.doesNotMatch(await uebersicht.innerText(),/Kaution/i);assert.match(await uebersicht.innerText(),/150,00/);
+await page.getByRole('button',{name:'Abrechnung öffnen',exact:true}).click();assert.equal(await page.evaluate(()=>window.__finanzenCalls),3);
+await page.setViewportSize({width:390,height:1000});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.screenshot({path:'/private/tmp/kc-ohne-kaution-390.png',fullPage:true});
+await page.getByRole('button',{name:'Ändern',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Zur Abrechnung',exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'Abrechnung öffnen',exact:true}).isDisabled(),true);console.log('PASS keine Kautionszeilen oder Kautionstexte bei deaktivierter Kaution, inklusive mobil; ungespeicherte Änderungen bleiben geschützt.');
+await page.goto('http://127.0.0.1:18769/test?ohnekaution&altkonfiguration');await page.getByRole('button',{name:'Abrechnung vorbereiten',exact:true}).click();await page.waitForFunction(()=>document.querySelector('dl')?.textContent.includes('Zahlungseingänge'));uebersicht=page.getByText('Abrechnung vorbereiten · gespeicherter Stand',{exact:true}).locator('..');assert.doesNotMatch(await uebersicht.innerText(),/Kaution/i);console.log('PASS ein altes Kautionskennzeichen erzeugt bei null vereinbarter Kaution keine leeren Positionen.');
+for(const query of ['historisch','historisch&erstattet']){
+ await page.goto('http://127.0.0.1:18769/test?ohnekaution&'+query);await page.getByRole('button',{name:'Abrechnung vorbereiten',exact:true}).click();await page.waitForFunction(()=>document.querySelector('dl')?.textContent.includes('Kaution · eingegangen'));
+ uebersicht=page.getByText('Abrechnung vorbereiten · gespeicherter Stand',{exact:true}).locator('..');assert.match(await uebersicht.innerText(),/Kaution · eingegangen/);assert.match(await uebersicht.innerText(),/50,00/);assert.equal(await page.evaluate(()=>window.__mutations||0),0);
+}
+console.log('PASS historische Kautionseingänge und Rückzahlungen bleiben auch nach Deaktivierung und vollständiger Erstattung sichtbar.');
+await page.goto('http://127.0.0.1:18769/test?neu');await head('mieter').waitFor();assert.equal(await page.getByRole('button',{name:'Zur Abrechnung',exact:true}).count(),0);
 assert.deepEqual(errors,[]);
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

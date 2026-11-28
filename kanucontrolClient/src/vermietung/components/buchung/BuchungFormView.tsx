@@ -1,3 +1,5 @@
+import { pruefeBuchungspuffer, type PufferPruefung } from "@/vermietung/api/buchungspufferApi";
+import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 import BuchungsnummerAendern from "./BuchungsnummerAendern";
 import VorlagenVersandarchiv from "./VorlagenVersandarchiv";
@@ -83,6 +85,7 @@ export const BuchungFormView: React.FC<Props> = ({
   const [bereichFehler, setBereichFehler] = useState<BereichFehler>({});
   const [speicherFehler, setSpeicherFehler] = useState('');
   const [speichert, setSpeichert] = useState(false);
+  const [pufferKonflikt,setPufferKonflikt]=useState<{payload:BuchungSave;pruefung:PufferPruefung}|null>(null);
   useEffect(() => {
     setExpanded(buchung?.id ? ['aufenthalt'] : ['mieter', 'aufenthalt']);
     setAbrechnung(false); setBereichFehler({}); setSpeicherFehler('');
@@ -143,10 +146,16 @@ export const BuchungFormView: React.FC<Props> = ({
       }, 300);
       return;
     }
+    if (form.pufferVorStunden === undefined || form.pufferNachStunden === undefined) { setSpeicherFehler('Die Vorgaben für Buchungssperren wurden noch nicht geladen. Bitte die Buchung neu laden.'); return; }
+    if ([form.pufferVorStunden,form.pufferNachStunden].some(v=>!Number.isInteger(v)||v<0||v>8760)) { setSpeicherFehler('Bitte die Buchungssperren prüfen: 0 bis 8760 ganze Stunden.'); return; }
     const payload = buildSavePayload();
     if (!payload) { setSpeicherFehler('Bitte Zeitraum und Preisstand prüfen.'); return; }
     setSpeichert(true);
-    try { await onSave(payload); }
+    try {
+      const pruefung=await pruefeBuchungspuffer(payload.mietobjektId,buchung?.id,payload);
+      if(pruefung.konflikte.length){setPufferKonflikt({payload,pruefung});return;}
+      await onSave(payload);
+    }
     catch (e) {
       setSpeicherFehler(getApiErrorMessage(e));
       setExpanded([...buchungBereiche]);
@@ -185,6 +194,9 @@ export const BuchungFormView: React.FC<Props> = ({
           key={`${buchung.id}-${buchung.buchungsnummer}`} nummer={buchung.buchungsnummer} onSave={onBuchungsnummerChange}
         />}
         {buchung?.herkunft === "HOMEPAGE" && <Chip label="Homepage-Anfrage" variant="outlined" />}
+        {buchung && !editMode && <Button variant="contained" startIcon={<PaymentsIcon />} onClick={onOpenFinanzen}>
+          Zur Abrechnung
+        </Button>}
         {buchung && !editMode && buchung.status !== "ABGELEHNT" && buchung.status !== "STORNIERT" && (
           <Button variant="outlined" startIcon={<PaymentsIcon />} onClick={prepareAbrechnung}>
             Abrechnung vorbereiten
@@ -232,9 +244,23 @@ export const BuchungFormView: React.FC<Props> = ({
       </Box>
 
       {buchung?.stornoDatum && <Typography sx={{ my: 2 }}>Storniert am {buchung.stornoDatum} · angekündigte Erstattung: {(buchung.stornoErstattung ?? 0).toLocaleString("de-DE", { style: "currency", currency: "EUR" })} · verbindlicher Einbehalt: {(buchung.stornoEinbehalt ?? 0).toLocaleString("de-DE", { style: "currency", currency: "EUR" })}. Tatsächliche Überweisungen werden separat in den Finanzen erfasst.</Typography>}
-      {abrechnung && buchung && <Box sx={{ mt: 2 }}><BuchungAbrechnungUebersicht id={buchung.id} revision={buchung} ungespeichert={editMode} onFinanzen={onOpenFinanzen} /></Box>}
+      {abrechnung && buchung && <Box sx={{ mt: 2 }}><BuchungAbrechnungUebersicht id={buchung.id} revision={buchung} ungespeichert={editMode} onFinanzen={onOpenFinanzen} verbrauchAktiv={buchung.verbrauchsarten!==""} /></Box>}
+      <Dialog open={!!pufferKonflikt} onClose={()=>{if(!speichert)setPufferKonflikt(null);}} fullWidth maxWidth="md">
+        <DialogTitle>Buchungssperre überschreiben?</DialogTitle>
+        <DialogContent><Alert severity="warning">Diese manuelle Buchung überschneidet Sperrzeiten. Die folgenden Konflikte werden durch die Bestätigung ausdrücklich erlaubt.</Alert>
+          {pufferKonflikt?.pruefung.konflikte.map(k=><Typography key={k} sx={{mt:1}}>{k}</Typography>)}
+        </DialogContent>
+        <DialogActions><Button disabled={speichert} onClick={()=>setPufferKonflikt(null)}>Abbrechen</Button>
+          <Button disabled={speichert} color="warning" variant="contained" onClick={async()=>{
+            if(!pufferKonflikt)return;setSpeichert(true);setSpeicherFehler('');
+            try{await onSave({...pufferKonflikt.payload,pufferFreigabe:pufferKonflikt.pruefung.pruefsumme});setPufferKonflikt(null);}
+            catch(e){setSpeicherFehler(getApiErrorMessage(e));setPufferKonflikt(null);}
+            finally{setSpeichert(false);}
+          }}>Sperre überschreiben und speichern</Button>
+        </DialogActions>
+      </Dialog>
       {speicherFehler && <Alert severity="error" role="alert" sx={{ my: 2 }}>{speicherFehler}</Alert>}
-      {buchung && !editMode && <Jahresabrechnungen key={`${buchung.id}-${buchung.abrechnungRevision}`} id={buchung.id} status={buchung.status} unbefristet={buchung.unbefristet}/>}
+      {buchung && !editMode && <Jahresabrechnungen key={`${buchung.id}-${buchung.abrechnungRevision}`} id={buchung.id} status={buchung.status} unbefristet={buchung.unbefristet} mietjahr={buchung.mietjahr}/>}
       {buchung && !buchung.unbefristet && buchung.buchungsquelle !== "AIRBNB" && buchung.zahlungsvariante !== "OHNE_ABRECHNUNG" && !editMode && <Abrechnungsdokumente key={`${buchung.id}-${buchung.status}-${buchung.abrechnungRevision}-${buchung.abschlussRevision}`} id={buchung.id} ausstellbar={buchung.status === "ABGESCHLOSSEN"}/>}
       {buchung && !editMode && <VorlagenVersandarchiv key={`${buchung.id}-${buchung.status}-${buchung.abschlussRevision}-${buchung.reservierungMailGesendetAm}-${buchung.reservierungMailFehler}-${dokumentRevision}`} id={buchung.id} refresh={!!buchung.reservierungMailGesendetAm} />}
       <BuchungActionBar
@@ -243,6 +269,7 @@ export const BuchungFormView: React.FC<Props> = ({
         direktbuchung={buchung?.buchungsquelle === "DIREKT"}
         reservierungMailGesendetAm={buchung?.reservierungMailGesendetAm}
         reservierungMailFehler={buchung?.reservierungMailFehler}
+        onOpenFinanzen={onOpenFinanzen}
         onDokumentVersandt={() => setDokumentRevision(v => v + 1)}
         onRefresh={onRefresh}
         status={buchung?.status ?? "RESERVIERT"}

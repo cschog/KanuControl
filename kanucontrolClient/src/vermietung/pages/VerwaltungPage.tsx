@@ -1,3 +1,5 @@
+import HausregelnVerwaltung from "@/vermietung/components/verwaltung/HausregelnVerwaltung";
+import BankverbindungenVerwaltung from "@/vermietung/components/verwaltung/BankverbindungenVerwaltung";
 import VorlagenVerwaltung from "@/vermietung/components/verwaltung/VorlagenVerwaltung";
 import EntschaedigungKatalogVerwaltung from "@/vermietung/components/verwaltung/EntschaedigungKatalogVerwaltung";
 import AirbnbExportVerwaltung from "@/vermietung/components/verwaltung/AirbnbExportVerwaltung";
@@ -20,6 +22,7 @@ const gruppen = [
     label: "Preise & Kosten",
     bereiche: [
       { id: "mietpreise", label: "Mietpreise", component: MietpreiseVerwaltung },
+      { id: "bankverbindungen", label: "Bankverbindungen", component: BankverbindungenVerwaltung },
       { id: "rabatte", label: "Rabatte", component: RabatteVerwaltung },
       { id: "verbrauchskosten", label: "Verbrauchskosten", component: VerbrauchskostenVerwaltung },
       { id: "entschaedigung", label: "Entschädigung", component: EntschaedigungKatalogVerwaltung },
@@ -40,6 +43,7 @@ const gruppen = [
     label: "Vorlagen & Anbindungen",
     bereiche: [
       { id: "vorlagen", label: "Dokumentvorlagen", component: VorlagenVerwaltung },
+      { id: "hausregeln", label: "Hausregeln", component: HausregelnVerwaltung },
       { id: "homepage", label: "Homepage-Anbindung", component: HomepageAnbindungVerwaltung },
       { id: "airbnb", label: "Airbnb-Export", component: AirbnbExportVerwaltung },
     ],

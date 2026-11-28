@@ -17,9 +17,23 @@ public class MeterImportConfig {
     private String meterNumber = "";
     private String zone = "Europe/Berlin";
 
+    /** Additional meters for the same key and tenant; legacy binding remains valid. */
+    private java.util.Map<Long, String> meters = new java.util.LinkedHashMap<>();
+
+    public String authorizedMeterNumber(Long id) {
+        if (id == null) return null;
+        if (id.equals(meterId) && meterNumber != null && !meterNumber.isBlank()) return meterNumber;
+        return meters == null ? null : meters.get(id);
+    }
+
     public boolean configured() {
         return enabled && keyHash.matches("[a-f0-9]{64}")
             && tenant.matches("[a-z][a-z0-9_]{0,62}")
-            && meterId != null && meterId > 0 && !meterNumber.isBlank();
+            && (meterId == null ? meterNumber != null && meterNumber.isBlank()
+                : meterId > 0 && meterNumber != null && !meterNumber.isBlank())
+            && meters != null && meters.entrySet().stream().allMatch(e ->
+                e.getKey() != null && e.getKey() > 0 && e.getValue() != null && !e.getValue().isBlank()
+                && (!e.getKey().equals(meterId) || e.getValue().equals(meterNumber)))
+            && (meterId != null || !meters.isEmpty());
     }
 }

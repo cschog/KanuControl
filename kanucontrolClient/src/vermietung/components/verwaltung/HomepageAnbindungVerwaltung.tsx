@@ -119,12 +119,13 @@ function Einstellungen({ mietobjektId }: { mietobjektId: number }) {
         {([
           ["homepageUrl", "Homepage / Buchungsseite"],
           ["datenschutzUrl", "Datenschutzhinweis"],
-          ["hausregelnUrl", "Hausregeln / Nutzungsbedingungen"],
+
         ] as const).map(([key, label]) => <TextField key={key} name={key} label={label} type="url" required={form.aktiv} error={!!fieldErrors[key]}
           value={form[key] ?? ""} disabled={!editable} placeholder="https://…"
           slotProps={{ htmlInput: { maxLength: 2048, pattern: "[hH][tT][tT][pP][sS]://.*" } }}
           helperText={fieldErrors[key] ? "Bitte eine vollständige HTTPS-Adresse eingeben, zum Beispiel https://www.verein.de/buchung/." : "Optional während der Vorbereitung; vollständige HTTPS-Adresse ohne Zugangsdaten."}
           onChange={(e) => change(key, e.target.value || null)} />)}
+        <Typography variant="body2">Die Hausregel-URL wird zentral unter Verwaltung → Hausregeln gepflegt. Die Verpflichtung wird am Mietobjekt eingestellt.</Typography>
         <TextField name="technischerClientId" label="Technische Client-ID (Keycloak)" error={!!fieldErrors.technischerClientId} value={form.technischerClientId ?? ""}
           required={form.aktiv} disabled={!editable} slotProps={{ htmlInput: { maxLength: 200 } }}
           helperText={fieldErrors.technischerClientId ?? "Eigener Service-Account mit Rolle HOMEPAGE_INTEGRATION und dem Mandanten dieses Vereins. Keine Zugangsdaten eintragen."}

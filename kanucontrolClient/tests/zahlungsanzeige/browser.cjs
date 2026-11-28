@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict');const{chromium}=require(process.env.KC_PLAYWRIGHT_MODULE||'playwright');
+(async()=>{const browser=await chromium.launch({headless:true,channel:'chrome'});try{const page=await browser.newPage({viewport:{width:1100,height:800}});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:18774/test');
+ const verrechnung=page.getByRole('checkbox',{name:/Kaution mit Nebenkosten verrechnet: 107,60/});await verrechnung.waitFor();assert.equal(await page.getByRole('checkbox').count(),4);
+ await verrechnung.check();await page.getByRole('button',{name:'Ausgewählte Zahlungen löschen (1)',exact:true}).click();const dialog=page.getByRole('dialog');assert.match(await dialog.innerText(),/Summe der angezeigten Beträge: 107,60/);assert.doesNotMatch(await dialog.innerText(),/215,20/);
+ await page.getByRole('button',{name:'Abbrechen',exact:true}).click();assert.deepEqual(await page.evaluate(()=>window.__requests),[]);
+ await page.getByRole('button',{name:'Ausgewählte Zahlungen löschen (1)',exact:true}).click();await page.getByRole('button',{name:'Zahlungen löschen',exact:true}).click();await page.waitForFunction(()=>window.__requests.length===1);assert.deepEqual(await page.evaluate(()=>window.__requests[0].body.ids),[3,4]);
+ await page.waitForFunction(()=>document.querySelectorAll('input[type="checkbox"]').length===3);await page.getByRole('checkbox',{name:'Alle auswählen',exact:true}).check();await page.getByRole('button',{name:'Ausgewählte Zahlungen löschen (2)',exact:true}).click();assert.match(await dialog.innerText(),/550,00/);
+ assert.deepEqual(errors,[]);console.log('PASS eine Verrechnungszeile, einmaliger Betrag, Abbrechen ohne Änderung, beide IDs gemeinsam ausgewählt und entfernt, Alle auswählen zählt sichtbare Zahlungen.');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -50,6 +50,7 @@ public class AbrechnungVorlagenService {
   d.put("anreise",date.format(b.getAnreise()));d.put("abreise",date.format(b.getAbreise()));d.put("mietobjekt",b.getMietobjekt().getBezeichnung());
 
   if(jahr!=null){d.put("anreise",date.format(f.anreise()));d.put("abreise",date.format(f.abreise()));}
+  if(b.getMietjahr()!=null)d.put("mietjahr",b.getMietjahr().toString());
   d.put("briefdatum",date.format(heute));
   d.put("mietbetrag",geld(f.mieteSoll()));d.put("anzahlung",geld(Zahlungsplan.anzahlung(b)));d.put("restmiete",geld(Zahlungsplan.restmiete(b)));d.put("kaution",geld(f.kautionSoll()));
   if(jahr!=null){d.put("anzahlung",geld(BigDecimal.ZERO));d.put("restmiete",geld(saldo.max(BigDecimal.ZERO)));}
@@ -72,9 +73,10 @@ public class AbrechnungVorlagenService {
   // These fields always identify the club account; never overwrite them with the tenant's account.
   for(String key:List.of("bank_name","bank_iban","bank_bic"))felder.put(key,d.get(key));
   var texte=new ArrayList<>(texte(v,d,wahr));
+  if(b.getMietjahr()!=null)texte.addFirst("Mietjahr "+b.getMietjahr()+" – "+b.getMietobjekt().getBezeichnung());
   var bereich=Abrechnungsbereich.aus(f,snapshots,revision,b);
   if(jahr!=null){
-   texte.addFirst("Jahresabrechnung "+jahr+" – Mietverhältnis läuft unbefristet weiter.\nAbgerechnet wird die vereinbarte Miete für das Kalenderjahr; berücksichtigt sind Mietzahlungen mit Zahlungsdatum in diesem Jahr. Kaution und Verbrauchskosten sind nicht Gegenstand dieser Jahresabrechnung.");
+   if(b.getMietjahr()==null)texte.addFirst("Jahresabrechnung "+jahr+" – Mietverhältnis läuft unbefristet weiter.\nAbgerechnet wird die vereinbarte Miete für das Kalenderjahr; berücksichtigt sind Mietzahlungen mit Zahlungsdatum in diesem Jahr. Kaution und Verbrauchskosten sind nicht Gegenstand dieser Jahresabrechnung.");
    var zeilen=new ArrayList<>(bereich.zeilen());
    zeilen.removeIf(z->z.beschreibung().equals("Kautionsanforderung / Kategorieausgleich"));
    zeilen.removeLast();

@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import{test}from'node:test';import{readFileSync}from'node:fs';import ts from'typescript';
+const{outputText}=ts.transpileModule(readFileSync(new URL('../../src/vermietung/utils/abschlussNebenkosten.ts',import.meta.url),'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}});
+const{offeneAbschlussNebenkosten}=await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+const f={extraReinigungBetrag:30,entschaedigungSoll:20,bewegungen:[]};
+test('Verbrauch, Extra-Reinigung und Entschädigung bilden gemeinsames Soll',()=>{assert.equal(offeneAbschlussNebenkosten(107.6,f),157.6);assert.equal(offeneAbschlussNebenkosten(0,f),50);});
+test('Bestehende Verrechnung deckt Verbrauch, Zusatzpositionen bleiben offen',()=>{assert.equal(offeneAbschlussNebenkosten(107.6,{...f,bewegungen:[{kategorie:'KAUTION',art:'VERRECHNUNG',betrag:107.6},{kategorie:'VERBRAUCHSKOSTEN',art:'VERRECHNUNG',betrag:107.6}]}),50);});
+test('Zahlungen und Rückzahlungen werden berücksichtigt, Mietzahlung bleibt separat',()=>{assert.equal(offeneAbschlussNebenkosten(107.6,{...f,bewegungen:[{kategorie:'VERBRAUCHSKOSTEN',art:'EINGANG',betrag:100},{kategorie:'VERBRAUCHSKOSTEN',art:'RUECKZAHLUNG',betrag:10},{kategorie:'MIETE',art:'EINGANG',betrag:300}]}),67.6);});
+test('Vollständige Verrechnung und Überzahlung ergeben keinen weiteren Verrechnungsbedarf',()=>{for(const betrag of[157.6,200])assert.equal(offeneAbschlussNebenkosten(107.6,{...f,bewegungen:[{kategorie:'VERBRAUCHSKOSTEN',art:'VERRECHNUNG',betrag}]}),0);assert.equal(offeneAbschlussNebenkosten(0,null),0);});

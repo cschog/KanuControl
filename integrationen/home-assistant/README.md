@@ -1,7 +1,7 @@
-# Home Assistant → KanuControl: Stromzählerimport
+# Home Assistant → KanuControl: Zählerimport für Strom, Gas und Wasser
 
-Stand: 12.11.2026. Lokal implementiert; kein Deployment, kein Schlüssel provisioniert,
-keine HA-Installation und kein Versand aktiviert.
+Stand: 27.11.2026. Unterstützung für Strom (kWh), Gas und Wasser (je m³).
+Deployment und Verifikation siehe `VERIFIKATION-2026-11-27.md`.
 
 ## Geprüfter Bestand und Zählerzuordnung
 
@@ -43,14 +43,16 @@ Header `X-KC-Import-Key: <separater zufälliger Schlüssel>`.
 
 - `measuredAt`: echter Zeitpunkt mit UTC/Offset, ganze Sekunden, maximal fünf Minuten in der Zukunft.
 - `value`: kumulierter Bezug, nicht Stundenverbrauch; 0 bis 999999999999.999, höchstens drei Nachkommastellen.
-- `unit`: exakt `kWh`; `remark`: Pflichtfeld, maximal 1000 Zeichen.
+- `unit`: Strom exakt `kWh`, Gas und Wasser exakt `m³` (Unicode U+00B3); `remark`: Pflichtfeld, maximal 1000 Zeichen.
 - HTTP 201: angelegt; 200: identische Wiederholung, gleiche Datensatz-ID; 409: anderer Wert/andere Bemerkung zum bestehenden Zeitpunkt oder gebundener Zähler nicht mehr passend.
 - HTTP 400: ungültiger Messpunkt; 401: fehlender/falscher Schlüssel oder Import deaktiviert/unvollständig konfiguriert; 403: abweichender Mandant/Zähler bzw. nicht erlaubte Methode.
 - Antwort: `{"id":123,"created":true}` bzw. `false` bei Wiederholung.
 
-Der Schlüssel ist serverseitig an genau ein Schema, eine interne Zähler-ID und
-zusätzlich die physische Nummer gebunden. Aktiv/STROM/kWh werden bei jedem Import
-geprüft. Die mitgesendeten Felder können diese Bindung nicht erweitern. Der Schlüssel
+Der Schlüssel ist serverseitig an genau ein Schema und explizit freigegebene interne
+Zähler-IDs mit ihren physischen Nummern gebunden. Aktivstatus, Verbrauchsart und
+konfigurierte Einheit werden bei jedem Import geprüft. Unpassende Einheiten ergeben
+HTTP 400; unbekannte Typen oder widersprüchliche Zählerkonfigurationen HTTP 409.
+Gasstände werden unverändert in m³ gespeichert; es erfolgt keine Umrechnung in kWh. Die mitgesendeten Felder können diese Bindung nicht erweitern. Der Schlüssel
 eröffnet weder Lesezugriff noch Zugriff auf andere API-Routen. Der Server hält nur den
 SHA-256-Hash; Schlüssel nicht in URLs, Git oder öffentliche Logs schreiben.
 
@@ -81,7 +83,7 @@ Historische/manuelle Werte erhalten keinen Importzeitpunkt und werden nicht ver�
 3. `server.env.example` in die vorhandene Server-/Container-Konfiguration übernehmen.
    Hash einsetzen, ID/Nummer kontrollieren und **erst zur bewussten Aktivierung**
    `KC_METER_IMPORT_ENABLED=true` setzen. Server neu starten. Widerruf: deaktivieren
-   oder Hash ersetzen und Server neu starten. Nur ein gebundener Importzugang pro Instanz.
+   oder Hash ersetzen und Server neu starten. Ein Schlüssel pro Instanz, optional mit mehreren expliziten Zählerfreigaben.
 4. `kanucontrol_meter.yaml` als `/config/packages/kanucontrol_meter.yaml` ablegen;
    die Einträge aus `secrets.example.yaml` in die vorhandene `/config/secrets.yaml`
    übernehmen und den echten Testschlüssel einsetzen.
@@ -154,3 +156,43 @@ Quellen für die HA-Konfiguration:
 [Automation YAML / initial_state](https://www.home-assistant.io/docs/automation/yaml/),
 [Time pattern](https://www.home-assistant.io/triggers/time_pattern/),
 [Templating](https://www.home-assistant.io/docs/templating/).
+
+## Mehrere Zähler mit demselben Import-Schlüssel
+
+Die bestehenden Variablen `KC_METER_IMPORT_METER_ID` und
+`KC_METER_IMPORT_METER_NUMBER` funktionieren unverändert. Zusätzliche Freigaben
+werden als Map unter `kc.meter-import.meters` konfiguriert, beispielsweise in einer
+zusätzlich geladenen Spring-Konfigurationsdatei:
+
+```yaml
+kc:
+  meter-import:
+    meters:
+      2: "GAS_PHYSISCHE_NUMMER"
+      3: "WASSER_PHYSISCHE_NUMMER"
+```
+
+Alternativ als JSON innerhalb der bestehenden `SPRING_APPLICATION_JSON`-Konfiguration
+ergänzen (vorhandene Einträge beibehalten):
+
+```json
+{"kc":{"meter-import":{"meters":{"2":"GAS_PHYSISCHE_NUMMER","3":"WASSER_PHYSISCHE_NUMMER"}}}}
+```
+
+IDs und Nummern vorher im jeweiligen Mandanten ermitteln. Beispiele sind keine
+Freigabe realer Zähler. Ein widersprüchlicher doppelter Eintrag für die alte ID
+sperrt den Import. Es gibt keine pauschale Freigabe aller Zähler oder anderer Mandanten.
+
+Für Gas und Wasser kann zusätzlich `kanucontrol_volume_meters.yaml` installiert
+werden. Es verwendet denselben REST-Befehl aus `kanucontrol_meter.yaml`, eigene
+Sensor-/ID-Secrets und getrennte Automationen. Die vorhandene Stromkonfiguration
+bleibt unverändert. Beide neuen Automationen starten deaktiviert; IDs, physische
+Nummern und Sensoren vor Aktivierung prüfen. Sensoren müssen `m³` melden.
+
+Gas-Payload (Zähler-ID nur als Beispiel):
+
+```json
+{"tenant":"ekc_eschweilerkanuclub","meterId":2,"measuredAt":"2026-11-27T09:00:00+00:00","value":22968.059,"unit":"m³","remark":"Automatischer Import von Home Assistant"}
+```
+
+Für Wasser ist das JSON-Format identisch; `meterId` und Wert entsprechend setzen.

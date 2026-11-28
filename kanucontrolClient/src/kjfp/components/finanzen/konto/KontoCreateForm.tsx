@@ -9,10 +9,11 @@ interface Props {
 export default function KontoCreateForm({ value, onChange, onCreate }: Props) {
   return (
     <Paper sx={{ p: 2, mb: 3 }}>
-      <Stack direction="row" spacing={2}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
         <TextField
           size="small"
-          placeholder="Neues Konto"
+          label="Neues Konto"
+          sx={{ flex: 1, minWidth: 0 }}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {

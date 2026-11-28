@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+ <changeSet id="20261125-01-kautionsbehandlung" author="codex">
+  <!-- No backfill: NULL keeps historical settlement semantics and all payment rows. -->
+  <addColumn tableName="buchung">
+   <column name="kaution_behandlung" type="VARCHAR(40)"/>
+   <column name="kaution_einbehalt_betrag" type="DECIMAL(12,2)"/>
+   <column name="kaution_einbehalt_grund" type="TEXT"/>
+  </addColumn>
+  <rollback>
+   <dropColumn tableName="buchung" columnName="kaution_einbehalt_grund"/>
+   <dropColumn tableName="buchung" columnName="kaution_einbehalt_betrag"/>
+   <dropColumn tableName="buchung" columnName="kaution_behandlung"/>
+  </rollback>
+ </changeSet>
+</databaseChangeLog>

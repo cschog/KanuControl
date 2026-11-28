@@ -24,7 +24,7 @@ export function BottomActionBar({ left = [], right = [] }: BottomActionBarProps)
       data-bottom-action-bar
       elevation={3}
       sx={{
-        position: "sticky",
+        position: isMobile ? "static" : "sticky",
         bottom: 0,
         zIndex: 100,
         mt: isMobile ? 1 : 4,

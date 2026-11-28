@@ -21,7 +21,8 @@ public final class AirbnbIcalRenderer {
             for (Mietbereich b : objekt.getMietbereiche()) if (ids.contains(b.getId())) ressourcen(b, ziel, new HashSet<>());
             for (Buchung b : buchungen) {
                 if (!Objects.equals(b.getMietobjekt().getId(), objekt.getId())
-                        || b.getStatus() != Buchungsstatus.RESERVIERT && b.getStatus() != Buchungsstatus.BESTAETIGT) continue;
+                        || b.getStatus() != Buchungsstatus.RESERVIERT && b.getStatus() != Buchungsstatus.BESTAETIGT
+                        && !(b.getStatus()==Buchungsstatus.ABGESCHLOSSEN && com.kcserver.vermietung.service.Jahresmietlogik.jahresmiete(b))) continue;
                 Set<Long> belegt = new HashSet<>();
                 for (BuchungMietbereich position : b.getMietbereiche()) {
                     if (position.getAnzahl() > 0) ressourcen(position.getMietbereich(), belegt, new HashSet<>());
@@ -29,6 +30,9 @@ public final class AirbnbIcalRenderer {
                 if (Collections.disjoint(ziel, belegt)) continue;
                 event(events, tenant, objekt, "buchung", b.getId(), b.getAnreise(), b.getAbreise(), "Belegt",
                         b.getLastModifiedAt() != null ? b.getLastModifiedAt() : b.getCreatedAt(), heute);
+            }
+            for(var b:buchungen)if(Objects.equals(b.getMietobjekt().getId(),objekt.getId()))for(var z:com.kcserver.vermietung.service.Buchungspuffer.zeiten(b)){
+                event(events,tenant,objekt,"puffer-"+z.seite(),b.getId(),z.von(),z.bis(),"Gesperrt",b.getLastModifiedAt()!=null?b.getLastModifiedAt():b.getCreatedAt(),heute);
             }
             for (MietobjektSperrzeit s : objekt.getSperrzeiten()) {
                 event(events, tenant, objekt, "sperre", s.getId(), s.getVon(), s.getBis(), "Gesperrt",

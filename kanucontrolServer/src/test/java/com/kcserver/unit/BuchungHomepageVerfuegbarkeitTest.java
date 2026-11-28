@@ -37,9 +37,18 @@ class BuchungHomepageVerfuegbarkeitTest {
     @Test void freieAuswahlVerwendetStandardzeitenUndSpeichertNichts() {
         assertDoesNotThrow(() -> service.pruefeHomepageVerfuegbarkeit(7L,start,start.plusDays(2),List.of(position(1))));
         verify(buchungen).findByStatusInAndAnreiseLessThanAndAbreiseGreaterThan(
-            eq(List.of(com.kcserver.vermietung.enumtype.Buchungsstatus.RESERVIERT,com.kcserver.vermietung.enumtype.Buchungsstatus.BESTAETIGT)),
+            eq(List.of(com.kcserver.vermietung.enumtype.Buchungsstatus.RESERVIERT,com.kcserver.vermietung.enumtype.Buchungsstatus.BESTAETIGT,com.kcserver.vermietung.enumtype.Buchungsstatus.ABGESCHLOSSEN)),
             eq(start.plusDays(2).atTime(14,0)), eq(start.atTime(16,0)));
         verify(buchungen,never()).save(any());
+    }
+    @Test void buchungspufferSperrtHomepageUndKalenderAuchOhneBereichsueberschneidung(){
+        var b=new Buchung();b.setId(99L);b.setMietobjekt(eg.getMietobjekt());b.setStatus(com.kcserver.vermietung.enumtype.Buchungsstatus.BESTAETIGT);
+        b.setAnreise(start.minusDays(2).atTime(16,0));b.setAbreise(start.atTime(14,0));b.setPufferNachStunden(48);
+        when(buchungen.findByMietobjektIdAndStatusIn(eq(7L),any())).thenReturn(List.of(b));
+        assertThrows(IllegalArgumentException.class,()->service.pruefeHomepageVerfuegbarkeit(7L,start,start.plusDays(2),List.of(position(1))));
+        var kalender=service.homepageKalender(eg.getMietobjekt(),eg,YearMonth.from(start),Set.of(10L));
+        var tag=kalender.tage().get(start.getDayOfMonth()-1);assertEquals("GESPERRT",tag.status());assertEquals(0,tag.verfuegbar());
+        assertTrue(tag.belegungen().stream().anyMatch(z->z.status().equals("GESPERRT")&&z.buchungsnummer()==null&&z.mietername()==null));
     }
     @Test void belegteRessourceVerhindertAuswahl() {
         Buchung schon = new Buchung(); schon.setMietobjekt(eg.getMietobjekt());

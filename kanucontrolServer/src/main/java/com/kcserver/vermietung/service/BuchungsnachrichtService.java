@@ -117,7 +117,7 @@ public class BuchungsnachrichtService {
         var values=new ArrayList<Object>();Collections.addAll(values,TenantContext.getCurrentTenant(),b.getId(),b.getStatus(),b.getAbrechnungRevision(),b.getAbschlussRevision(),
             b.getBuchungsquelle(),b.getZahlungsvariante(),b.getBankverbindungAuswahl(),b.getAnreise(),b.getAbreise(),b.getStornoDatum(),b.getStornoErstattung(),b.getStornoEinbehalt(),f,
             Arrays.asList(p.getId(),p.getVorname(),p.getName(),p.getOrganisation(),p.getStrasse(),p.getPlz(),p.getOrt(),p.getCountryCode(),p.getEmail(),p.getIban(),p.getBankName(),p.getBic(),p.getKontoinhaber()),
-            b.getMietobjekt().getBezeichnung(),b.getMietobjekt().getBankverbindungPrimaer(),b.getMietobjekt().getBankverbindungAlternativ());
+            b.getMietobjekt().getBezeichnung(),BuchungBankverbindung.konto(b));
         if(!dokumentlos(b) && (e.isUnabhaengig() || !e.isOhneMail() || e.getZiel()==Buchungsstatus.ABGESCHLOSSEN)){
             values.add(vorlagen.vorlage(b.getMietobjekt().getId(),BuchungsnachrichtDaten.vorgang(e.getZiel())));
             var papierstand=papier.findById(1L).orElse(null);
@@ -227,11 +227,11 @@ public class BuchungsnachrichtService {
                 buchungsservice.anwendenGeprueft(id,e.getZiel(),ablesungen(e));
                 if(!dokumentlos(b) && e.getZiel()==Buchungsstatus.ABGESCHLOSSEN){var old=rechnungen.findByBuchungIdOrderByRevisionDesc(id);
                     if(!Objects.equals(e.getErsetztDokumentId(),old.isEmpty()?null:old.getFirst().getId()))throw konflikt("Rechnungsstand wurde geändert. Bitte neuen Entwurf erstellen.");
-                    var doc=new VermietungAbrechnung();doc.setBuchung(b);doc.setRevision(e.getRechnungRevision());doc.setErstellt(Instant.now());doc.setKorrekturgrund(e.getKorrekturgrund());doc.setPdf(e.getPdf().clone());rechnungen.saveAndFlush(doc);rechnungen.entferneFrueherePdfs(id,doc.getId(),new byte[0]);}
+                    var doc=new VermietungAbrechnung();doc.setBuchung(b);doc.setRevision(e.getRechnungRevision());doc.setErstellt(Instant.now());doc.setKorrekturgrund(e.getKorrekturgrund());doc.setPdf(e.getPdf().clone());rechnungen.saveAndFlush(doc);}
                 e.setAusgefuehrt(true);e.setDatenHash(zustand(b,e,sn));
             }
             String archivId=null;
-            if(mail!=null){var a=new VorlagenVersand();a.setBuchungId(id);a.setMietobjektId(b.getMietobjekt().getId());a.setVorgang(BuchungsnachrichtDaten.vorgang(e.getZiel()).name());a.setPdf(e.getPdf().clone());a.setMetadaten(mailMetadaten(view));archivId=archiv.saveAndFlush(a).getId();archiv.entferneFrueherePdfs(id,a.getVorgang(),archivId,new byte[0]);e.setVersuchId(archivId);}
+            if(mail!=null){var a=new VorlagenVersand();a.setBuchungId(id);a.setMietobjektId(b.getMietobjekt().getId());a.setVorgang(BuchungsnachrichtDaten.vorgang(e.getZiel()).name());a.setPdf(e.getPdf().clone());a.setMetadaten(mailMetadaten(view));archivId=archiv.saveAndFlush(a).getId();e.setVersuchId(archivId);}
             entwuerfe.saveAndFlush(e);
             entwuerfe.entferneFruehereVersandPdfs(id,TenantContext.getCurrentTenant(),e.getZiel(),e.getId());
             return new Ausgang(ansicht(e),archivId,mail);

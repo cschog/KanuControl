@@ -60,7 +60,8 @@ class BuchungsdokumentTest {
  @Test void ersetzungNachMailvorbereitungKannNiemalsAnhangUnbemerktAustauschen(){
   var d=service.vorschau(1L,Buchungsstatus.RESERVIERT);service.speichern(1L,d.id(),null);var r=request(d);
   var neu=service.vorschau(1L,Buchungsstatus.RESERVIERT);service.speichern(1L,neu.id(),d.id());assertThrows(Exception.class,()->service.senden(1L,d.id(),r));
-  assertThrows(Exception.class,()->service.senden(1L,neu.id(),r));assertEquals(0,f.archives.size());
+  assertThrows(Exception.class,()->service.senden(1L,neu.id(),r));assertEquals(1,f.archives.size());
+  var archiv=f.archives.values().iterator().next();assertEquals("DOKUMENT_ARCHIVIERT",archiv.getErgebnis());assertArrayEquals(d.pdf(),archiv.getPdf());verify(f.mails,never()).reservierungSenden(any());
  }
  @Test void ungueltigerImportUndPruefsummenKonfliktBewahrenVorhandeneFassung(){
   var d=service.vorschau(1L,Buchungsstatus.RESERVIERT);service.speichern(1L,d.id(),null);
@@ -132,4 +133,12 @@ class BuchungsdokumentTest {
   verify(f.mails,never()).reservierungSenden(any());
  }
 
+ @Test void importierteFassungBleibtBeiNeuerVorschauUndExpliziterErsetzungArchiviert()throws Exception{
+  var bytes=BriefpapierPdf.render(VorlagensystemTest.geruest(),Map.of(),List.of("Manuell bearbeitet"),"Gruß",null,List.of(),"archiv");
+  var alt=service.importieren(1L,Buchungsstatus.RESERVIERT,null,bytes,"Manuell.pdf");
+  var neu=service.vorschau(1L,Buchungsstatus.RESERVIERT);assertArrayEquals(bytes,service.lesen(1L,alt.id()).pdf());
+  service.speichern(1L,neu.id(),alt.id());
+  assertTrue(f.archives.values().stream().anyMatch(a->a.getErgebnis().equals("DOKUMENT_ARCHIVIERT")&&Arrays.equals(bytes,a.getPdf())));
+  verifyNoInteractions(f.mails);
+ }
 }

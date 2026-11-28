@@ -107,6 +107,12 @@ class FinanzDashboardTest {
         var d=calc(List.of(move(b,"2026-02-01",Finanzkategorie.VERBRAUCHSKOSTEN,Finanzbewegungsart.EINGANG,"100")),List.of(b));
         amount("1000",d.geplantOffen());amount("1100",d.buchungsprognose());
     }
+    @Test void jahresmieteBleibtImDashboardNachJahreswechselOffenUndZaehltZahlungenNurEinmal(){
+        var b=booking(1,2024,Buchungsstatus.ABGESCHLOSSEN,"300");b.setAbreise(LocalDate.of(3000,12,31).atTime(14,0));b.getMietbereiche().getFirst().setBerechnungsart(Berechnungsart.GANZJAEHRIG);
+        var moves=List.of(move(b,"2025-01-02",Finanzkategorie.MIETE,Finanzbewegungsart.EINGANG,"300"),move(b,"2026-02-01",Finanzkategorie.MIETE,Finanzbewegungsart.EINGANG,"100"));
+        var d=calc(moves,List.of(b));amount("100",d.umsatz());amount("300",d.vorjahresumsatz());amount("200",d.geplantOffen());amount("300",d.buchungsprognose());
+        b.setStatus(Buchungsstatus.BESTAETIGT);var neu=FinanzDashboardService.calculate(2027,LocalDate.of(2027,1,1),limit,moves,List.of(b),List.of());amount("0",neu.umsatz());amount("300",neu.geplantOffen());
+    }
     @Test void grenzeMussPositivSeinUndDarfNurZweiNachkommastellenHaben() {
         try(var factory=jakarta.validation.Validation.buildDefaultValidatorFactory()) {
             var validator=factory.getValidator();

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.23.xsd">
+ <changeSet id="20261120-02-zentrale-bankverbindungen" author="codex">
+  <createTable tableName="vermietung_bankverbindungen">
+   <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+   <column name="version" type="BIGINT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+   <column name="primaer_konflikt" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+   <column name="alternativ_konflikt" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+   <column name="bank_primaer_kontoinhaber" type="VARCHAR(255)"/>
+   <column name="bank_primaer_name" type="VARCHAR(255)"/>
+   <column name="bank_primaer_iban" type="VARCHAR(34)"/>
+   <column name="bank_primaer_bic" type="VARCHAR(11)"/>
+   <column name="bank_alternativ_kontoinhaber" type="VARCHAR(255)"/>
+   <column name="bank_alternativ_name" type="VARCHAR(255)"/>
+   <column name="bank_alternativ_iban" type="VARCHAR(34)"/>
+   <column name="bank_alternativ_bic" type="VARCHAR(11)"/>
+  </createTable>
+  <insert tableName="vermietung_bankverbindungen"><column name="id" valueNumeric="1"/></insert>
+  <sql><![CDATA[
+ WITH kandidaten AS (SELECT DISTINCT NULLIF(btrim(bank_primaer_kontoinhaber),'') AS kontoinhaber, NULLIF(btrim(bank_primaer_name),'') AS name, NULLIF(upper(regexp_replace(bank_primaer_iban,'[[:space:]]+','','g')),'') AS iban, NULLIF(upper(regexp_replace(bank_primaer_bic,'[[:space:]]+','','g')),'') AS bic FROM mietobjekt),
+ vorhanden AS (SELECT * FROM kandidaten WHERE kontoinhaber IS NOT NULL OR name IS NOT NULL OR iban IS NOT NULL OR bic IS NOT NULL)
+ UPDATE vermietung_bankverbindungen SET primaer_konflikt=(SELECT count(*)>1 FROM vorhanden),
+  bank_primaer_kontoinhaber=(SELECT kontoinhaber FROM vorhanden WHERE (SELECT count(*) FROM vorhanden)=1 LIMIT 1),
+  bank_primaer_name=(SELECT name FROM vorhanden WHERE (SELECT count(*) FROM vorhanden)=1 LIMIT 1),
+  bank_primaer_iban=(SELECT iban FROM vorhanden WHERE (SELECT count(*) FROM vorhanden)=1 LIMIT 1),
+  bank_primaer_bic=(SELECT bic FROM vorhanden WHERE (SELECT count(*) FROM vorhanden)=1 LIMIT 1) WHERE id=1;
+ WITH kandidaten AS (SELECT DISTINCT NULLIF(btrim(bank_alternativ_kontoinhaber),'') AS kontoinhaber, NULLIF(btrim(bank_alternativ_name),'') AS name, NULLIF(upper(regexp_replace(bank_alternativ_iban,'[[:space:]]+','','g')),'') AS iban, NULLIF(upper(regexp_replace(bank_alternativ_bic,'[[:space:]]+','','g')),'') AS bic FROM mietobjekt),
+ vorhanden AS (SELECT * FROM kandidaten WHERE kontoinhaber IS NOT NULL OR name IS NOT NULL OR iban IS NOT NULL OR bic IS NOT NULL)
+ UPDATE vermietung_bankverbindungen SET alternativ_konflikt=(SELECT count(*)>1 FROM vorhanden),
+  bank_alternativ_kontoinhaber=(SELECT kontoinhaber FROM vorhanden WHERE (SELECT count(*) FROM vorhanden)=1 LIMIT 1),
+  bank_alternativ_name=(SELECT name FROM vorhanden WHERE (SELECT count(*) FROM vorhanden)=1 LIMIT 1),
+  bank_alternativ_iban=(SELECT iban FROM vorhanden WHERE (SELECT count(*) FROM vorhanden)=1 LIMIT 1),
+  bank_alternativ_bic=(SELECT bic FROM vorhanden WHERE (SELECT count(*) FROM vorhanden)=1 LIMIT 1) WHERE id=1;
+   ALTER TABLE vermietung_bankverbindungen ADD CONSTRAINT ck_vermietung_bank_singleton CHECK(id=1);
+  ]]></sql>
+  <addColumn tableName="mietobjekt"><column name="bank_einstellungen_id" type="BIGINT" defaultValueNumeric="1"><constraints nullable="false"/></column></addColumn>
+  <addForeignKeyConstraint baseTableName="mietobjekt" baseColumnNames="bank_einstellungen_id" referencedTableName="vermietung_bankverbindungen" referencedColumnNames="id" constraintName="fk_mietobjekt_zentrale_bank"/>
+  <sql>ALTER TABLE mietobjekt ADD CONSTRAINT ck_mietobjekt_zentrale_bank CHECK(bank_einstellungen_id=1)</sql>
+  <!-- Legacy source columns, booking selections and all document bytes remain unchanged. -->
+ </changeSet>
+</databaseChangeLog>

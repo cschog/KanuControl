@@ -3,6 +3,7 @@ import MieterProfilLink from "../mieter/MieterProfilLink";
 import { formatPersonName } from "@/core/utils/personName";
 // src/vermietung/components/buchung/BuchungBaseForm.tsx
 
+import { PufferDauer } from "./PufferDauer";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import EntschaedigungEditor from "./EntschaedigungEditor";
 import { getVerbrauchskosten } from "@/vermietung/api/verbrauchskostenApi";
@@ -22,6 +23,7 @@ import {
   Alert,
   Box,
   Checkbox,
+  Stack,
   FormControlLabel,
   MenuItem,
   TextField,
@@ -206,7 +208,7 @@ export const BuchungBaseForm: React.FC<Props> = ({
     : bereich.erforderlicheMietbereichIdsAirbnb ?? [];
 
   const heute = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
-  const stichtag = form.mietpreiseNeuBerechnen ? form.mietpreisStichtag || heute : createdAt ? createdAt.slice(0, 10) : heute;
+  const stichtag = form.mietjahr ? `${form.mietjahr}-01-01` : form.mietpreiseNeuBerechnen ? form.mietpreisStichtag || heute : createdAt ? createdAt.slice(0, 10) : heute;
   const preispositionen = useMemo(() => form.mietpreiseNeuBerechnen ? [] : buchungspositionen, [form.mietpreiseNeuBerechnen, buchungspositionen]);
   const bisherigerMietpreis = buchungspositionen.reduce((summe, p) => summe + geldRunden((p.vereinbarterPreis ?? 0) * p.anzahl * mietEinheiten(p.berechnungsart, form.anreise, form.abreise, form.unbefristet)), 0);
 
@@ -298,7 +300,7 @@ export const BuchungBaseForm: React.FC<Props> = ({
 
   const mietpreisNachRabatt = Math.max(0, gesamtpreis - rabattbetrag);
   const standardzeitenFehlen = Boolean(
-    !mietobjekt?.anreisezeit || (!form.unbefristet && !mietobjekt?.abreisezeit),
+    !form.mietjahr && (!mietobjekt?.anreisezeit || (!form.unbefristet && !mietobjekt?.abreisezeit)),
   );
 
   const findeVoraussetzungen = (bereichId: number, besucht = new Set<number>()): number[] | null => {
@@ -368,7 +370,7 @@ export const BuchungBaseForm: React.FC<Props> = ({
   const zeitraum = `${datum(form.anreise)} – ${form.unbefristet ? "ohne Enddatum" : datum(form.abreise)}`;
   const rabattLabel = { KEIN_RABATT: "kein Rabatt", VEREIN: "Vereinsrabatt", VERBAND: "Verbandsrabatt", INDIVIDUELL: "individueller Rabatt" }[form.rabattart];
   const mietpreisLabel = !form.positionen.length ? "noch keine Mietbereiche gewählt" : !form.anreise || (!form.unbefristet && !form.abreise) ? "Zeitraum noch nicht vollständig" : gesamtpreisVollstaendig ? formatPreis(mietpreisNachRabatt) : "noch nicht vollständig ermittelt";
-  const verbrauchPreisAuswahl = waehleVerbrauchspreise(verbrauchKonfiguration ?? [], form.anreise?.slice(0, 10));
+  const verbrauchPreisAuswahl = waehleVerbrauchspreise((verbrauchKonfiguration ?? []).filter(k=>form.verbrauchsarten==null || form.verbrauchsarten.split(",").includes(k.verbrauchsart)), form.anreise?.slice(0, 10));
   const schaeden = form.entschaedigungen ?? [];
   const schaedenSumme = schaeden.reduce((sum, row) => sum + Math.round(row.einzelpreis * 100) * row.anzahl / 100, 0);
   const verbrauchRows = buchungsstatus === "ABGESCHLOSSEN" ? verbrauchskosten ?? [] : verbrauchskostenVorschau ?? [];
@@ -465,6 +467,13 @@ export const BuchungBaseForm: React.FC<Props> = ({
         )}
     </>)}
     {bereich('aufenthalt', 'Aufenthalt und Gruppe', `${zeitraum} · ${!form.unbefristet && form.anreise && form.abreise ? `${mietdauerLabel(mietEinheiten(Berechnungsart.TAG, form.anreise, form.abreise), form.anreise, form.abreise)} · ` : ''}${form.anzahlJugendliche == null && form.anzahlErwachsene == null ? 'Teilnehmer nicht erfasst' : `Jugendliche ${form.anzahlJugendliche ?? 'nicht erfasst'} · Erwachsene ${form.anzahlErwachsene ?? 'nicht erfasst'}`}`, <>
+      <TextField label="Mietjahr (optional für Jahresmiete)" type="number" size="small" value={form.mietjahr ?? ""}
+        disabled={!neueBuchung || !buchungsdatenEditierbar}
+        slotProps={{htmlInput:{min:1900,max:2998}}}
+        helperText="Preisstand: 1. Januar des Mietjahrs. Nur Jahresmietbereiche auswählen."
+        onChange={e=>{const jahr=Number(e.target.value);onChange("mietjahr",e.target.value ? jahr : null);
+          if(Number.isInteger(jahr)&&jahr>=1900&&jahr<=2998){onChange("unbefristet",false);onChange("anreise",`${jahr}-01-01T00:00:00`);onChange("abreise",`${jahr+1}-01-01T00:00:00`);}}}/>
+
         <TextField
           label="Veranstaltung"
           value={form.veranstaltung ?? ""}
@@ -504,7 +513,7 @@ export const BuchungBaseForm: React.FC<Props> = ({
             label="Beginn"
             referenceDate={!form.unbefristet ? form.abreise?.slice(0, 10) || undefined : undefined}
             value={form.anreise?.slice(0, 10) ?? ""}
-            disabled={!buchungsdatenEditierbar || (neueBuchung && (mietobjektLoading || !mietobjekt?.anreisezeit))}
+            disabled={!buchungsdatenEditierbar || (!form.mietjahr && neueBuchung && (mietobjektLoading || !mietobjekt?.anreisezeit))}
             onChange={(datum) => {
               if (!datum) {
                 onChange("anreise", "");
@@ -527,7 +536,7 @@ export const BuchungBaseForm: React.FC<Props> = ({
             label="Beginn Uhrzeit"
             type="time"
             value={form.anreise?.slice(11, 16) ?? ""}
-            disabled={!buchungsdatenEditierbar || (neueBuchung && (mietobjektLoading || !mietobjekt?.anreisezeit))}
+            disabled={!buchungsdatenEditierbar || (!form.mietjahr && neueBuchung && (mietobjektLoading || !mietobjekt?.anreisezeit))}
             fullWidth
             size="small"
             slotProps={{
@@ -557,7 +566,7 @@ export const BuchungBaseForm: React.FC<Props> = ({
               minDate={form.anreise?.slice(0, 10) || undefined}
               referenceDate={form.anreise?.slice(0, 10) || undefined}
               value={form.abreise?.slice(0, 10) ?? ""}
-              disabled={!buchungsdatenEditierbar || (neueBuchung && (mietobjektLoading || !mietobjekt?.abreisezeit))}
+              disabled={!buchungsdatenEditierbar || (!form.mietjahr && neueBuchung && (mietobjektLoading || !mietobjekt?.abreisezeit))}
               onChange={(datum) => {
                 if (!datum) {
                   onChange("abreise", "");
@@ -600,7 +609,7 @@ export const BuchungBaseForm: React.FC<Props> = ({
           control={
             <Checkbox
               checked={form.unbefristet ?? false}
-              disabled={!buchungsdatenEditierbar || (neueBuchung && (mietobjektLoading || !mietobjekt?.abreisezeit))}
+              disabled={!buchungsdatenEditierbar || (!form.mietjahr && neueBuchung && (mietobjektLoading || !mietobjekt?.abreisezeit))}
               onChange={(event) => onChange("unbefristet", event.target.checked)}
             />
           }
@@ -686,6 +695,15 @@ export const BuchungBaseForm: React.FC<Props> = ({
         {form.anzahlJugendliche != null && form.anzahlErwachsene != null && (
           <Typography>Teilnehmer gesamt: {form.anzahlJugendliche + form.anzahlErwachsene}</Typography>
         )}
+
+    <Box sx={{ my: 2, p: 2, border: 1, borderColor: 'divider', borderRadius: 1 }}>
+      <Typography variant="h6">Buchungssperre für das gesamte Mietobjekt</Typography>
+      <Stack direction={{xs:'column',md:'row'}} spacing={2} sx={{mt:1}}>
+        <PufferDauer label="Sperre vor Anreise" stunden={form.pufferVorStunden ?? 0} disabled={!buchungsdatenEditierbar} onChange={v=>onChange('pufferVorStunden',v)}/>
+        <PufferDauer label="Sperre nach Abreise" stunden={form.pufferNachStunden ?? 0} disabled={!buchungsdatenEditierbar || form.unbefristet} onChange={v=>onChange('pufferNachStunden',v)}/>
+      </Stack>
+      <Typography variant="body2">Überschneidungen mit Buchungssperren müssen beim manuellen Speichern ausdrücklich bestätigt werden.</Typography>
+    </Box>
 
     </>)}
     {bereich('miete', 'Mietbereiche und Preise', `${form.positionen.map(p => mietbereiche.find(b => b.id === p.mietbereichId)?.bezeichnung || 'Mietbereich').join(' + ') || 'Keine Mietbereiche gewählt'} · Miete nach Rabatt ${mietpreisLabel}`, <>
@@ -905,17 +923,17 @@ export const BuchungBaseForm: React.FC<Props> = ({
 
       </Box>
     </>)}
-    {bereich('zahlung', 'Zahlung und Bankverbindung', `${form.buchungsquelle === 'AIRBNB' ? 'Airbnb' : { ANZAHLUNG: 'Anzahlung', BEI_ABRECHNUNG: 'Zahlung bei Abrechnung', GESAMTMIETE_VORAUS: 'Gesamtmiete im Voraus', OHNE_ABRECHNUNG: 'Ohne Abrechnung' }[form.zahlungsvariante ?? 'ANZAHLUNG']} · Kaution ${formatPreis(form.kautionBetrag)} · ${form.bankverbindungAuswahl === 'ALTERNATIV' ? 'Alternativbank' : 'Primärbank'}`, <>
+    {bereich('zahlung', 'Zahlung und Bankverbindung', `${form.buchungsquelle === 'AIRBNB' ? 'Airbnb' : { ANZAHLUNG: 'Anzahlung', BEI_ABRECHNUNG: 'Zahlung bei Abrechnung', GESAMTMIETE_VORAUS: 'Gesamtmiete im Voraus', OHNE_ABRECHNUNG: 'Ohne Abrechnung' }[form.zahlungsvariante ?? 'ANZAHLUNG']}${form.kautionBetrag>0 ? ` · Kaution ${formatPreis(form.kautionBetrag)}` : ''} · ${form.bankverbindungAuswahl === 'ALTERNATIV' ? 'Alternativbank' : 'Primärbank'}`, <>
         {form.buchungsquelle === "DIREKT" && <TextField select label="Zahlungsvariante" fullWidth size="small"
           value={form.zahlungsvariante ?? "ANZAHLUNG"} disabled={!buchungsdatenEditierbar}
           helperText="Ohne Abrechnung: kostenlos, ohne Rechnung, Anzahlung und Kaution. Verbrauchswerte bleiben für Auswertungen erhalten."
           onChange={e => onChange("zahlungsvariante", e.target.value as BuchungSave["zahlungsvariante"])}>
           <MenuItem value="OHNE_ABRECHNUNG">Ohne Abrechnung (kostenlos)</MenuItem>
-          <MenuItem value="ANZAHLUNG">Anzahlung</MenuItem>
+          {form.anzahlungAktiv!==false && <MenuItem value="ANZAHLUNG">Anzahlung</MenuItem>}
           <MenuItem value="BEI_ABRECHNUNG">Zahlung bei Abrechnung</MenuItem>
           <MenuItem value="GESAMTMIETE_VORAUS">Gesamtmiete im Voraus</MenuItem>
         </TextField>}
-        {form.buchungsquelle === "DIREKT" && (form.zahlungsvariante ?? "ANZAHLUNG") === "ANZAHLUNG" ? (
+        {form.anzahlungAktiv!==false && form.buchungsquelle === "DIREKT" && (form.zahlungsvariante ?? "ANZAHLUNG") === "ANZAHLUNG" ? (
           <TextField
             label="Anzahlung (€)"
             type="number"
@@ -928,7 +946,7 @@ export const BuchungBaseForm: React.FC<Props> = ({
           />
         ) : null}
 
-        {form.buchungsquelle === "DIREKT" && !kostenlos ? (
+        {form.kautionAktiv!==false && form.buchungsquelle === "DIREKT" && !kostenlos ? (
           <TextField
             label="Kaution (€)"
             type="number"
@@ -948,7 +966,6 @@ export const BuchungBaseForm: React.FC<Props> = ({
           return (Date.parse(form.anreise.slice(0, 10)) - Date.parse(heute)) / 86400000 < (mietobjekt?.kurzfristgrenzeTage ?? 42) && (mietobjekt?.kurzfristgrenzeTage ?? 42) > 0;
         })() && <Alert severity="info" action={<button type="button" disabled={!buchungsdatenEditierbar} onClick={() => onChange("zahlungsvariante", "GESAMTMIETE_VORAUS")}>Übernehmen</button>}>Kurzfristige Anfrage: Gesamtmiete im Voraus empfohlen.</Alert>}
         <BuchungBankverbindung
-          mietobjektId={form.mietobjektId}
           value={form.bankverbindungAuswahl ?? "PRIMAER"}
           disabled={!buchungsdatenEditierbar}
           onChange={(value) => onChange("bankverbindungAuswahl", value)}
@@ -956,6 +973,7 @@ export const BuchungBaseForm: React.FC<Props> = ({
 
 
     </>)}
+    {(form.verbrauchsarten!=="" || (verbrauchskosten?.length ?? 0)>0) && <>
     {bereich('verbrauch', 'Verbrauch und Zählerstände', verbrauchVeraltet ? 'Verbrauchsvorschau nach Speichern aktualisieren' : verbrauchSummary + verbrauchGesamtLabel, <>
       {verbrauchVeraltet && <Alert severity="info">Die folgenden Verbrauchswerte gehören zum gespeicherten Zeitraum. Bitte die Buchung speichern, um die Vorschau für den geänderten Zeitraum zu aktualisieren.</Alert>}
       <Box sx={{ minWidth: 0 }}>
@@ -1277,8 +1295,24 @@ export const BuchungBaseForm: React.FC<Props> = ({
 
       {abrechnung && <Typography variant="body2" color="text.secondary">Ablesungen werden im bestehenden Abschlussdialog geprüft und gegebenenfalls ausdrücklich bestätigt. Das Öffnen dieses Bereichs ändert keine Zählerstände.</Typography>}
     </>)}
-    {bereich('schaeden', 'Schäden und Fehlbestände', schaeden.length ? `${schaeden.length} Positionen · ${formatPreis(schaedenSumme)}` : 'Keine Schäden erfasst', kostenlos ? <Typography>Diese Buchung ist vollständig kostenlos.</Typography> :
-      <EntschaedigungEditor objektId={form.mietobjektId} rows={schaeden} editable={editMode} onChange={rows => onChange('entschaedigungen', rows)} />)}
+    </>}
+    {bereich('schaeden', 'Schäden und Fehlbestände', [schaeden.length ? `${schaeden.length} Positionen · ${formatPreis(schaedenSumme)}` : 'Keine Schäden erfasst', form.extraReinigungBetrag != null ? `Extra-Reinigung ${formatPreis(form.extraReinigungBetrag)}` : ''].filter(Boolean).join(' · '), kostenlos ? <Typography>Diese Buchung ist vollständig kostenlos.</Typography> :
+      <>
+      <EntschaedigungEditor objektId={form.mietobjektId} rows={schaeden} editable={editMode} onChange={rows => onChange('entschaedigungen', rows)} />
+    {!kostenlos && <Box sx={{ my: 2, p: 2, border: 1, borderColor: 'divider', borderRadius: 1 }}>
+      <FormControlLabel label="Extra-Reinigung" control={<Checkbox
+        checked={form.extraReinigungBetrag != null} disabled={!buchungsdatenEditierbar}
+        onChange={(_, checked) => onChange('extraReinigungBetrag', checked ? 30 : null)} />} />
+      {form.extraReinigungBetrag != null && <TextField
+        label="Extra-Reinigung (€)" type="number" size="small"
+        value={Number.isNaN(form.extraReinigungBetrag) ? '' : form.extraReinigungBetrag}
+        disabled={!buchungsdatenEditierbar}
+        onChange={e => onChange('extraReinigungBetrag', e.target.value === '' ? NaN : Number(e.target.value))}
+        inputProps={{ min: 0.01, max: 9999999999.99, step: '0.01' }}
+        error={!Number.isFinite(form.extraReinigungBetrag) || form.extraReinigungBetrag <= 0 || Math.abs(form.extraReinigungBetrag * 100 - Math.round(form.extraReinigungBetrag * 100)) > 0.0001}
+        helperText="Eigene Abrechnungsposition; in der Gesamtsumme enthalten." />}
+    </Box>}
+      </>)}
     {bereich('intern', 'Interne Angaben', [form.bemerkung ? 'Bemerkung vorhanden' : 'Keine Bemerkung', form.bewertung != null ? `Bewertung ${form.bewertung}/5` : '', form.fruehereBuchungsnummer ? `frühere Nr. ${form.fruehereBuchungsnummer}` : ''].filter(Boolean).join(' · '), <>
         <TextField
           label="Bemerkung"
