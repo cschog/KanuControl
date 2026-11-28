@@ -20,6 +20,11 @@ public class ValidationResult {
         warnings.add(ValidationMessage.pdfWarning(message, field));
     }
 
+    public void add(ValidationMessage message) {
+        if (message.severity() == ValidationSeverity.ERROR) errors.add(message);
+        else warnings.add(message);
+    }
+
     public boolean isValid() {
         return errors.isEmpty();
     }

@@ -8,6 +8,7 @@ import { VeranstaltungSave } from "@/kjfp/types/veranstaltung/VeranstaltungSave"
 import { VeranstaltungFormModel } from "@/kjfp/types/veranstaltung/VeranstaltungFormModel";
 
 interface BeitragsstrukturDTO {
+  aktiv?: boolean;
   id: number;
   name: string;
 }
@@ -39,7 +40,8 @@ export const VeranstaltungCreateDialog: React.FC<Props> = ({
   // Dialog öffnen → Form reset
   useEffect(() => {
     if (open) {
-      reset(initialData);
+      const archived = beitragsstrukturen.some(s => s.id === initialData?.beitragsstrukturId && s.aktiv === false);
+      reset(archived ? { ...initialData, beitragsstrukturId: undefined } : initialData);
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps

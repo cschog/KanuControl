@@ -31,6 +31,11 @@ public class BeitragsstrukturController {
         return ApiResponse.of(service.getAll());
     }
 
+    @PatchMapping("/{id}/aktiv")
+    public ApiResponse<BeitragsstrukturDTO> setAktiv(@PathVariable Long id, @RequestParam boolean aktiv) {
+        return ApiResponse.of(service.setAktiv(id, aktiv));
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(

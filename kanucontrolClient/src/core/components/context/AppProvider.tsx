@@ -1,5 +1,6 @@
+import { hasUnsavedChanges } from "@/core/validation/unsavedChanges";
 import { hasRole, isAdmin } from "@/core/auth/useTenant";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 import apiClient from "@/core/api/client/apiClient";
 import { getActiveVeranstaltung } from "@/kjfp/api/services/veranstaltungApi";
 import type { VeranstaltungDetail } from "@/kjfp/types/veranstaltung/VeranstaltungDetail";
@@ -7,23 +8,28 @@ import { AppContext } from "./AppContext";
 import keycloak from "@/core/auth/keycloak";
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const generation = useRef(0);
+  const [switching, setSwitching] = useState(false);
   const [schema, setSchema] = useState("");
   const [active, setActive] = useState<VeranstaltungDetail | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadContext = useCallback(async () => {
+  const loadContext = useCallback(async (force = false) => {
+    const request = ++generation.current;
     setLoading(true);
 
     try {
       const schemaRes = await apiClient.get<string>("/active-schema");
-      setSchema(schemaRes.data);
+
 
       const v = isAdmin() || hasRole("KJFP") ? await getActiveVeranstaltung() : null;
-      setActive(v);
+      if (request !== generation.current) return;
+      setSchema(schemaRes.data);
+      if (force || !hasUnsavedChanges()) setActive(v);
     } catch {
-      setActive(null);
+      if (request === generation.current && (force || !hasUnsavedChanges())) setActive(null);
     } finally {
-      setLoading(false);
+      if (request === generation.current) setLoading(false);
     }
   }, []);
 
@@ -43,20 +49,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [loadContext]);
 
   useEffect(() => {
+    if (switching) return;
     const interval = setInterval(() => {
-      void loadContext();
+      if (!hasUnsavedChanges()) void loadContext();
     }, 60000);
 
     return () => clearInterval(interval);
-  }, [loadContext]);
+  }, [loadContext, switching]);
 
   return (
     <AppContext.Provider
       value={{
+        switching, setSwitching,
         schema,
         active,
         loading,
-        reload: loadContext,
+        reload: () => loadContext(true),
       }}
     >
       {children}

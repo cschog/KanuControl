@@ -7,11 +7,11 @@ export const veranstaltungColumnsTanstack: ColumnDef<VeranstaltungList>[] = [
   {
     accessorKey: "aktiv",
 
-    header: "",
+    header: "Aktiv",
 
-    cell: ({ row }) => (row.original.aktiv ? "🟢" : "⚪"),
+    cell: ({ row }) => (row.original.aktiv ? "✓ Aktiv" : "—"),
 
-    size: 40,
+    size: 85,
   },
 
   {

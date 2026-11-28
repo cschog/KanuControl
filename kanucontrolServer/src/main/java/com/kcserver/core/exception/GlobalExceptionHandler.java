@@ -20,6 +20,13 @@ import org.springframework.security.access.AccessDeniedException;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(ReferenceConflictException.class)
+    public ResponseEntity<java.util.Map<String, Object>> handleReferenceConflict(ReferenceConflictException ex) {
+        return ResponseEntity.status(409).body(java.util.Map.of(
+                "status", 409, "error", "Conflict", "code", "BEITRAGSSTRUKTUR_IN_USE",
+                "message", ex.getMessage(), "references", ex.getReferences()));
+    }
+
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidationErrors(

@@ -29,6 +29,7 @@ public class BeitragsstrukturService {
     private final BeitragsregelRepository regelRepository;
     private final BeitragsregelValidator validator;
     private final BeitragsstrukturMapper mapper;
+    private final com.kcserver.core.repository.VeranstaltungRepository veranstaltungRepository;
 
     /* =========================================================
        CREATE TEMPLATE
@@ -338,7 +339,7 @@ public class BeitragsstrukturService {
     public void delete(Long id) {
 
         Beitragsstruktur struktur =
-                repository.findById(id)
+                repository.findLockedById(id)
                         .orElseThrow(() ->
                                 new ResponseStatusException(
                                         HttpStatus.NOT_FOUND,
@@ -346,9 +347,24 @@ public class BeitragsstrukturService {
                                 )
                         );
 
+        var references = veranstaltungRepository.findByBeitragsstruktur_Id(id);
+        if (!references.isEmpty()) {
+            throw new com.kcserver.core.exception.ReferenceConflictException(references.stream()
+                    .map(v -> new com.kcserver.core.exception.ReferenceConflictException.Reference(v.getId(), v.getName()))
+                    .toList());
+        }
         repository.delete(struktur);
+        repository.flush();
     }
 
+
+    @Transactional
+    public BeitragsstrukturDTO setAktiv(Long id, boolean aktiv) {
+        var struktur = repository.findLockedById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, BEITRAGSSTRUKTUR_NOT_FOUND));
+        struktur.setAktiv(aktiv);
+        return mapper.toDTO(repository.save(struktur));
+    }
 
     @Transactional
     public BeitragsstrukturDTO copy(
@@ -411,13 +427,16 @@ public class BeitragsstrukturService {
     ) {
 
         Beitragsstruktur template =
-                repository.findById(templateId)
+                repository.findLockedById(templateId)
                         .orElseThrow(() ->
                                 new IllegalArgumentException(
                                         "Template nicht gefunden"
                                 )
                         );
 
+        if (!template.isAktiv()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Die Beitragsstruktur ist archiviert.");
+        }
         if (!template.isTemplate()) {
             throw new IllegalStateException(
                     "Keine Template-Struktur"

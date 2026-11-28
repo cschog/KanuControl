@@ -1,3 +1,7 @@
+import apiClient from "@/core/api/client/apiClient";
+import { useLocation } from "react-router-dom";
+import { useValidationFieldFocus } from "@/core/validation/useValidationFieldFocus";
+import { useUnsavedChanges } from "@/core/validation/unsavedChanges";
 import { useEffect, useState, useCallback } from "react";
 
 import { Box, Paper } from "@mui/material";
@@ -35,7 +39,21 @@ export default function VereinScreen() {
 
   const [selected, setSelected] = useState<Verein | null>(null);
   const [editMode, setEditMode] = useState(false);
+  const validationLocation = useLocation();
+  const requestedId = Number(new URLSearchParams(validationLocation.search).get("editId")) || null;
+  useValidationFieldFocus(editMode);
+
+  useUnsavedChanges(editMode);
   const [editData, setEditData] = useState<Verein | null>(null);
+  useEffect(() => {
+    if (!requestedId) return;
+    let current = true;
+    apiClient.get<Verein>(`/verein/${requestedId}`).then(({ data: verein }) => {
+      if (current) { setSelected(verein); setEditData({ ...verein }); setEditMode(true); }
+    }).catch(err => { if (current) setError(getApiErrorMessage(err)); });
+    return () => { current = false; };
+  }, [requestedId]);
+
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [csvImportOpen, setCsvImportOpen] = useState(false);

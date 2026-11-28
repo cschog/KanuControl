@@ -1,3 +1,6 @@
+import { useLocation } from "react-router-dom";
+import { useValidationFieldFocus } from "@/core/validation/useValidationFieldFocus";
+import { useUnsavedChanges } from "@/core/validation/unsavedChanges";
 import { formatPersonName } from "@/core/utils/personName";
 // src/components/person/PersonenScreen.tsx
 
@@ -71,9 +74,14 @@ export default function PersonenScreen() {
   const [total, setTotal] = useState(0);
 
   const [editMode, setEditMode] = useState(false);
+  useUnsavedChanges(editMode);
   const [editData, setEditData] = useState<PersonDetail | null>(null);
 
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const validationLocation = useLocation();
+  const requestedId = Number(new URLSearchParams(validationLocation.search).get("editId")) || null;
+  const [selectedId, setSelectedId] = useState<number | null>(requestedId);
+  useValidationFieldFocus(editMode);
+  useEffect(() => { if (requestedId) setSelectedId(requestedId); }, [requestedId]);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
 
@@ -230,18 +238,24 @@ export default function PersonenScreen() {
       return;
     }
 
+    let current = true;
     const run = async () => {
       setLoadingDetail(true);
       try {
         const d = await getPersonById(selectedId);
+        if (!current) return;
         setSelectedPerson(d);
+        if (requestedId === d.id) { setEditData({ ...d }); setEditMode(true); }
+      } catch (err) {
+        if (current) { setSelectedPerson(null); setEditMode(false); setError(getApiErrorMessage(err)); }
       } finally {
-        setLoadingDetail(false);
+        if (current) setLoadingDetail(false);
       }
     };
 
-    run();
-  }, [selectedId]);
+    void run();
+    return () => { current = false; };
+  }, [selectedId, requestedId]);
 
   /* ========================================================= */
   /* ACTIONS */

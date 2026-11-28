@@ -1,19 +1,34 @@
-import { Box, CircularProgress } from "@mui/material";
+import { useUnsavedChanges } from "@/core/validation/unsavedChanges";
+import { ValidationReturn } from "@/core/validation/ValidationReturn";
+import { Alert, Box, CircularProgress } from "@mui/material";
+import { useAppContext } from "@/core/components/context/AppContext";
 import Navigation from "@/core/components/layout/Nav";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import BackFooter from "@/core/components/common/BackFooter";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { VermietungProvider } from "@/vermietung/context/VermietungProvider";
 
 import { BackNavigationProvider } from "@/core/context/BackNavigationProvider";
 import { useBackNavigation } from "@/core/context/BackNavigationContext";
 
 function AppLayoutContent() {
+  const { active, switching, loading } = useAppContext();
   const navigate = useNavigate();
   const location = useLocation();
 
   const { handleBack } = useBackNavigation();
 
+  const activeId = active?.id;
+  const [draftChanged, setDraftChanged] = useState(false);
+  useUnsavedChanges(draftChanged);
+  useEffect(() => setDraftChanged(false), [location.pathname, active?.id]);
+  useEffect(() => {
+    const match = location.pathname.match(/^\/veranstaltungen\/(\d+)(\/finanzen\/.*|\/reisekosten\/.*)$/);
+    if (activeId && match && Number(match[1]) !== activeId) {
+      navigate(`/veranstaltungen/${activeId}/finanzen/${match[2].includes("reisekosten") ? "fahrkosten" : match[2].split("/").pop()}`, { replace: true });
+    }
+  }, [activeId, location.pathname, navigate]);
+  const requiresEvent = /^\/veranstaltungen\/\d+\/(finanzen|reisekosten)\//.test(location.pathname) || ["/teilnehmer", "/dokumente"].includes(location.pathname);
   const contentRef = useRef<HTMLDivElement>(null);
 
 
@@ -62,6 +77,7 @@ function AppLayoutContent() {
 
         <Box
           component="main"
+          onChangeCapture={() => { if (location.pathname.includes("/finanzen/") || location.pathname === "/verwaltung") setDraftChanged(true); }}
           ref={contentRef}
           sx={{
             minHeight: 0,
@@ -72,13 +88,20 @@ function AppLayoutContent() {
             pb: { xs: 2, md: 4 },
           }}
         >
+          {switching ? <CircularProgress aria-label="Veranstaltung wird gewechselt" /> : <>
+          <ValidationReturn />
           <Suspense fallback={
             <Box role="status" sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress aria-label="Seite wird geladen" />
             </Box>
           }>
-            <Outlet />
+            <Box key={/^(\/vermietung|\/admin|\/fahrten|\/$)/.test(location.pathname) ? "independent" : active?.id ?? "no-active-event"}>
+              {requiresEvent && !active
+                ? loading ? <CircularProgress aria-label="Veranstaltung wird geladen" /> : <Alert severity="info">Keine aktive Veranstaltung ausgewählt. Wählen Sie eine Veranstaltung im Kopfbereich.</Alert>
+                : <Outlet />}
+            </Box>
           </Suspense>
+          </>}
         </Box>
 
         {!isStartMenu && (

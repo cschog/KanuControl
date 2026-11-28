@@ -107,6 +107,7 @@ export default function PostalCodeAutocomplete({
         <TextField
           {...params}
           label="PLZ oder Ort"
+          name="plz"
           size="small"
           error={dataStatus === "ERROR"}
           InputProps={{

@@ -43,6 +43,7 @@ export const VereinBaseForm: React.FC<Props> = ({
     <>
       {/* CREATE */}
       <FormFeld
+        name="abk"
         label="Abkürzung"
         value={form.abk}
         onChange={(v) => onChange("abk", v)}
@@ -50,6 +51,7 @@ export const VereinBaseForm: React.FC<Props> = ({
       />
 
       <FormFeld
+        name="name"
         label={veranstalter ? "Veranstaltername" : "Vereinsname"}
         value={form.name}
         onChange={(v) => onChange("name", v)}
@@ -68,6 +70,7 @@ export const VereinBaseForm: React.FC<Props> = ({
       />
 
       <FormFeld
+        name="ort"
         label="Ort"
         value={form.ort ?? ""}
         onChange={(v) => onChange("ort", v)}
@@ -97,6 +100,7 @@ export const VereinBaseForm: React.FC<Props> = ({
       {showExtended && (
         <>
           <FormFeld
+        name="strasse"
             label="Straße"
             value={form.strasse ?? ""}
             onChange={(v) => onChange("strasse", v)}
@@ -106,6 +110,7 @@ export const VereinBaseForm: React.FC<Props> = ({
           />
 
           {!veranstalter && <FormFeld
+        name="telefon"
             label="Telefon"
             value={form.telefon ?? ""}
             onChange={(v) => onChange("telefon", v)}
@@ -114,6 +119,7 @@ export const VereinBaseForm: React.FC<Props> = ({
           />}
 
           <FormFeld
+        name="bankName"
             label="Bank"
             value={form.bankName ?? ""}
             onChange={(v) => onChange("bankName", v)}
@@ -123,6 +129,7 @@ export const VereinBaseForm: React.FC<Props> = ({
           />
 
           <FormFeld
+        name="iban"
             label="IBAN"
             value={form.iban ?? ""}
             onChange={(v) => onChange("iban", v)}
@@ -132,6 +139,7 @@ export const VereinBaseForm: React.FC<Props> = ({
           />
 
           <FormFeld
+        name="bic"
             label="BIC"
             value={form.bic ?? ""}
             onChange={(v) => onChange("bic", v)}
@@ -151,6 +159,7 @@ export const VereinBaseForm: React.FC<Props> = ({
 
           {!veranstalter && <>
           <FormFeldDate
+        name="schutzkonzept"
             label="Schutzkonzept"
             value={form.schutzkonzept ?? ""}
             onChange={(v) => onChange("schutzkonzept", v || undefined)}
@@ -159,6 +168,7 @@ export const VereinBaseForm: React.FC<Props> = ({
           />
 
           <FormFeldDate
+        name="kikZertifiziertSeit"
             label="KiK zertifiziert seit"
             value={form.kikZertifiziertSeit ?? ""}
             onChange={(v) => onChange("kikZertifiziertSeit", v || undefined)}
@@ -166,6 +176,7 @@ export const VereinBaseForm: React.FC<Props> = ({
           />
 
           <FormFeldDate
+        name="kikZertifiziertBis"
             label="KiK zertifiziert bis"
             value={form.kikZertifiziertBis ?? ""}
             onChange={(v) => onChange("kikZertifiziertBis", v || undefined)}

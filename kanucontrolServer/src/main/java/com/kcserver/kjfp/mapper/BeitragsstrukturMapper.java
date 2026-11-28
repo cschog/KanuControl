@@ -33,6 +33,7 @@ public abstract class BeitragsstrukturMapper {
         dto.setName(entity.getName());
 
         dto.setTemplate(entity.isTemplate());
+        dto.setAktiv(entity.isAktiv());
 
         dto.setRegeln(
                 mapRegeln(entity.getRegeln())

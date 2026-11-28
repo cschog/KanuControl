@@ -21,6 +21,7 @@ for(const [engine,type] of Object.entries({chromium,webkit})) {
     if(!path.startsWith('/api/'))return route.continue();
     if(method!=='GET')writes.push({path,method,body:req.postDataJSON()});
     const json=value=>route.fulfill({json:value});
+    if(path==='/api/veranstaltungen')return json({content:[{id:7,name:'Sommerfreizeit am Bodensee 2027',beginnDatum:'2027-07-01'}]});
     if(path==='/api/version')return json({version:'test'});
     if(path==='/api/session/online-users')return json([]);
     if(path.endsWith('/teilnehmer/available/paged'))return json({content:added?people.slice(1):people,totalElements:added?17:18});

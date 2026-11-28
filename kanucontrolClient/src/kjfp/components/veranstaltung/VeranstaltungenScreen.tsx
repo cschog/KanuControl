@@ -1,3 +1,7 @@
+import { confirmLeaveEditor } from "@/core/validation/unsavedChanges";
+import { useLocation } from "react-router-dom";
+import { useValidationFieldFocus } from "@/core/validation/useValidationFieldFocus";
+import { useUnsavedChanges } from "@/core/validation/unsavedChanges";
 import { useEffect, useState, useCallback } from "react";
 import keycloak from "@/core/auth/keycloak";
 import { WarningDialog } from "@/core/components/common/WarningDialog";
@@ -75,6 +79,19 @@ export default function VeranstaltungenScreen() {
   const [copyOpen, setCopyOpen] = useState(false);
   const [copyData, setCopyData] = useState<Partial<VeranstaltungFormModel>>();
   const [editMode, setEditMode] = useState(false);
+  const validationLocation = useLocation();
+  const requestedId = Number(new URLSearchParams(validationLocation.search).get("editId")) || null;
+  useValidationFieldFocus(editMode);
+  useEffect(() => {
+    if (!requestedId) return;
+    let current = true;
+    getVeranstaltung(requestedId).then(detail => {
+      if (current) { setSelectedId(requestedId); setSelectedVeranstaltung(detail); setEditMode(true); }
+    }).catch(err => { if (current) setError(getApiErrorMessage(err)); });
+    return () => { current = false; };
+  }, [requestedId]);
+
+  useUnsavedChanges(editMode || createOpen || copyOpen);
   const [btnEditDisabled, setBtnEditDisabled] = useState(true);
   const [btnDeleteDisabled, setBtnDeleteDisabled] = useState(true);
   const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([
@@ -300,6 +317,7 @@ export default function VeranstaltungenScreen() {
   };
 
   const doActivate = async () => {
+    if (!confirmLeaveEditor()) return;
     if (!selectedId) {
       return;
     }

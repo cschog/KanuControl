@@ -1,4 +1,8 @@
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import {
+  Checkbox,
+  FormControlLabel,
   Accordion,
   AccordionSummary,
   AccordionDetails,
@@ -48,6 +52,7 @@ interface BeitragsstrukturDTO {
   id: number;
   name: string;
   template: boolean;
+  aktiv: boolean;
   regeln: BeitragsregelDTO[];
 }
 
@@ -56,6 +61,9 @@ interface BeitragsstrukturDTO {
    ========================================================= */
 
 const BeitragsstrukturTable = () => {
+  const navigate = useNavigate();
+  const [references, setReferences] = useState<{id: number; name: string}[]>([]);
+  const [showArchived, setShowArchived] = useState(false);
   const [data, setData] = useState<BeitragsstrukturDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +86,8 @@ const BeitragsstrukturTable = () => {
       const res = await apiClient.get<BeitragsstrukturDTO[]>("/beitragsstrukturen");
 
       setData(res.data);
+      setError(null);
+      setReferences([]);
     } catch (err: unknown) {
       console.error("Fehler beim Laden der Beitragsstrukturen", err);
       setError(getApiErrorMessage(err));
@@ -145,6 +155,9 @@ const BeitragsstrukturTable = () => {
     } catch (err: unknown) {
       console.error("Fehler beim Löschen der Beitragsstruktur", err);
       setError(getApiErrorMessage(err));
+      if (axios.isAxiosError(err) && err.response?.data?.code === "BEITRAGSSTRUKTUR_IN_USE") {
+        setReferences(err.response.data.references ?? []);
+      }
     }
   };
 
@@ -384,7 +397,9 @@ const BeitragsstrukturTable = () => {
 
   return (
     <Stack spacing={2}>
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && <Alert severity="error" onClose={() => { setError(null); setReferences([]); }}>{error}
+        {references.map(reference => <Button key={reference.id} onClick={() => navigate(`/veranstaltungen?editId=${reference.id}`)}>{reference.name} öffnen</Button>)}
+      </Alert>}
       {/* HEADER */}
       <Card>
         <CardContent>
@@ -404,8 +419,9 @@ const BeitragsstrukturTable = () => {
         </CardContent>
       </Card>
 
+      <FormControlLabel label="Archivierte Strukturen anzeigen" control={<Checkbox checked={showArchived} onChange={(_, value) => setShowArchived(value)} />} />
       {/* LISTE */}
-      {data.map((s) => (
+      {data.filter(s => showArchived || s.aktiv).map((s) => (
         <Accordion
           key={s.id}
           expanded={expandedId === s.id}
@@ -413,6 +429,7 @@ const BeitragsstrukturTable = () => {
         >
           {/* HEADER */}
           <AccordionSummary
+            component="div"
             expandIcon={<ExpandMoreIcon />}
             sx={{
               "& .MuiAccordionSummary-content": {
@@ -422,7 +439,7 @@ const BeitragsstrukturTable = () => {
             }}
           >
             <Stack
-              direction="row"
+              direction={{ xs: "column", sm: "row" }}
               alignItems="flex-start"
               justifyContent="space-between"
               spacing={2}
@@ -432,6 +449,7 @@ const BeitragsstrukturTable = () => {
             >
               <TextField
                 size="small"
+                fullWidth
                 value={editName[s.id] ?? s.name}
                 sx={{
                   "& input": {
@@ -451,17 +469,15 @@ const BeitragsstrukturTable = () => {
               />
 
               <Stack
-                direction={{
-                  xs: "column",
-                  sm: "row",
-                }}
+                direction="row"
+                useFlexGap
+                flexWrap="wrap"
                 spacing={1}
                 alignItems="stretch"
                 sx={{
-                  minWidth: {
-                    xs: 110,
-                    sm: "auto",
-                  },
+                  minWidth: 0,
+                  flexShrink: 0,
+                  maxWidth: "100%",
                 }}
               >
                 <Typography
@@ -477,7 +493,7 @@ const BeitragsstrukturTable = () => {
                     },
                   }}
                 >
-                  {s.regeln.length} Regeln
+                  {s.regeln.length} Regeln{s.aktiv ? "" : " · Archiviert"}
                 </Typography>
 
                 <Button
@@ -500,6 +516,13 @@ const BeitragsstrukturTable = () => {
                   Speichern
                 </Button>
 
+                <Button variant="outlined" onClick={async (event) => {
+                  event.stopPropagation();
+                  try {
+                    await apiClient.patch(`/beitragsstrukturen/${s.id}/aktiv`, null, { params: { aktiv: !s.aktiv } });
+                    await load();
+                  } catch (err) { setError(getApiErrorMessage(err)); }
+                }}>{s.aktiv ? "Archivieren" : "Reaktivieren"}</Button>
                 <Button
                   color="error"
                   variant="outlined"

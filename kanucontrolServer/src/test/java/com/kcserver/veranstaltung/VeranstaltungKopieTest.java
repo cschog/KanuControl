@@ -50,7 +50,7 @@ class VeranstaltungKopieTest {
         var source=new Veranstaltung();source.setKjfpAktiv(true);when(veranstaltungen.findByIdWithRelations(4L)).thenReturn(Optional.of(source));
         var unterkunft=new Unterkunftsart();when(unterkuenfte.findById(3L)).thenReturn(Optional.of(unterkunft));dto.setUnterkunftsartId(3L);
         var essen=new Verpflegungsmodell();when(verpflegung.findById(5L)).thenReturn(Optional.of(essen));dto.setVerpflegungsmodellId(5L);
-        var struktur=new Beitragsstruktur();when(beitraege.findById(6L)).thenReturn(Optional.of(struktur));dto.setBeitragsstrukturId(6L);
+        var struktur=new Beitragsstruktur();struktur.setAktiv(true);when(beitraege.findLockedById(6L)).thenReturn(Optional.of(struktur));dto.setBeitragsstrukturId(6L);
         dto.setCountryCode(com.kcserver.kjfp.enumtype.CountryCode.FR);dto.setPlz("07150");dto.setOrt("Vallon");
         dto.setBeschreibung("Beschreibung");dto.setProgrammentwurfTitel("Programm");dto.setProgrammentwurfInhalt("<p>Start</p>");
         dto.setIndividuelleGebuehren(true);dto.setStandardGebuehr(new java.math.BigDecimal("80"));dto.setScope(com.kcserver.core.enumtype.VeranstaltungScope.VEREIN);

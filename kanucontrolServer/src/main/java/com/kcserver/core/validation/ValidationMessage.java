@@ -4,8 +4,13 @@ public record ValidationMessage(
         ValidationSeverity severity,
         String message,
         String field,
-        boolean editableInPdf
+        boolean editableInPdf,
+        String code,
+        ValidationTarget target
 ) {
+    public ValidationMessage(ValidationSeverity severity, String message, String field, boolean editableInPdf) {
+        this(severity, message, field, editableInPdf, null, null);
+    }
 
     public static ValidationMessage error(String message, String field) {
         return new ValidationMessage(

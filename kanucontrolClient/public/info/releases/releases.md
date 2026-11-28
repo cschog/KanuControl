@@ -1,3 +1,16 @@
+# Was ist neu? – KanuControl 2.6.0
+
+**Quellstand: 29. November 2026 · Client und Server: 2.6.0**
+
+- Das KJFP-Startmenü gliedert sich in **Basisdaten**, **Finanzen** sowie **Konfiguration und erzeugte Dokumente**.
+- Die aktive Veranstaltung ist im Kopfbereich deutlich gekennzeichnet und lässt sich dort durchsuchen und wechseln. Die Auswahl gilt weiterhin für alle Benutzer des Mandanten. Bearbeitungen werden vor dem Wechsel geschützt.
+- Dokumentprüfungen bieten **Fehler beheben**: Betroffene Personen, Vereine und Veranstaltungen öffnen sich direkt zur Bearbeitung. **Zurück zur Validierung** kehrt zum Dokument zurück und prüft die Angaben erneut.
+- Verwendete Beitragsstrukturen melden beim Löschen einen verständlichen fachlichen Konflikt. Nicht verwendete Strukturen werden einschließlich ihrer Regeln gelöscht. **Archivieren** blendet Strukturen für neue Zuordnungen aus; vorhandene Zuordnungen und Berechnungen bleiben erhalten. Archivierte Strukturen lassen sich filtern und reaktivieren.
+
+Keine zusätzliche Liquibase-Migration erforderlich: Das vorhandene Aktiv-Kennzeichen wird wiederverwendet. Client und Server gemeinsam für TEST bereitstellen. Kein Deployment nach PROD ausgeführt.
+
+---
+
 # Was ist neu? – KanuControl 2.5.2
 
 **Quellstand: 20. November 2026 · Client und Server: 2.5.2**

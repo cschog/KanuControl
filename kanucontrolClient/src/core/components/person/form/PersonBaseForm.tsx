@@ -44,6 +44,7 @@ export const PersonBaseForm: React.FC<Props> = ({
       {/* ================= CREATE + EDIT ================= */}
 
       <FormFeld
+        name="vorname"
         label="Vorname"
         value={form.vorname}
         onChange={(v) => onChange("vorname", v)}
@@ -51,6 +52,7 @@ export const PersonBaseForm: React.FC<Props> = ({
       />
 
       <FormFeld
+        name="name"
         label="Name"
         value={form.name}
         onChange={(v) => onChange("name", v)}
@@ -72,6 +74,7 @@ export const PersonBaseForm: React.FC<Props> = ({
       </TextField>
 
       <FormFeldDate
+        name="geburtsdatum"
         label="Geburtsdatum"
         value={form.geburtsdatum ?? ""}
         onChange={(v) => onChange("geburtsdatum", v || undefined)}
@@ -80,6 +83,7 @@ export const PersonBaseForm: React.FC<Props> = ({
       />
 
       <FormFeld
+        name="strasse"
         label="Straße"
         value={form.strasse}
         onChange={(v) => onChange("strasse", v || undefined)}
@@ -99,6 +103,7 @@ export const PersonBaseForm: React.FC<Props> = ({
       />
 
       <FormFeld
+        name="ort"
         label="Ort"
         value={form.ort}
         onChange={(v) => onChange("ort", v || undefined)}
@@ -110,6 +115,7 @@ export const PersonBaseForm: React.FC<Props> = ({
       {showExtended && (
         <>
           <FormFeld
+        name="email"
             label="E-Mail"
             value={form.email}
             onChange={(v) => onChange("email", v || undefined)}
@@ -118,6 +124,7 @@ export const PersonBaseForm: React.FC<Props> = ({
           />
 
           <FormFeldDate
+        name="efz"
             label="eFZ"
             value={form.efz ?? ""}
             onChange={(v) => onChange("efz", v || undefined)}
@@ -126,6 +133,7 @@ export const PersonBaseForm: React.FC<Props> = ({
           />
 
           <FormFeld
+        name="telefon"
             label="Telefon"
             value={form.telefon}
             onChange={(v) => onChange("telefon", v || undefined)}
@@ -134,6 +142,7 @@ export const PersonBaseForm: React.FC<Props> = ({
           />
 
           <FormFeld
+        name="telefonFestnetz"
             label="Telefon (Festnetz)"
             value={form.telefonFestnetz}
             onChange={(v) => onChange("telefonFestnetz", v || undefined)}
@@ -160,6 +169,7 @@ export const PersonBaseForm: React.FC<Props> = ({
           </TextField>
 
           <FormFeld
+        name="bankName"
             label="Bank"
             value={form.bankName}
             onChange={(v) => onChange("bankName", v || undefined)}
@@ -168,6 +178,7 @@ export const PersonBaseForm: React.FC<Props> = ({
           />
 
           <FormFeld
+        name="iban"
             label="IBAN"
             value={form.iban}
             onChange={(v) => onChange("iban", v || undefined)}
@@ -176,6 +187,7 @@ export const PersonBaseForm: React.FC<Props> = ({
           />
 
           <FormFeld
+        name="bic"
             label="BIC"
             value={form.bic}
             onChange={(v) => onChange("bic", v || undefined)}

@@ -2,7 +2,7 @@
 
 Webbasierte Vereins-, Veranstaltungs- und Vermietungsverwaltung für Kanuvereine und Kanuverbände.
 
-**Client und Server:** 2.5.2 · **Versionsstand:** 20. November 2026
+**Client und Server:** 2.6.0 · **Versionsstand:** 29. November 2026
 
 Versionsschema und gemeinsames Hochzählen: [docs/Versionierung.md](docs/Versionierung.md).
 
@@ -170,6 +170,6 @@ Die technischen Betriebsunterlagen beschreiben die projektspezifische Installati
 
 KanuControl wird unter der [Apache License 2.0](LICENSE) bereitgestellt. Copyright-, Herkunfts- und Drittanbieterhinweise stehen in [NOTICE.md](NOTICE.md).
 
-Die Lizenzversion **2.0** ist unabhängig von der Softwareversion **2.5.2**. Für Produktname, Logo und Icon gelten die [Markenhinweise](TRADEMARK.md), einschließlich der dort erläuterten Herkunftsnennung. Drittanbieterkomponenten behalten ihre jeweiligen Lizenzen.
+Die Lizenzversion **2.0** ist unabhängig von der Softwareversion **2.6.0**. Für Produktname, Logo und Icon gelten die [Markenhinweise](TRADEMARK.md), einschließlich der dort erläuterten Herkunftsnennung. Drittanbieterkomponenten behalten ihre jeweiligen Lizenzen.
 
 Copyright © 2026 Chris Schog.

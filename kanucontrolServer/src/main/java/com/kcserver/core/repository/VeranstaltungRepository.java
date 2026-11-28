@@ -13,6 +13,8 @@ import java.util.Set;
 public interface VeranstaltungRepository extends
         JpaRepository<Veranstaltung, Long>,
         JpaSpecificationExecutor<Veranstaltung> {
+    java.util.List<Veranstaltung> findByBeitragsstruktur_Id(Long id);
+
 
     Optional<Veranstaltung> findByAktivTrue();
 

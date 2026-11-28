@@ -28,6 +28,7 @@ import PostalCodeAutocomplete from "@/core/components/common/PostalCodeAutocompl
    ========================================================= */
 
 interface BeitragsstrukturDTO {
+  aktiv?: boolean;
   id: number;
   name: string;
 }
@@ -68,6 +69,7 @@ export const VeranstaltungBaseForm: React.FC<Props> = ({
       {/* ================= NAME ================= */}
 
       <FormFeld
+        name="name"
         label="Bezeichnung"
         value={form.name}
         disabled={!editMode}
@@ -76,7 +78,8 @@ export const VeranstaltungBaseForm: React.FC<Props> = ({
 
       <FormControlLabel label="KJFP-Förderverwaltung aktiv" control={<Checkbox checked={form.kjfpAktiv} disabled={!editMode} onChange={(e) => onChange("kjfpAktiv", e.target.checked)} />} />
       <FormControlLabel label="Fahrtenverwaltung aktiv" control={<Checkbox checked={form.fahrtenAktiv} disabled={!editMode} onChange={(e) => onChange("fahrtenAktiv", e.target.checked)} />} />
-      <FormFeld label="Beschreibung" value={form.beschreibung ?? ""} onChange={(v) => onChange("beschreibung", v || undefined)} disabled={!editMode} />
+      <FormFeld
+        name="beschreibung" label="Beschreibung" value={form.beschreibung ?? ""} onChange={(v) => onChange("beschreibung", v || undefined)} disabled={!editMode} />
 
       {/* ================= TYP ================= */}
       {form.kjfpAktiv && <>
@@ -198,6 +201,7 @@ export const VeranstaltungBaseForm: React.FC<Props> = ({
           {/* ================= Ort ================= */}
 
           <FormFeld
+        name="ort"
             label="Ort"
             value={form.ort ?? ""}
             onChange={(v) => onChange("ort", v)}
@@ -219,7 +223,7 @@ export const VeranstaltungBaseForm: React.FC<Props> = ({
           >
             <MenuItem value="">Keine</MenuItem>
 
-            {beitragsstrukturen.map((s) => (
+            {beitragsstrukturen.filter(s => s.aktiv !== false || (detailMode && s.id === form.beitragsstrukturId)).map((s) => (
               <MenuItem key={s.id} value={s.id}>
                 {s.name}
               </MenuItem>

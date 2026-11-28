@@ -10,6 +10,10 @@ import org.springframework.data.jpa.repository.Query;
 public interface BeitragsstrukturRepository
         extends JpaRepository<Beitragsstruktur, Long> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Beitragsstruktur s where s.id = :id")
+    Optional<Beitragsstruktur> findLockedById(Long id);
+
     List<Beitragsstruktur> findByTemplateTrue();
 
     List<Beitragsstruktur> findByTemplateFalse();

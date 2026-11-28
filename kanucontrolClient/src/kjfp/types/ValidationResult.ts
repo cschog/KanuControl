@@ -1,11 +1,5 @@
-// src/api/types/ValidationResult.ts
-
-export interface ValidationMessage {
-  severity: "ERROR" | "WARNING";
-  message: string;
-  field: string | null;
-  editableInPdf: boolean;
-}
+import type { ValidationMessage } from "@/core/validation/types";
+export type { ValidationMessage } from "@/core/validation/types";
 
 export interface ValidationResult {
   valid: boolean;

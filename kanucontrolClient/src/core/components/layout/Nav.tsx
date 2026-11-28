@@ -1,4 +1,4 @@
-import { formatPersonName } from "@/core/utils/personName";
+import { ActiveEventSelector } from "./ActiveEventSelector";
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import packageJson from "../../../../package.json";
 import Popover from "@mui/material/Popover";
@@ -62,7 +62,7 @@ const Navigation = () => {
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const { schema, active, loading } = useAppContext();
+  const { schema, loading } = useAppContext();
   const { mietobjekt, loading: vermietungLoading } = useVermietungContext();
   const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
   const [onlineAnchor, setOnlineAnchor] = useState<HTMLElement | null>(null);
@@ -282,54 +282,7 @@ const Navigation = () => {
             </Box>
           )}
 
-          {showKjfpContext && (
-            <Box
-              sx={{
-                mt: isMobile ? 0.5 : 0,
-                ml: isMobile ? 0 : "74px",
-              }}
-            >
-              {loading ? (
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 1,
-                  }}
-                >
-                  <CircularProgress size={14} color="inherit" />
-
-                  <Typography variant="body2" sx={{ opacity: 0.8 }}>
-                    Lade Kontext…
-                  </Typography>
-                </Box>
-              ) : (
-                <Typography
-                  variant="subtitle1"
-                  fontWeight={400}
-                  sx={{
-                    opacity: 0.98,
-                    fontSize: isMobile ? "0.9rem" : "1.2rem",
-                    overflowWrap: "anywhere",
-                    letterSpacing: 0.2,
-                    lineHeight: 1.3,
-                  }}
-                >
-                  {active
-                    ? isMobile
-                      ? `${schema} · ${active.name}${
-                          active.leiter ? ` · ${formatPersonName(active.leiter.name, active.leiter.vorname, "first")}` : ""
-                        }`
-                      : `${schema} · ${active.name} · ${
-                          active.leiter
-                            ? `${formatPersonName(active.leiter.name, active.leiter.vorname, "first")}`
-                            : "kein Leiter"
-                        }`
-                    : schema}
-                </Typography>
-              )}
-            </Box>
-          )}
+          {showKjfpContext && <ActiveEventSelector />}
           {isFahrtenContext && <Box sx={{ mt: isMobile ? 0.5 : 0, ml: isMobile ? 0 : "74px" }}><Typography variant="subtitle1">{schema} · Fahrten</Typography></Box>}
           {showVermietungContext && (
             <Box

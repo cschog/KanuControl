@@ -145,8 +145,10 @@ public class VeranstaltungServiceImpl implements VeranstaltungService {
         v.setIndividuelleGebuehren(Boolean.TRUE.equals(dto.getIndividuelleGebuehren()));
         v.setStandardGebuehr(dto.getStandardGebuehr());
         if (dto.getBeitragsstrukturId() != null) {
-            v.setBeitragsstruktur(beitragsstrukturRepository.findById(dto.getBeitragsstrukturId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Beitragsstruktur nicht gefunden")));
+            var struktur = beitragsstrukturRepository.findLockedById(dto.getBeitragsstrukturId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Beitragsstruktur nicht gefunden"));
+            if (!struktur.isAktiv()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Die Beitragsstruktur ist archiviert.");
+            v.setBeitragsstruktur(struktur);
         }
         if (v.isIndividuelleGebuehren() && v.getBeitragsstruktur() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ErrorMessages.INDIVIDUELLE_GEBUEHREN_REQUIRE_BEITRAGSSTRUKTUR);
@@ -639,13 +641,17 @@ public class VeranstaltungServiceImpl implements VeranstaltungService {
 
             Beitragsstruktur struktur =
                     beitragsstrukturRepository
-                            .findById(dto.getBeitragsstrukturId())
+                            .findLockedById(dto.getBeitragsstrukturId())
                             .orElseThrow(() ->
                                     new EntityNotFoundException(
                                             "Beitragsstruktur nicht gefunden"
                                     )
                             );
 
+            if (!struktur.isAktiv() && (v.getBeitragsstruktur() == null
+                    || !struktur.getId().equals(v.getBeitragsstruktur().getId()))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Die Beitragsstruktur ist archiviert.");
+            }
             v.setBeitragsstruktur(struktur);
         }
 

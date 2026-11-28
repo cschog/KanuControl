@@ -1,3 +1,5 @@
+import { ValidationMessages } from "@/core/validation/ValidationMessages";
+import { useLocation } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import Grid from "@mui/material/Grid";
 
@@ -24,6 +26,7 @@ import { ReisekostenPdfDialog } from "@/kjfp/components/finanzen/reisekosten/Rei
 import { radius } from "@/core/theme/ui";
 
 const DokumenteScreen: React.FC = () => {
+  const location = useLocation();
   const [veranstaltung, setVeranstaltung] = useState<VeranstaltungDetail | null>(null);
   const [anmeldungValidation, setAnmeldungValidation] = useState<ValidationResult | null>(null);
   const [teilnehmerValidation, setTeilnehmerValidation] = useState<ValidationResult | null>(null);
@@ -86,13 +89,15 @@ const DokumenteScreen: React.FC = () => {
           setZahlungsnachweiseValidation(zahlungsnachweise);
           setBelegeValidation(belege);
           setFahrkostenValidation(fahrkosten);
+          const restore = location.state?.validationRestore;
+          if (restore) requestAnimationFrame(() => document.querySelector("main")?.scrollTo({ top: restore.scrollTop }));
         }
       } catch (err: unknown) {
         console.error("Fehler beim Laden der Dokumente:", err);
         setError(getApiErrorMessage(err));
       }
     })();
-  }, []);
+  }, [location.state?.validationRestore]);
 
   /* =========================================================
      Generic PDF Preview
@@ -211,6 +216,7 @@ const DokumenteScreen: React.FC = () => {
 
     return (
       <Accordion
+        defaultExpanded={location.state?.validationRestore?.documentKey === title}
         sx={{
           bgcolor: hasErrors ? "#f8d7da" : "#fff3cd",
           border: hasErrors ? "1px solid #f5c2c7" : "1px solid #ffe69c",
@@ -229,13 +235,7 @@ const DokumenteScreen: React.FC = () => {
         </AccordionSummary>
 
         <AccordionDetails>
-          <Box component="ul" sx={{ mb: 0 }}>
-            {messages.map((item, i) => (
-              <li key={i}>
-                <Typography component="span">{item.message}</Typography>
-              </li>
-            ))}
-          </Box>
+          <ValidationMessages messages={messages} documentKey={title} />
 
           {!hasErrors && hasPdfEditableWarnings && (
             <Typography variant="body2" sx={{ mt: 2, fontWeight: 600 }}>
@@ -255,6 +255,7 @@ const DokumenteScreen: React.FC = () => {
   ) => {
     const loading = loadingReport === endpoint;
 
+    const pending = validation === null;
     const blocked = validation != null && validation.errors.length > 0;
 
     return (
@@ -271,7 +272,7 @@ const DokumenteScreen: React.FC = () => {
           <Typography variant="h6">{title}</Typography>
         </Stack>
 
-        {!blocked && (
+        {!blocked && !pending && (
           <Stack
             direction={{
               xs: "column",
@@ -301,6 +302,7 @@ const DokumenteScreen: React.FC = () => {
           </Stack>
         )}
 
+        {pending && <Typography role="status">Dokument wird geprüft…</Typography>}
         {loading && (
           <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
             Der Bericht wird erstellt. Das kann etwas dauern ...
@@ -448,7 +450,7 @@ const DokumenteScreen: React.FC = () => {
             borderRadius: radius.dialog,
           }}
         >
-          <Typography color="text.secondary">Keine aktive Veranstaltung gefunden</Typography>
+          <Typography color="text.secondary">Keine aktive Veranstaltung ausgewählt</Typography>
         </Paper>
       )}
       <ErrorDialog open={!!error} message={error ?? ""} onClose={() => setError(null)} />

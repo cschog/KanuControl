@@ -4,6 +4,7 @@ import type { FieldStatus } from "./FormFeld";
 
 interface FormFeldDateProps {
   label: string;
+  name?: string;
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
@@ -14,6 +15,7 @@ interface FormFeldDateProps {
 
 export function FormFeldDate({
   label,
+  name,
   value,
   onChange,
   disabled = false,
@@ -39,6 +41,7 @@ export function FormFeldDate({
       fullWidth
       size="small"
       label={label}
+      name={name}
       value={safeValue}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}

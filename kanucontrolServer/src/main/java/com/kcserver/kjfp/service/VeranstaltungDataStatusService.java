@@ -33,7 +33,11 @@ public class VeranstaltungDataStatusService {
             Veranstaltung veranstaltung
     ) {
 
-        List<String> personen = new ArrayList<>();
+        return getPersonenMitFehlendemEfz(veranstaltung).stream().map(this::formatName).toList();
+    }
+
+    public List<Person> getPersonenMitFehlendemEfz(Veranstaltung veranstaltung) {
+        List<Person> personen = new ArrayList<>();
 
         if (veranstaltung == null
                 || veranstaltung.getId() == null
@@ -75,7 +79,7 @@ public class VeranstaltungDataStatusService {
             if (efzStatus != null
                     && efzStatus.getStatus() == DataStatus.WARNING) {
 
-                personen.add(formatName(person));
+                personen.add(person);
             }
         }
 

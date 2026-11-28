@@ -10,6 +10,7 @@ public class BeitragsstrukturDTO {
     private Long id;
     private String name;
     private boolean template;
+    private boolean aktiv;
 
     private List<BeitragsregelDTO> regeln;
 }

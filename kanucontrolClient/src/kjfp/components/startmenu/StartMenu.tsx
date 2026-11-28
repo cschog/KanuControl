@@ -1,5 +1,5 @@
 import { formatPersonName } from "@/core/utils/personName";
-import { Box, Alert } from "@mui/material";
+import { Box, Alert, Paper, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -112,40 +112,25 @@ const StartMenue = () => {
 
       {loading && <Alert severity="info">Lade Kontext…</Alert>}
 
-      {/* =====================================================
-          ALLGEMEINE MODULE
-         ===================================================== */}
-
-      <Grid container spacing={2}>
-        {allgemeineButtons.map((btn) => (
-          <Grid key={btn.key} size={{ xs: 12, sm: 6, md: 4 }}>
-            <ModuleButton
-              label={btn.label}
-              moduleType={moduleTypeMap[btn.key]}
-              disabled={btn.disabled || loadingStammdaten}
-              onClick={() => navigate(btn.path)}
-            />
+      {[
+        { title: "Basisdaten", buttons: [allgemeineButtons[0], allgemeineButtons[1], allgemeineButtons[3], allgemeineButtons[2]] },
+        { title: "Finanzen", buttons: finanzBereiche.map(b => ({ ...b, disabled: false })) },
+        { title: "Konfiguration und erzeugte Dokumente", buttons: [allgemeineButtons[4], allgemeineButtons[5]] },
+      ].filter(group => group.buttons.length > 0).map(group => (
+        <Paper component="section" variant="outlined" key={group.title} sx={{ p: { xs: 1.5, md: 2 }, mb: 2 }}>
+          <Typography component="h2" variant="h6" sx={{ mb: 1.5 }}>{group.title}</Typography>
+          <Grid container spacing={1.5}>
+            {group.buttons.map(btn => (
+              <Grid key={btn.key} size={{ xs: 12, sm: 6, md: group.title === "Basisdaten" ? 3 : 4 }}>
+                <ModuleButton label={btn.label}
+                  moduleType={group.title === "Finanzen" ? moduleTypeMap.finanzen : moduleTypeMap[btn.key as keyof typeof moduleTypeMap]}
+                  disabled={btn.disabled || loadingStammdaten} onClick={() => navigate(btn.path)} />
+              </Grid>
+            ))}
           </Grid>
-        ))}
-      </Grid>
-
-      {/* =====================================================
-          FINANZBEREICHE
-         ===================================================== */}
-
-      {finanzBereiche.length > 0 && (
-        <Grid container spacing={2} sx={{ mt: 2 }}>
-          {finanzBereiche.map((bereich) => (
-            <Grid key={bereich.key} size={{ xs: 12, sm: 6, md: 4 }}>
-              <ModuleButton
-                label={bereich.label}
-                moduleType={moduleTypeMap.finanzen}
-                onClick={() => navigate(bereich.path)}
-              />
-            </Grid>
-          ))}
-        </Grid>
-      )}
+        </Paper>
+      ))}
+      {!active && <Alert severity="info" sx={{ mb: 2 }}>Keine aktive Veranstaltung ausgewählt. Wählen Sie oben eine Veranstaltung für Teilnehmer, Finanzen und Dokumente.</Alert>}
 
       <FeedbackFab />
       <ErrorDialog open={!!error} message={error ?? ""} onClose={() => setError(null)} />
