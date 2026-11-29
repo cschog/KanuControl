@@ -107,3 +107,14 @@ Eine externe CI-Konfiguration oder ein Deployment wurde nicht eingerichtet.
   und wurde durch den erfolgreichen Browserlauf geprüft.
 - Die neuen Testdateien und vier eng begrenzte Fehlerkorrekturen wurden
   übernommen. Kein Deployment, Commit oder Push; keine Produktionsdaten geändert.
+
+
+## Ergänzungen vom 29.11.2026: Bedienung, Dialoge und Hilfe
+
+Der gemeinsame Frontend-Aufruf `npm run test:kjfp` bzw. `yarn test:kjfp` prüft inzwischen auch mobile KJFP-Ansichten, den MKV-Bedienablauf und alle neun Seiten unter Hilfe & Info. Der MKV-Ablauf umfasst Veranstaltungsauswahl, Fehlernavigation und Rückkehr, Namensaktualisierung, Löschbestätigung und Abbruch, Archivierung, Kopiername, Hinweise sowie Verwerfungsabfragen im MUI-Stil. Die browsergesteuerte beforeunload-Abfrage bleibt beim tatsächlichen Seitenverlassen erhalten.
+
+Die Hilfeprüfung unter `kanucontrolClient/tests/hilfe-info/` verwendet das echte Hilfemenü, den Markdown-Renderer und die tatsächlich gepflegten Hilfedateien. Sie prüft Inhalte, Datumsstände, interne Navigation und einen Überschriftsanker sowie horizontale Überläufe bei 375 und 1280 Pixeln. Einrichtung und Einzelaufruf stehen in der dortigen README.
+
+Die oben genannten älteren Server-Testzahlen bleiben historische Prüfstände. Eine Aktualisierung der Hilfetexte allein ist kein erneuter vollständiger Server-Regressionstest.
+
+Die Programm-PDF ist im Browserlauf als `veranstaltung-programm` enthalten. Serverseitig prüfen `VeranstaltungProgramm*Test` Upload, Revisionen, PDF-Anhang und Tenant-Migration; siehe [Programm-PDF](Veranstaltung-Programm-PDF.md).

@@ -1,3 +1,4 @@
+import { alertDialog } from "@/core/components/common/applicationDialogs";
 import { useState } from "react";
 import { Button, CircularProgress } from "@mui/material";
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload";
@@ -20,7 +21,7 @@ export default function PostalCodeImportButton() {
 
       await importPostalCodes(countryCode);
 
-      alert("PLZ-Import erfolgreich gestartet");
+      await alertDialog("PLZ-Import erfolgreich gestartet");
     } catch (err: unknown) {
       console.error("PLZ-Import fehlgeschlagen", err);
 

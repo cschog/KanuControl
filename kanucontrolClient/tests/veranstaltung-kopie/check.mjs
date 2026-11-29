@@ -13,6 +13,7 @@ try {
    return r.fulfill({json:{data:{...source,...payload,id:99},warnings:[]}});
   }
   if(url.pathname==='/api/veranstaltungen')return r.fulfill({json:{content:[{...source,vereinName:'Kanuverein',vereinAbk:'KV',leiterName:'Muster',leiterVorname:'Max'}]}});
+  if(url.pathname==='/api/veranstaltungen/4/programm')return r.fulfill({json:null});
   if(url.pathname==='/api/veranstaltungen/4')return r.fulfill({json:source});
   if(url.pathname==='/api/beitragsstrukturen')return r.fulfill({json:[{id:6,name:'Beiträge'}]});
   return r.fulfill({json:[]});
@@ -31,6 +32,16 @@ try {
  for(const [key,value] of Object.entries({kopieVonVeranstaltungId:4,kjfpAktiv:true,fahrtenAktiv:true,beschreibung:'Beschreibung',unterkunftsartId:3,verpflegungsmodellId:5,countryCode:'FR',plz:'07150',ort:'Vallon',beitragsstrukturId:6,individuelleGebuehren:true,standardGebuehr:80,scope:'VEREIN',programmentwurfTitel:'Programm',programmentwurfInhalt:'<p><strong>Start</strong></p>'}))assert.deepEqual(payload[key],value,key);
  await page.getByRole('button',{name:'Anlegen',exact:true}).click();
  await page.getByRole('heading',{name:'Veranstaltung mit Planung kopieren'}).waitFor({state:'hidden'});
- assert.equal(requests.length,2);assert.deepEqual(errors,[]);
+ assert.equal(requests.length,2);
+ await page.goto(process.env.TEST_URL || "http://127.0.0.1:5177/tests/veranstaltung-kopie/index.html");
+ await page.getByText("Vorlage 2027",{exact:true}).click();
+ // PDF upload remains available while the saved event is being edited.
+ await page.getByRole('button',{name:'Ändern',exact:true}).click();
+ await page.getByRole('button',{name:'Abschlussbericht / Programm (PDF)',exact:true}).click();
+ await page.getByText('Noch kein Programm-PDF vorhanden.',{exact:true}).waitFor();
+ assert.equal(await page.getByRole('button',{name:'Programm hochladen',exact:true}).isEnabled(),true);
+ const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Programm hochladen',exact:true}).click();
+ await (await chooser).setFiles([]);
+ assert.deepEqual(errors,[]);
  console.log('PASS: Kopieren aus echter Veranstaltungsansicht, vollständige Payload inklusive Planungsquelle; Fehler erhält Dialog, erfolgreicher Wiederholversuch schließt ihn.');
 }finally{await browser.close();}

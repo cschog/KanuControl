@@ -57,6 +57,7 @@ public class PDFAbrechnungService {
 
     private final VeranstaltungValidator validator;
     private final FinanzService finanzService;
+    private final com.kcserver.kjfp.service.VeranstaltungProgrammService programmService;
 
     public byte[] generate(Long veranstaltungId) {
 
@@ -139,6 +140,7 @@ public class PDFAbrechnungService {
             doc.getDocumentInformation().setAuthor("KanuControl");
             doc.getDocumentInformation().setCreator("KanuControl");
 
+            programmService.appendTo(veranstaltungId, doc);
             doc.save(out);
             return out.toByteArray();
 

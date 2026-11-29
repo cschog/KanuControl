@@ -1,4 +1,5 @@
-import { isNavigationConfirmed } from "@/core/validation/unsavedChanges";
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
+import { isNavigationConfirmed, withConfirmedNavigation } from "@/core/validation/unsavedChanges";
 import { useContext, useEffect } from "react";
 import { UNSAFE_NavigationContext } from "react-router-dom";
 
@@ -11,10 +12,22 @@ export function useVeranstaltungNavigationGuard(dirty: boolean) {
     const navigator = context?.navigator;
     if (!dirty || !navigator) return () => window.removeEventListener("beforeunload", unload);
     const push = navigator.push.bind(navigator), replace = navigator.replace.bind(navigator), go = navigator.go.bind(navigator);
-    const allow = () => isNavigationConfirmed() || window.confirm("Ungespeicherte Änderungen verwerfen?");
-    navigator.push = (...args) => { if (allow()) push(...args); };
-    navigator.replace = (...args) => { if (allow()) replace(...args); };
-    navigator.go = (...args) => { if (allow()) go(...args); };
-    return () => { navigator.push = push; navigator.replace = replace; navigator.go = go; window.removeEventListener("beforeunload", unload); };
+    let current = true;
+    let asking = false;
+    const guarded = (action: () => void) => {
+      if (isNavigationConfirmed()) { action(); return; }
+      if (asking) return;
+      asking = true;
+      void confirmDialog("Ungespeicherte Änderungen verwerfen?", {
+        title: "Ungespeicherte Änderungen", confirmLabel: "Verwerfen", destructive: true,
+      }).then(allowed => {
+        asking = false;
+        if (current && allowed) withConfirmedNavigation(action);
+      });
+    };
+    navigator.push = (...args) => guarded(() => push(...args));
+    navigator.replace = (...args) => guarded(() => replace(...args));
+    navigator.go = (...args) => guarded(() => go(...args));
+    return () => { current = false; navigator.push = push; navigator.replace = replace; navigator.go = go; window.removeEventListener("beforeunload", unload); };
   }, [dirty, context?.navigator]);
 }

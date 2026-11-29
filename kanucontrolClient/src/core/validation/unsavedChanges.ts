@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { useEffect, useId } from "react";
 
 let confirmedNavigation = false;
@@ -9,8 +10,8 @@ export function withConfirmedNavigation(action: () => void) {
 
 const editors = new Set<string>();
 export const hasUnsavedChanges = () => editors.size > 0;
-export function confirmLeaveEditor() {
-  return !hasUnsavedChanges() || window.confirm("Nicht gespeicherte Änderungen verwerfen und fortfahren?");
+export async function confirmLeaveEditor() {
+  return !hasUnsavedChanges() || confirmDialog("Nicht gespeicherte Änderungen verwerfen und fortfahren?", { title: "Ungespeicherte Änderungen", confirmLabel: "Verwerfen und fortfahren", destructive: true });
 }
 /** Conservatively protects the whole edit session, including open create dialogs. */
 export function useUnsavedChanges(editing: boolean) {

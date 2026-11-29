@@ -16,6 +16,10 @@ public interface VeranstaltungRepository extends
     java.util.List<Veranstaltung> findByBeitragsstruktur_Id(Long id);
 
 
+    @Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from Veranstaltung v where v.id = :id")
+    Optional<Veranstaltung> findByIdForUpdate(@Param("id") Long id);
+
     Optional<Veranstaltung> findByAktivTrue();
 
     @Query(value="select * from veranstaltung order by beginn_datum desc,id desc limit 1",nativeQuery=true)

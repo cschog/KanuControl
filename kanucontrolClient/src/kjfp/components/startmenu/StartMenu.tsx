@@ -10,7 +10,6 @@ import { MenueHeader } from "@/core/components/layout/MenueHeader";
 import { useAppContext } from "@/core/components/context/AppContext";
 import { ModuleButton } from "@/core/components/common/ModuleButton";
 import { moduleTypeMap } from "@/core/theme/moduleMap";
-import { FeedbackFab } from "@/core/components/userFeedBack/featureBase/FeedbackFab";
 import { ErrorDialog } from "@/core/components/common/ErrorDialog";
 import { getApiErrorMessage } from "@/kjfp/api/utils/apiError";
 
@@ -134,7 +133,6 @@ const StartMenue = () => {
       ))}
       {!active && <Alert severity="info" sx={{ mb: 2 }}>Keine aktive Veranstaltung ausgewählt. Wählen Sie oben eine Veranstaltung für Teilnehmer, Finanzen und Dokumente.</Alert>}
 
-      <FeedbackFab />
       <ErrorDialog open={!!error} message={error ?? ""} onClose={() => setError(null)} />
     </Box>
   );

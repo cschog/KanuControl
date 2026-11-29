@@ -1,87 +1,83 @@
 # Datenschutz
 
-## Datenschutz in KanuControl
+**Dokumentationsstand: 29. November 2026 · Version: KanuControl 2.7.0**
 
-Der Schutz personenbezogener Daten ist uns wichtig. KanuControl unterstützt Vereine bei der Verwaltung von Mitgliedern, Personen, Veranstaltungen, Teilnehmern, Fahrten und Abrechnungen sowie bei der Vermietung. Verantwortlicher und Ansprechpartner für die konkrete Verarbeitung ist der jeweilige Verein bzw. Betreiber der Installation.
+## Verantwortlichkeit und Kontakt
 
-## Verarbeitete Daten
+KanuControl unterstützt Vereine und Verbände bei Veranstaltungen, KJFP-Abrechnungen, Fahrten und Vermietung. Über Zwecke, Umfang und Berechtigungen für die Vereinsdaten entscheidet der jeweils verantwortliche Verein bzw. die verantwortliche Organisation. Ansprechpartner für Auskunft, Berichtigung und Löschung ist zunächst diese Organisation.
 
-Je nach Nutzung können unter anderem folgende Daten gespeichert werden:
+Der Kontakt des im Projekt benannten Anbieters und technischen Betreibers steht im [Impressum](/info/impressum.md). Technischer Betrieb und Verantwortung für die fachlich erfassten Vereinsdaten sind zu unterscheiden. Einzelheiten einer Auftragsverarbeitung richten sich nach der tatsächlich vereinbarten Leistung.
 
-- Vor- und Nachname
-- Geburtsdatum
-- Kontaktdaten
-- Vereinszugehörigkeiten
-- Funktionen und Rollen im Verein
-- Veranstaltungs- und Teilnehmerdaten
-- Reisekosten- und Abrechnungsdaten
-- Bankverbindung (IBAN, BIC, Bankname)
-- Anmelde- und Protokolldaten
-- Fahrten, Besatzungen, Lizenzen und Kilometerzuordnungen
-- Mieter- und Veranstalterdaten, Buchungen, Teilnehmerzahlen und Buchungsbemerkungen
-- Zahlungsbewegungen, Zählerstände und Verbrauchsabrechnungen
-- Programmentwürfe, hochgeladene Belege und gespeicherte PDF-Fassungen
-- E-Mail-Empfänger, Nachrichtentexte, versandte Anhänge und Versandnachweise
+Diese Seite beschreibt die Softwarefunktionen. Die verantwortliche Organisation muss sie um die für ihre konkrete Verarbeitung geltenden Angaben ergänzen, insbesondere Rechtsgrundlagen, konkrete Empfänger und Speicherdauern. Maßgeblich sind die tatsächliche Installation und Nutzung, nicht allein eine Versionsnummer. Hinweise zu den Informationspflichten bietet die [Datenschutzaufsicht zu Artikel 13 und 14 DSGVO](https://www.datenschutz.sachsen.de/informationspflichten.html).
 
-## Zweck der Verarbeitung
+## Verarbeitete Daten und Zwecke
 
-Die Daten werden ausschließlich zur Durchführung der Vereinsverwaltung und der damit verbundenen organisatorischen Aufgaben verarbeitet.
+Je nach freigeschalteten Modulen und Nutzung werden insbesondere folgende Angaben verarbeitet:
 
-Hierzu gehören insbesondere:
+- Personen und Mitglieder: Namen, Geburtsdaten, Geschlecht, Anschrift, Kontaktangaben, Vereinszugehörigkeiten, Funktionen und Rollen.
+- Veranstaltungen und KJFP: Veranstaltungsdaten, Teilnehmer und Leitung, Programmentwürfe, Angaben zur eFZ-Gültigkeit, Förderung, Beiträge und Zahlungsnachweise.
+- Finanzen: Bankname, IBAN und BIC, Zahlungen, Rückzahlungen, Reisekosten, Belege, Finanzgruppen und Abrechnungen.
+- Fahrten: Gewässer, Strecke, Kilometer, Kanus, Besatzungen und Lizenzen.
+- Vermietung: Mieter und Veranstalter, Buchungen, Teilnehmerzahlen, Bemerkungen, Kautionen, Schäden, Zählerstände und Verbrauchskosten. Bei eingerichteter Zähleranbindung können Messwerte und Zeitstempel automatisch übernommen werden.
+- Dokumente und Kommunikation: hochgeladene Dateien, gespeicherte PDFs, Empfängeradressen, Nachrichtentexte, Anhänge und Versandnachweise.
+- Betrieb: Benutzerkonten, Rollen, Anmelde-, Sitzungs- und Auditdaten im Umfang der eingerichteten Funktionen. Beim Zugriff entstehen zudem technische Verbindungsdaten, beispielsweise bei Anwendungsserver, Reverse Proxy und Anmeldedienst.
 
-- Mitgliederverwaltung
-- Veranstaltungsverwaltung
-- Teilnehmerverwaltung
-- Abrechnung von Beiträgen und Reisekosten
-- Organisation von Fahrten und Vermietungen einschließlich Anfragen, Kommunikation und Dokumentenversand
-- Berechtigungs- und Benutzerverwaltung
-- Nachvollziehbarkeit von Änderungen im System
+Diese Funktionen dienen der Organisation von Vereinsaktivitäten, Förderung und Abrechnung, Vermietung und Kommunikation sowie Benutzerverwaltung, Nachvollziehbarkeit und technischem Betrieb. Erfasse nur die für den jeweiligen Zweck benötigten Angaben und achte besonders bei Bemerkungen, Programmentwürfen, Abschlussberichten und hochgeladenen Belegen auf deren Inhalt.
 
-## Hosting und Datensicherheit
+## Berechtigungen und Arbeitskontext
 
-Die konkrete Hostingumgebung, Datensicherung, Zugriffsorganisation und Aufbewahrung legt der Betreiber der jeweiligen Installation fest. Angaben zu den eingesetzten Dienstleistern und Sicherungsfristen müssen zur tatsächlich betriebenen Installation passen.
+Die Anmeldung erfolgt über den eingerichteten Keycloak-Dienst. Zusätzliche Anmeldefaktoren wie OTP hängen von dessen Konfiguration ab. Der Zugriff wird durch Rollen und die Mandantenzuordnung begrenzt. Vereinsdaten werden in getrennten Datenbankschemas geführt; die Trennung ersetzt keine sorgfältige Vergabe der Zugriffsrechte.
 
-Jeder Verein wird in einem eigenen Datenbankschema geführt, wodurch eine logische Trennung der Vereinsdaten gewährleistet ist.
+Die aktive KJFP-Veranstaltung ist ein gemeinsamer Arbeitskontext des Mandanten. Ihr Wechsel ändert die Auswahl für andere Benutzer desselben Mandanten, aber nicht die Mandantenzuordnung. Fehlerlinks öffnen Datensätze im Rahmen der vorhandenen Berechtigungen. Die Anzeige einer Person im Header oder in einer Fehlermeldung ist keine öffentliche Freigabe.
 
-Der Zugriff auf personenbezogene Daten ist auf berechtigte Personen beschränkt.
+## Übertragung an andere Systeme und Empfänger
 
-Der Betreiber trifft angemessene technische und organisatorische Maßnahmen, um die Vertraulichkeit, Integrität und Verfügbarkeit der gespeicherten Daten sicherzustellen.
+Je nach Einrichtung werden Daten an die berechtigten Empfänger eines Vorgangs und die eingesetzten Systeme übermittelt. Dazu zählen beispielsweise der Anmeldedienst, der konfigurierte Maildienst, die Vereins-Homepage und Empfänger von Förderunterlagen, Abrechnungen oder Belegen. Der Betreiber muss die tatsächlich verwendeten Dienstleister und Empfänger benennen.
 
+### Homepage und Kalender
 
-## Weitergabe von Daten
+Die WordPress-Anbindung überträgt Anfragen an KC. Das Formular kann Kontaktdaten, Anschrift, Teilnehmerzahlen, Bemerkungen und optionale Bankangaben erfassen. Die Verarbeitung der Homepage einschließlich ihrer eigenen Cookies und Protokolle muss in deren Datenschutzhinweisen erläutert werden.
 
-Je nach eingerichteten Funktionen werden Daten an die für den jeweiligen Vorgang eingesetzten Systeme und berechtigten Empfänger übertragen. Dazu können die Vereins-Homepage mit WordPress, der konfigurierte Maildienst sowie Empfänger von Anmeldungen, Abrechnungen und Belegen gehören. Der Betreiber legt fest, welche Funktionen genutzt werden und welche Empfänger Zugriff erhalten.
+Der freigegebene öffentliche Bootshauskalender kann **Buchungsnummern und vollständige Mieternamen** in Tagesdetails, Tooltips und zugänglichen Beschriftungen anzeigen. Diese Informationen sind für Homepagebesucher abrufbar; ein Tooltip macht sie nicht vertraulich. Kontakt- und Bankdaten sowie interne Sperrgründe gehören nicht zur öffentlichen Kalenderdarstellung. Prüfe diese Veröffentlichung vor der Freischaltung.
 
-Der freigegebene Homepagekalender kann Buchungsnummern und vollständige Mieternamen im Tooltip anzeigen. Diese Informationen sind bei öffentlicher Einbindung für Seitenbesucher abrufbar. Kontakt- und Bankdaten gehören nicht zur Kalenderdarstellung. Der Airbnb-Kalenderexport verwendet anonyme Belegungstitel.
+Der separate Airbnb-Kalenderexport enthält Belegungstitel wie **Belegt** und **Gesperrt**, keine Mieternamen oder Buchungsnummern. Der geheime Kalenderlink ermöglicht den Abruf und muss entsprechend geschützt werden.
 
-Beim E-Mail-Versand werden Nachricht und ausgewählter Anhang an die geprüften Empfänger übergeben. Der Versand kann zu Nachweiszwecken archiviert werden. Bei einem aktivierten Testmodus werden Testadressen verwendet; die Installation sollte dafür geeignete Testdaten nutzen.
+### E-Mail und gespeicherte Dokumente
 
-## Auskunft und Berichtigung
+Das endgültige Programm bzw. der Abschlussbericht kann als PDF bei einer Veranstaltung in der mandantenbezogenen Datenbank gespeichert werden. Berechtigte KJFP-/Admin-Benutzer können die Datei ansehen, herunterladen, ersetzen oder entfernen. Bei der Erzeugung einer KJFP-Abrechnung wird die gespeicherte PDF angehängt; beim endgültigen Löschen der Veranstaltung wird die zugehörige Datei entfernt. Bereits heruntergeladene oder weitergegebene Abrechnungen werden dadurch nicht verändert.
 
-Betroffene Personen haben im Rahmen der geltenden Datenschutzgesetze insbesondere das Recht auf:
+Beim ausdrücklichen Versand werden Nachricht und ausgewählte Anhänge an die geprüften Empfänger übergeben. KC kann Nachrichten, Anhänge und Versandinformationen zur Nachvollziehbarkeit archivieren. Die erste Eingangsbestätigung einer Homepage-Anfrage wird durch WordPress verarbeitet; KC-Statusnachrichten und manueller Dokumentversand nutzen die KC-Mailkonfiguration.
 
-- Auskunft über gespeicherte Daten
-- Berichtigung unrichtiger Daten
-- Löschung gesetzlich zulässiger Daten
-- Einschränkung der Verarbeitung
-- Widerspruch gegen die Verarbeitung
+Testmodi können Nachrichten an konfigurierte Testadressen umleiten. Eine Testumgebung oder ein Testempfänger anonymisiert die enthaltenen Personen- und Buchungsdaten nicht automatisch.
 
-Ansprechpartner hierfür ist der jeweilige Verein bzw. Betreiber der Installation.
+### Externe Ressourcen und Links
 
-## Technische Maßnahmen
+Das Logo im Anwendungskopf wird im aktuellen Quellstand von **i.ibb.co** geladen. Dabei stellt der Browser eine Verbindung zu diesem externen Anbieter her; technische Verbindungsdaten können dort verarbeitet werden. Auch die Anmeldung kann auf einem getrennten Keycloak-Host erfolgen. Beim Öffnen externer Links wird die jeweilige Zielseite aufgerufen.
 
-KanuControl unterstützt den Schutz personenbezogener Daten durch:
+Der frühere externe Feedback-/Roadmap-Knopf ist mit Release 2.7.0 entfernt. Es wird dort keine Featurebase-Verlinkung mehr angeboten.
 
-- Zentrale Authentifizierung über Keycloak
-- Unterstützung von OTP (One-Time Password)
-- Protokollierung sicherheitsrelevanter Vorgänge
-- Mandantenfähige Datenhaltung
-- Verschlüsselte Kommunikation über HTTPS
+## Speicherung im Browser
 
-## Stand
+KC speichert bestimmte Bedienvorgaben lokal, beispielsweise den gewählten Verwaltungsreiter und zuletzt verwendete Referenzobjekte bei Dokumentaufnahmen. Die installierbare Web-App kann Anwendungsdateien zwischenspeichern. Hilfeseiten werden beim Öffnen neu angefordert. Für die Anmeldung können Sitzungscookies des eingerichteten Anmeldedienstes verwendet werden.
 
-Dokumentierter Softwarestand: **2.2.2**
+Lokale Vorgaben können nach einer Abmeldung erhalten bleiben. Auf gemeinsam genutzten Geräten nach der Arbeit abmelden und gespeicherte Browserdaten bei Bedarf entfernen. Das Löschen lokaler Daten entfernt keine serverseitigen Vereins-, Buchungs- oder Abrechnungsdaten.
 
-Dokumentationsstand: 13. November 2026
+## Aufbewahrung, Archivierung und Löschung
 
-Die tatsächlich laufenden Client- und Serverversionen stehen im Kopfbereich. Die vorstehenden Angaben zu Funktionen ersetzen keine installationsbezogenen Angaben zu Verantwortlichem, Rechtsgrundlagen, Empfängern und Aufbewahrungsfristen.
+Die verantwortliche Organisation legt Speicherdauern und Löschverfahren nach Verarbeitungszweck, geltenden Pflichten und ihrer tatsächlichen Betriebskonfiguration fest. Dazu gehören auch gespeicherte Belege und PDFs, Versandnachweise, Protokolle und Sicherungskopien. Ein bloßer Softwarewechsel oder das Abmelden löscht diese Daten nicht.
+
+**Archivieren** bzw. **Deaktivieren** blendet Datensätze für neue Vorgänge aus, erhält aber bestehende Verwendungen. Das gilt beispielsweise für verwendete Beitragsstrukturen. Eine Archivierung erfüllt daher nicht automatisch eine Anforderung zur Löschung personenbezogener Daten. Bestehende Referenzen und zulässige Aufbewahrung müssen vor einer Löschung geprüft werden.
+
+## Rechte betroffener Personen
+
+Im Rahmen der jeweils geltenden Voraussetzungen bestehen insbesondere Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Soweit eine Verarbeitung auf Einwilligung beruht, kann diese für die Zukunft widerrufen werden. Außerdem besteht ein Beschwerderecht bei der zuständigen Datenschutzaufsicht.
+
+Wende dich zur Ausübung dieser Rechte an die verantwortliche Organisation. Eine verständliche Übersicht bietet die [Datenschutzaufsicht zu Betroffenenrechten](https://www.datenschutz.sachsen.de/meine-rechte.html).
+
+## Betriebssicherheit und installationsbezogene Angaben
+
+Berechtigungen, verschlüsselte Kommunikation im bereitgestellten Betrieb, Sicherungskopien, deren Aufbewahrung und die technischen Schutzmaßnahmen müssen zur tatsächlichen Installation passen. Die lokale Entwicklung kann über HTTP erfolgen; daraus folgt keine Zusicherung über die Sicherheit einer veröffentlichten Instanz.
+
+Die konkrete Rechtsgrundlage, Empfängerliste, Aufbewahrungsfristen und gegebenenfalls ein Datenschutzbeauftragter lassen sich nicht vollständig aus dem Quellcode ableiten. Diese Angaben sind durch den Verantwortlichen für die betreffende Installation bereitzustellen. Diese Seite enthält dafür keine erfundenen Fristen oder Dienstleisterzusagen.
+
+[Impressum](/info/impressum.md) · [Hilfeübersicht](/info/bedienungsanleitung.md)

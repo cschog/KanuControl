@@ -395,3 +395,7 @@ databaseChangeLog:
   - include:
       file: changes/20261125-01-kautionsbehandlung.xml
       relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261129-01-veranstaltung-programm.xml
+      relativeToChangelogFile: true

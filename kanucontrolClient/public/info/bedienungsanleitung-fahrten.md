@@ -1,6 +1,6 @@
 # Bedienungsanleitung Fahrten
 
-**Anwendung:** KanuControl 2.2.2 · **Dokumentationsstand:** 13. November 2026
+**Anwendung:** KanuControl 2.7.0 · **Dokumentationsstand:** 29. November 2026
 
 Das Fahrtenmodul verbindet gemeinsame Personen und Aktionen mit Fahrten auf Flüssen, Kanus, Lizenzen, Besatzungen und Kilometer-Auswertung. Für Förderung und Veranstaltungsfinanzen verwende die [Bedienungsanleitung KJFP](/info/bedienungsanleitung-kjfp.md).
 
@@ -20,7 +20,9 @@ Wähle in der Modulauswahl **Fahrten**. Welche Bereiche sichtbar sind, hängt vo
 
 Das Startmenü bietet **Personen**, **Aktionen**, **Teilnehmer**, **Kanus**, **Flüsse** und **Fahrten**. Personen und Veranstaltungen werden gemeinsam genutzt. Eine Aktion kann für Fahrten und zugleich für KJFP aktiviert sein.
 
-Öffne **Aktionen**, lege die benötigte Veranstaltung an bzw. wähle sie aus und aktiviere die Fahrtenverwaltung. Prüfe die aktive Aktion im Kopfbereich. Fahrten und deren Besatzungen beziehen sich auf diese Aktion. Ohne aktive Aktion mit eingeschalteter Fahrtenverwaltung sind Fahrtenliste und Kilometer-Auswertung nicht verfügbar; Kanus und Flüsse lassen sich unabhängig davon vorbereiten.
+Öffne **Aktionen**, lege die benötigte Veranstaltung an bzw. wähle sie aus und aktiviere die Fahrtenverwaltung. Prüfe die aktive Aktion in der Fahrtenverwaltung. Im allgemeinen Kopfbereich steht für Fahrten der Vereinskontext; die suchbare Veranstaltungsauswahl im Kopf gehört zum KJFP-Bereich. Fahrten und deren Besatzungen beziehen sich auf diese Aktion. Ohne aktive Aktion mit eingeschalteter Fahrtenverwaltung sind Fahrtenliste und Kilometer-Auswertung nicht verfügbar; Kanus und Flüsse lassen sich unabhängig davon vorbereiten.
+
+Bestätigungs- und Eingabedialoge der gemeinsamen Stammdaten verwenden den einheitlichen Anwendungsstil. Speichere offene Änderungen, bevor du den Arbeitsbereich verlässt. Die browserseitige Nachfrage beim Schließen eines Tabs kann davon abweichen.
 
 ## 2. Personen und Teilnehmer
 

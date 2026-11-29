@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { Box, Button, IconButton, Stack, Typography, Chip } from "@mui/material";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
@@ -65,7 +66,7 @@ const FoerdersatzTable = () => {
 
   const handleDelete = useCallback(
     async (id: number) => {
-      if (!window.confirm("Fördersatz löschen?")) {
+      if (!(await confirmDialog("Fördersatz löschen?", { title: "Löschen bestätigen", confirmLabel: "Löschen", destructive: true }))) {
         return;
       }
 

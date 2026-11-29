@@ -22,17 +22,19 @@ Das Fahrtenmodul verwaltet Fahrten, Flüsse, Kanus, Lizenzen und Besatzungen. Ak
 
 ## Gemeinsame Bedienung
 
-Welche Module sichtbar sind, hängt von der Freischaltung und den Benutzerrollen ab. Der Kopfbereich zeigt den Verein sowie je nach Modul die aktive Veranstaltung oder das aktive Mietobjekt. Die Anleitungen sind über das Fragezeichen erreichbar.
+Welche Module sichtbar sind, hängt von der Freischaltung und den Benutzerrollen ab. Der Kopfbereich zeigt den Verein sowie je nach Modul die aktive KJFP-Veranstaltung oder das aktive Mietobjekt. Im KJFP-Bereich kann die Veranstaltung über die blau hervorgehobene Suchauswahl gewechselt werden; diese Auswahl gilt für den gesamten Mandanten. Die Anleitungen sind über das Fragezeichen erreichbar.
+
+Das KJFP-Startmenü gliedert sich in Basisdaten, Finanzen sowie Konfiguration und erzeugte Dokumente. Dokumentfehler bieten direkte Bearbeitungsaufrufe mit Rückkehr zur erneuten Prüfung. Bestätigungen und Eingaben erscheinen im gemeinsamen Anwendungsdialog.
 
 ## Technologie und Betrieb
 
 Die Anwendung verwendet React und TypeScript im Frontend sowie Spring Boot, PostgreSQL, Keycloak und Liquibase im Backend. Vereinsdaten werden mandantenbezogen verwaltet; Benutzer melden sich über den eingerichteten Authentifizierungsdienst an.
 
-Die tatsächlich laufenden Frontend- und Backend-Versionen stehen im Kopfbereich der Anwendung. Die Dokumentation ist auf den Funktionsstand **2.2.2 vom 13. November 2026** abgestimmt. Angaben zu Datenschutz und Betreiber stehen in den jeweils eigenen Informationsseiten.
+Die tatsächlich laufenden Frontend- und Backend-Versionen stehen im Kopfbereich der Anwendung. Die Dokumentation beschreibt Release **2.7.0** vom **29. November 2026**. Nicht jede laufende TEST- oder PROD-Installation enthält diese Ergänzungen bereits. Angaben zu Datenschutz und Betreiber stehen in den jeweils eigenen Informationsseiten.
 
 ## Entwicklung und Kontakt
 
-KanuControl wird kontinuierlich weiterentwickelt. Rückmeldungen sollten den verwendeten Bereich, den Arbeitsschritt und gegebenenfalls die angezeigte Fehlermeldung nennen.
+KanuControl wird kontinuierlich weiterentwickelt. Rückmeldungen gehen an die zuständige Vereinsadministration oder den [Kontakt im Impressum](/info/impressum.md). Nenne den verwendeten Bereich, den Arbeitsschritt, die angezeigten Versionen und gegebenenfalls die Fehlermeldung. Entferne personenbezogene Angaben aus weitergegebenen Screenshots. Der frühere externe Feedback-/Roadmap-Knopf ist nicht mehr eingebunden.
 
 Chris Schog · Deutschland
 

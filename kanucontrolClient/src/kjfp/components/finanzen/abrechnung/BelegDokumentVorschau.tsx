@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { useEffect, useState } from "react";
 import { Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import RotateLeftIcon from "@mui/icons-material/RotateLeft";
@@ -43,7 +44,7 @@ export default function BelegDokumentVorschau({ belegId, dokument, readOnly, onC
     const warn = (event: BeforeUnloadEvent) => { if (dirty) { event.preventDefault(); event.returnValue = ""; } };
     window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
-  const close = () => { if (!busy && (!dirty || window.confirm("Ungespeicherte Drehungen verwerfen?"))) onClose(); };
+  const close = async () => { if (!busy && (!dirty || await confirmDialog("Ungespeicherte Drehungen verwerfen?", { title: "Ungespeicherte Drehungen", confirmLabel: "Verwerfen", destructive: true }))) onClose(); };
   const drehen = (delta: number) => setAngles(current => current.map((value, index) => index === seite ? (value + delta + 360) % 360 : value));
   const angle = angles[seite] ?? 0, swapped = angle === 90 || angle === 270;
   const transform = bild ? angle === 90 ? `translate(${bild.height} 0) rotate(90)` : angle === 180 ? `translate(${bild.width} ${bild.height}) rotate(180)` : angle === 270 ? `translate(0 ${bild.width}) rotate(270)` : "" : "";

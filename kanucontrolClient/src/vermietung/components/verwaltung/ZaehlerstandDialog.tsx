@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -106,11 +107,12 @@ export default function ZaehlerstandDialog({
       return;
     }
 
-    const bestaetigt = window.confirm(
+    const bestaetigt = await confirmDialog(
       `Möchtest du diesen Zählerstand wirklich löschen?\n\n` +
         `Ablesedatum: ${zaehlerstand.ablesedatum.replace("T", " ")}\n` +
         `Zählerstand: ${zaehlerstand.zaehlerstand}\n\n` +
         "Das Löschen kann nicht rückgängig gemacht werden.",
+      { title: "Löschen bestätigen", confirmLabel: "Löschen", destructive: true },
     );
 
     if (!bestaetigt) {

@@ -37,8 +37,13 @@ try {
  await page.getByRole('img',{name:'Beleg Seite 1, Drehung 180 Grad'}).waitFor();
  for(let i=0;i<4;i++)await right.click();assert.equal(await page.getByRole('button',{name:'Drehungen speichern'}).isDisabled(),true);
  await left.click();await page.getByRole('status').filter({hasText:'90°'}).waitFor();
- page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Abbrechen',exact:true}).click();assert.equal(await page.getByRole('dialog').count(),1);
- page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Abbrechen',exact:true}).click();await open();
+ await page.getByRole('button',{name:'Abbrechen',exact:true}).click();
+ await page.getByRole('dialog',{name:'Ungespeicherte Drehungen'}).getByRole('button',{name:'Abbrechen',exact:true}).click();
+ await page.getByRole('dialog',{name:'Ungespeicherte Drehungen'}).waitFor({state:'hidden'});
+ assert.equal(await page.getByRole('dialog').count(),1);
+ await page.getByRole('button',{name:'Abbrechen',exact:true}).click();
+ await page.getByRole('dialog',{name:'Ungespeicherte Drehungen'}).getByRole('button',{name:'Verwerfen',exact:true}).click();
+ await open();
  await page.getByRole('img',{name:'Beleg Seite 1, Drehung 180 Grad'}).waitFor();assert.equal(writes.length,2);
  for(const width of [1100,375]){await page.setViewportSize({width,height:900});await page.waitForTimeout(350);await page.screenshot({animations:'disabled',path:`/tmp/kc-belegdrehung-${width}.png`,fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
  await page.goto(url+'?readonly');await open();await page.getByRole('img',{name:'Beleg Seite 1, Drehung 180 Grad'}).waitFor();

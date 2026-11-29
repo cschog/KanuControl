@@ -240,7 +240,7 @@ export default function VeranstaltungenScreen() {
       setError(null);
       const response = await updateVeranstaltung(selectedVeranstaltung.id, payload);
 
-      await fetchData();
+      await Promise.all([fetchData(), reloadContext()]);
 
       setSelectedVeranstaltung(response.data);
 
@@ -317,7 +317,7 @@ export default function VeranstaltungenScreen() {
   };
 
   const doActivate = async () => {
-    if (!confirmLeaveEditor()) return;
+    if (!(await confirmLeaveEditor())) return;
     if (!selectedId) {
       return;
     }

@@ -11,7 +11,7 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { getBuchungFinanzen, erfasseFinanzbewegung } from "@/vermietung/api/finanzenApi";
-import type { BuchungFinanzen, Finanzbewegung, Finanzbewegungsart, Finanzkategorie } from "@/vermietung/types/Finanzen";
+import type { BuchungFinanzen, Finanzbewegungsart, Finanzkategorie } from "@/vermietung/types/Finanzen";
 import { ErrorDialog } from "@/core/components/common/ErrorDialog";
 import { mietpositionsDauerLabel } from "@/vermietung/utils/mietpreis";
 import { getApiErrorMessage } from "@/kjfp/api/utils/apiError";
@@ -24,7 +24,6 @@ const betragLabel = (v: number) => new Intl.NumberFormat("de-DE", { style: "curr
 const zahlungssaldo = (row: BuchungFinanzen) => row.zahlungssaldo ?? row.saldo;
 const datumLabel = (v?: string | null) => v ? new Intl.DateTimeFormat("de-DE").format(new Date(v)) : "–";
 const offenNachBestaetigung = (status: string) => !["ANFRAGE", "ABGELEHNT", "STORNIERT"].includes(status);
-const bewegungsLabel = (b: Finanzbewegung) => ({ EINGANG: "Eingang", RUECKZAHLUNG: "Rückzahlung", VERRECHNUNG: "Verrechnung" }[b.art]);
 
 function paidFor(row: BuchungFinanzen, category: Finanzkategorie) {
   return row.bewegungen.filter((b) => b.kategorie === category).reduce((total, b) => {

@@ -39,6 +39,8 @@ class KjfpHttpSecurityTest {
         // Tenant-Isolation wird separat mit echten Repositorys geprüft.
         @Bean TenantFilter tenantFilter(){return (request,response,chain)->chain.doFilter(request,response);}
         @Bean CorsConfigurationSource corsConfigurationSource(){return request->new CorsConfiguration();}
+        @Bean com.kcserver.kjfp.service.VeranstaltungProgrammService programme(){return mock(com.kcserver.kjfp.service.VeranstaltungProgrammService.class);}
+        @Bean VeranstaltungProgrammController programmController(com.kcserver.kjfp.service.VeranstaltungProgrammService s){return new VeranstaltungProgrammController(s);}
         @Bean PlanungService planung(){return mock(PlanungService.class);}
         @Bean SimulationFacade simulation(){return mock(SimulationFacade.class);}
         @Bean ZahlungsnachweisService zahlungen(){return mock(ZahlungsnachweisService.class);}
@@ -60,6 +62,9 @@ class KjfpHttpSecurityTest {
     void rollenmatrixFuerLesenSchreibenUndPdfDownload(String role)throws Exception {
         boolean erlaubt=role.equals("ADMIN")||role.equals("KJFP");int status=erlaubt?200:403;
         var auth=jwt().authorities(new SimpleGrantedAuthority("ROLE_"+role));
+        mvc.perform(get("/api/veranstaltungen/1/programm").with(auth)).andExpect(status().is(status));
+        mvc.perform(multipart("/api/veranstaltungen/1/programm").file("file", "%PDF-test".getBytes()).with(request -> {request.setMethod("PUT");return request;}).with(auth)).andExpect(status().is(status));
+        mvc.perform(delete("/api/veranstaltungen/1/programm").param("version","v1").with(auth)).andExpect(status().is(erlaubt?204:403));
         mvc.perform(get("/api/veranstaltungen/1/planung").with(auth)).andExpect(status().is(status));
         mvc.perform(get("/api/simulation/1").with(auth)).andExpect(status().is(status));
         mvc.perform(get("/api/veranstaltungen/1/zahlungsnachweise").with(auth)).andExpect(status().is(status));
@@ -75,6 +80,6 @@ class KjfpHttpSecurityTest {
         else {verifyNoInteractions(context.getBean(PlanungService.class),context.getBean(SimulationFacade.class),context.getBean(ZahlungsnachweisService.class),context.getBean(DokumentService.class),context.getBean(AbrechnungBelegService.class));verify(context.getBean(PDFDokumentService.class),never()).generateBelege(anyLong());}
     }
     @Test void unangemeldetSindAuchDownloadsGesperrt()throws Exception {
-        for(String path:new String[]{"/api/veranstaltungen/1/planung","/api/belege/1/dokumente","/api/veranstaltungen/1/belege/pdf/download"})mvc.perform(get(path)).andExpect(status().isUnauthorized());
+        for(String path:new String[]{"/api/veranstaltungen/1/programm","/api/veranstaltungen/1/programm/pdf?version=v1","/api/veranstaltungen/1/planung","/api/belege/1/dokumente","/api/veranstaltungen/1/belege/pdf/download"})mvc.perform(get(path)).andExpect(status().isUnauthorized());
     }
 }

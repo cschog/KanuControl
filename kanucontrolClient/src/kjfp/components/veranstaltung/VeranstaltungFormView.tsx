@@ -1,4 +1,7 @@
+import { withConfirmedNavigation } from "@/core/validation/unsavedChanges";
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { useVeranstaltungNavigationGuard } from "./hook/useVeranstaltungNavigationGuard";
+import VeranstaltungProgrammPanel from "./VeranstaltungProgrammPanel";
 import React, { useState } from "react";
 import { Alert, Typography } from "@mui/material";
 import { VeranstaltungSections } from "./form/VeranstaltungSections";
@@ -51,7 +54,7 @@ export const VeranstaltungFormView: React.FC<Props> = ({
   const [errorAttempt, setErrorAttempt] = useState(0);
   const dirty = editMode && isDirty;
   useVeranstaltungNavigationGuard(dirty);
-  const leave = (action: () => void) => { if (!dirty || window.confirm("Ungespeicherte Änderungen verwerfen?")) action(); };
+  const leave = async (action: () => void) => { if (!dirty || await confirmDialog("Ungespeicherte Änderungen verwerfen?", { title: "Ungespeicherte Änderungen", confirmLabel: "Verwerfen", destructive: true })) withConfirmedNavigation(action); };
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -67,6 +70,7 @@ export const VeranstaltungFormView: React.FC<Props> = ({
     <>
       {/* ================= FORM ================= */}
       <VeranstaltungSections key={veranstaltung.id} form={form} editMode={editMode} detailMode beitragsstrukturen={beitragsstrukturen} onChange={update} errorAttempt={errorAttempt} />
+      <VeranstaltungProgrammPanel key={veranstaltung.id} veranstaltungId={veranstaltung.id} />
       {dirty && <Alert severity="info" sx={{ mt: 2 }}>Ungespeicherte Änderungen. Die PDF-Anmeldung verwendet den zuletzt gespeicherten Stand.</Alert>}
 
 

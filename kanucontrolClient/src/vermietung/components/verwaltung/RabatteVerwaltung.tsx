@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { useEffect, useState } from "react";
 import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
@@ -163,8 +164,9 @@ export default function RabatteVerwaltung() {
       return;
     }
 
-    const bestaetigt = window.confirm(
+    const bestaetigt = await confirmDialog(
       `Soll der ${rabatt.rabattart === Rabattart.VEREIN ? "Vereinsrabatt" : "Verbandsrabatt"} für „${bereich.bezeichnung}“ wirklich gelöscht werden?`,
+      { title: "Löschen bestätigen", confirmLabel: "Löschen", destructive: true },
     );
 
     if (!bestaetigt) {

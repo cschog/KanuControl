@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { useVeranstaltungNavigationGuard } from "./hook/useVeranstaltungNavigationGuard";
 import React, { useEffect, useState } from "react";
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Alert } from "@mui/material";
@@ -35,7 +36,7 @@ export const VeranstaltungCreateDialog: React.FC<Props> = ({
   useVeranstaltungNavigationGuard(open && isDirty);
   const [saving, setSaving] = useState(false);
   const [errorAttempt, setErrorAttempt] = useState(0);
-  const close = () => { if (saving) return; if (!isDirty || window.confirm("Ungespeicherte Änderungen verwerfen?")) onClose(); };
+  const close = async () => { if (saving) return; if (!isDirty || await confirmDialog("Ungespeicherte Änderungen verwerfen?", { title: "Ungespeicherte Änderungen", confirmLabel: "Verwerfen", destructive: true })) onClose(); };
 
   // Dialog öffnen → Form reset
   useEffect(() => {

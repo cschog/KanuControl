@@ -1,3 +1,4 @@
+import { confirmDialog, promptDialog } from "@/core/components/common/applicationDialogs";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import {
@@ -144,7 +145,7 @@ const BeitragsstrukturTable = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Struktur wirklich löschen?")) {
+    if (!(await confirmDialog("Struktur wirklich löschen?", { title: "Löschen bestätigen", confirmLabel: "Löschen", destructive: true }))) {
       return;
     }
 
@@ -198,7 +199,7 @@ const BeitragsstrukturTable = () => {
   };
 
   const handleDeleteRegel = async (regelId: number) => {
-    if (!window.confirm("Regel wirklich löschen?")) {
+    if (!(await confirmDialog("Regel wirklich löschen?", { title: "Löschen bestätigen", confirmLabel: "Löschen", destructive: true }))) {
       return;
     }
 
@@ -238,7 +239,7 @@ const BeitragsstrukturTable = () => {
   };
 
   const handleCopy = async (id: number, name: string) => {
-    const neuerName = window.prompt("Name der Kopie:", `${name} Kopie`);
+    const neuerName = await promptDialog("Name der Kopie:", `${name} Kopie`, { title: "Beitragsstruktur kopieren", confirmLabel: "Kopieren" });
 
     if (!neuerName?.trim()) {
       return;

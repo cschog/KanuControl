@@ -1,3 +1,7 @@
+import PostalCodeImportButton from "../../src/core/components/admin/PostalCodeImportButton";
+import Veranstaltungen from "../../src/kjfp/components/veranstaltung/VeranstaltungenScreen";
+import { LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { ValidationMessages } from "../../src/core/validation/ValidationMessages";
 import React from "react";
 import { createRoot } from "react-dom/client";
@@ -17,9 +21,11 @@ keycloak.authenticated = true;
 keycloak.tokenParsed = { realm_access: { roles: ["KJFP"] } };
 function Preview() {
  return <ThemeProvider theme={theme}><CssBaseline/><QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}>
- <AppProvider><MemoryRouter initialEntries={[({ permissions: "/permissions", financial: "/veranstaltungen/8/finanzen/planung" } as Record<string, string>)[new URLSearchParams(location.search).get("screen") ?? ""] ?? "/startmenue"]}><Routes><Route element={<AppLayout/>}>
+ <AppProvider><MemoryRouter initialEntries={[({ dialogs: "/dialogs", events: "/veranstaltungen", permissions: "/permissions", financial: "/veranstaltungen/8/finanzen/planung" } as Record<string, string>)[new URLSearchParams(location.search).get("screen") ?? ""] ?? "/startmenue"]}><Routes><Route element={<AppLayout/>}>
+ <Route path="/dialogs" element={<PostalCodeImportButton/>}/>
  <Route path="/permissions" element={<ValidationMessages messages={[{severity:"ERROR",message:"Fördersatz fehlt",field:null,editableInPdf:false,code:"FOERDERSATZ_MISSING",target:{type:"CONFIGURATION",contextId:7}},{severity:"WARNING",message:"Altmeldung ohne Ziel",field:null,editableInPdf:false}]}/>}/>
  <Route path="/veranstaltungen/:veranstaltungId/finanzen/planung" element={<TextField label="Planungsentwurf"/>}/>
+ <Route path="/veranstaltungen" element={<LocalizationProvider dateAdapter={AdapterDayjs}><Veranstaltungen/></LocalizationProvider>}/>
  <Route path="/startmenue" element={<StartMenu/>}/><Route path="/dokumente" element={<Dokumente/>}/>
  <Route path="/personen" element={<Personen/>}/><Route path="/verwaltung" element={<Beitragsstrukturen/>}/>
  </Route></Routes></MemoryRouter></AppProvider></QueryClientProvider></ThemeProvider>;

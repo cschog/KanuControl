@@ -1,8 +1,8 @@
 # Bedienungsanleitung KJFP
 
-**Anwendung:** KanuControl 2.2.2 · **Dokumentationsstand:** 13. November 2026
+**Anwendung:** KanuControl 2.7.0 · **Dokumentationsstand:** 29. November 2026
 
-Diese Anleitung beschreibt das Modul **KJFP**: Veranstaltungen, Teilnehmer, Förderung und Veranstaltungsfinanzen. Die [Vermietung hat eine eigene Anleitung](/info/bedienungsanleitung-vermietung.md). Über das Fragezeichen im Kopfbereich kannst du beide Anleitungen jederzeit öffnen.
+Diese Anleitung beschreibt das Modul **KJFP**: Veranstaltungen, Teilnehmer, Förderung und Veranstaltungsfinanzen. Die [Vermietung hat eine eigene Anleitung](/info/bedienungsanleitung-vermietung.md). Über das Fragezeichen im Kopfbereich kannst du die Modulanleitungen jederzeit öffnen.
 
 ## Inhalt
 
@@ -63,27 +63,29 @@ Dokumente / PDFs
 
 ## 2. Startmenü und Navigation
 
-Nach der Anmeldung wählst du **KJFP** in der Modulauswahl. Ist nur dieses Modul freigeschaltet, wird es direkt geöffnet. Im KJFP-Startmenü stehen die folgenden Bereiche zur Verfügung:
+Nach der Anmeldung wählst du **KJFP** in der Modulauswahl. Ist nur dieses Modul freigeschaltet, wird es direkt geöffnet.
 
--   **Vereine**
--   **Mitglieder** (nachdem es mind. einen Verein gibt)
--   **Veranstaltungen** (nachdem es mindestens eine Person gibt)
--   **Teilnehmer**
--   **Dokumente**
--   **Verwaltung**
+Das Startmenü zeigt drei eingefasste Bereiche mit eindeutigen Überschriften:
 
-Zusätzlich stehen – sobald eine Veranstaltung vorhanden ist – die drei
-Finanzbereiche zur Verfügung:
+- **Basisdaten:** Vereine, Mitglieder, Teilnehmer und Veranstaltungen.
+- **Finanzen:** Vorbereitung, Durchführung und Auswertung.
+- **Konfiguration und erzeugte Dokumente:** Dokumente und Verwaltung.
 
--   **Vorbereitung**
--   **Durchführung**
--   **Auswertung**
+Die bisherigen Funktionsfarben bleiben erhalten. Auf Smartphone, Tablet und Desktop ordnen sich die Schaltflächen passend zur verfügbaren Breite an. Mitglieder benötigen einen vorhandenen Verein; für Veranstaltungen werden Vereins- und Personendaten benötigt. Teilnehmer, Dokumente und Veranstaltungsfinanzen benötigen eine aktive Veranstaltung.
 
-Die Finanzbereiche beziehen sich auf die aktuell ausgewählte
-Veranstaltung.
+### Veranstaltung im Kopfbereich wählen
 
-Im Kopfbereich zeigt KanuControl außerdem den aktiven Mandanten sowie
-die Frontend- und Backend-Version an.
+Das blau hinterlegte Feld **Aktive Veranstaltung** zeigt Name und Beginndatum. Am Desktop steht es rechts, auf kleineren Bildschirmen in einer eigenen Zeile. Öffne die Auswahl und suche bei Bedarf nach dem Namen. Erst **Veranstaltung wechseln** im Bestätigungsdialog übernimmt die neue Auswahl. **Abbrechen** behält den bisherigen Kontext bei.
+
+Die Auswahl gilt für **alle Benutzer desselben Mandanten**. Prüfe sie vor Teilnehmerbearbeitung, Finanzvorgängen und Dokumentausgabe. Offene Änderungen müssen vor einem Wechsel gespeichert oder im Dialog ausdrücklich verworfen werden. Die zuvor geöffneten Veranstaltungsdaten werden beim Wechsel neu geladen.
+
+Das **Info-Symbol** erklärt den Zusammenhang. Sein Tooltip liegt nicht über der geöffneten Auswahl. Ohne aktive Veranstaltung erscheint ein Hinweis; Vereins- und Personenstammdaten bleiben verfügbar. In der Veranstaltungsliste kennzeichnet die Spalte **Aktiv** die ausgewählte Veranstaltung mit **✓ Aktiv**. Das ist keine Ampel für Datenvollständigkeit oder Abrechnungsstatus.
+
+Nach erfolgreichem Speichern einer Namensänderung wird auch die Kopfzeile aktualisiert. Frontend- und Backend-Version stehen bei ausreichender Bildschirmbreite neben dem Produktnamen; auf Smartphones ist diese Versionszeile ausgeblendet.
+
+### Bestätigungen und ungespeicherte Änderungen
+
+Lösch-, Kopier- und Verwerfungsabfragen verwenden denselben Anwendungsstil. Lies bei destruktiven Aktionen die Nachfrage, bevor du bestätigst. **Abbrechen** führt die Aktion nicht aus. Beim tatsächlichen Schließen oder Neuladen des Tabs kann der Browser eine eigene Sicherheitsabfrage anzeigen.
 
 ## 3. Datenstatus und kontextabhängige Validierung
 
@@ -309,7 +311,7 @@ Der Bereichskopf zeigt, ob Programmtext vorhanden ist. Ein Titel allein gilt nic
 2. Im Dialog **Veranstaltung mit Planung kopieren** Name, Termine und Veranstaltungsdaten prüfen bzw. ändern.
 3. Mit **Anlegen** die neue Veranstaltung samt eigener Planung speichern.
 
-Übernommen werden auch Beschreibung, Programmentwurf, Unterkunft, Verpflegung, Land/PLZ/Ort, Beitragsstruktur und vorhandene Gebühreneinstellungen. Die Planung enthält die gespeicherten Teilnehmer- und Mitarbeiterzahlen, Beiträge, Preise, Kostenansätze und Planungspositionen. Automatische Beträge werden für die neuen Veranstaltungsdaten neu berechnet.
+Übernommen werden auch Beschreibung, Programmentwurf, Unterkunft, Verpflegung, Land/PLZ/Ort, eine weiterhin auswählbare Beitragsstruktur und vorhandene Gebühreneinstellungen. Eine archivierte Beitragsstruktur wird einer neuen Kopie nicht erneut zugeordnet; wähle bei Bedarf eine aktive Struktur. Die Planung enthält die gespeicherten Teilnehmer- und Mitarbeiterzahlen, Beiträge, Preise, Kostenansätze und Planungspositionen. Automatische Beträge werden für die neuen Veranstaltungsdaten neu berechnet.
 
 Die neue Planung steht immer **In Bearbeitung**, auch wenn die Vorlage bereits eingereicht ist. Änderungen der Kopie verändern die ursprüngliche Planung nicht. Hat die Vorlage noch keine gespeicherte Planung, legt KC eine Planung mit Standardwerten an. Teilnehmerlisten, Abrechnung und Belege werden nicht kopiert; die Leitung wird wie bei einer Neuanlage zugeordnet. Die neue Veranstaltung wird nach dem Anlegen aktiv. Bei einem Speicherfehler bleibt der Dialog mit den Eingaben geöffnet.
 
@@ -686,28 +688,52 @@ Dabei unterscheidet KanuControl zwischen:
 Die Dokumentprüfung berücksichtigt damit den konkreten Zweck des
 Dokuments und nicht pauschal die Vollständigkeit aller Stammdaten.
 
+### Fehler beheben und zurückkehren
+
+1. Die Hinweise des gewünschten Dokuments aufklappen.
+2. Bei einem geeigneten Eintrag **Fehler beheben** wählen.
+3. Die betroffene Person, den Verein, die Veranstaltung oder den Finanzbereich prüfen. Konkrete Datensätze werden direkt geöffnet; benannte Eingabefelder nach Möglichkeit fokussiert.
+4. Die Korrektur **speichern**. Nur eine Eingabe im Formular ändert noch keine gespeicherten Daten.
+5. **Zurück zur Validierung** wählen. Das geht auch nach einem Abbruch; ungespeicherte Eingaben müssen zuvor bewusst verworfen werden.
+
+KC prüft die Dokumente erneut. Behobene Fehler verschwinden; weiterhin bestehende Fehler und Warnungen bleiben erhalten. Der ursprüngliche Dokumentabschnitt und die Position werden soweit möglich wiederhergestellt. Bei geänderter aktiver Veranstaltung wird die Rückkehr in den alten Kontext gesperrt.
+
+Nicht jeder Hinweis bezeichnet ein einzelnes Feld: Eine zu geringe Zahl förderfähiger Teilnehmer öffnet beispielsweise die Teilnehmerübersicht. Fehlende Rechte werden als Hinweis erklärt. Warnungen bleiben Warnungen und blockieren die PDF-Ausgabe nicht automatisch. Die **Teilnehmer-Datenkontrolle** dient gerade zum Prüfen unvollständiger Angaben.
+
 ### Anmeldung mit Programmentwurf
 
 **Anmeldung (Vorschau)** und **Anmeldung (Download)** verwenden den zuletzt gespeicherten Stand. Die bestehende Anmeldung hat zwei Seiten; der Programmtext beginnt danach auf **Seite 3** und wird bei Bedarf auf weitere Seiten umgebrochen. Name und Zeitraum der Veranstaltung stehen im Kopf der Programmseiten. Eine interne Veranstaltungsnummer wird dort nicht ausgegeben.
 
-Unterstützte Hervorhebungen, Listen und Zeilenumbrüche werden übernommen. Ohne Programmtext entstehen keine Zusatzseiten, auch bei einem Titel oder ausschließlich leeren Absätzen. Nach Änderungen zuerst die Veranstaltung speichern und die PDF erneut erzeugen. Ein Upload eines endgültigen Programm-PDFs ist in dieser Ausbaustufe nicht vorgesehen.
+Unterstützte Hervorhebungen, Listen und Zeilenumbrüche werden übernommen. Ohne Programmtext entstehen keine Zusatzseiten, auch bei einem Titel oder ausschließlich leeren Absätzen. Nach Änderungen zuerst die Veranstaltung speichern und die PDF erneut erzeugen.
 
 In der Kostenaufstellung der Anmeldung wird **Kultur / Programm** zusammen mit sonstigen Kosten unter **Sonstige Kosten** ausgewiesen. Fahrkosten stehen in der eigenen Fahrkostenzeile. Beide Beträge fließen in die Gesamtsummen ein.
+
+
+### Abschlussbericht / Programm als PDF
+
+Öffne eine gespeicherte Veranstaltung und den Bereich **Abschlussbericht / Programm (PDF)**. Über **Programm hochladen** lässt sich das endgültige Programm bzw. der Abschlussbericht hochladen: eine lesbare PDF mit mindestens einer Seite, höchstens 10 MB, ohne Passwortschutz. Der Upload ist auch während der Bearbeitung der Veranstaltungsdaten möglich und wird unabhängig davon sofort gespeichert. Beim Öffnen des Accordions wird der PDF-Bereich automatisch ins Blickfeld gescrollt.
+
+Die PDF wird sofort bei dieser Veranstaltung gespeichert. Dateiname, Seitenzahl und Größe werden angezeigt; darunter stehen eine Vorschau, **PDF separat öffnen** und **PDF herunterladen**. **Programm ersetzen** und **Programm entfernen** fragen vorher nach. Bei einem Fehler bleibt die bisherige Datei erhalten. Wurde das Programm zwischenzeitlich geändert, lade den Bereich über **Neu laden** erneut und prüfe die Datei vor dem nächsten Versuch.
+
+Bei jeder neu erzeugten **Abrechnung FM/JEM** wird die gespeicherte Programm-PDF automatisch **hinten angehängt**, einschließlich aller Seiten und ihrer ursprünglichen Ausrichtung. Ohne hochgeladene PDF bleibt die Abrechnung unverändert. Bereits heruntergeladene Abrechnungen ändern sich nicht; nach Ersetzen oder Entfernen die Abrechnung neu erzeugen.
+
+Der formatierbare **Programmentwurf** bleibt für die Anmeldung zuständig. Die Abschluss-PDF wird nicht an die Anmeldung angehängt und beim Kopieren einer Veranstaltung nicht übernommen. Beim endgültigen Löschen einer Veranstaltung wird auch ihre Programm-PDF gelöscht. Upload, Vorschau und Entfernen unterliegen den KJFP-/Admin-Berechtigungen des jeweiligen Mandanten.
+
 
 ### Digitale Belege
 
 Belegdokumente können als Foto oder PDF gespeichert werden. Dokumente
 können angezeigt, heruntergeladen und gelöscht werden.
 
-Unter **Anzeigen** öffnet sich die Belegvorschau. Bei mehrseitigen PDFs wählen
-Sie zuerst die betroffene **Seite**. Mit **90° links drehen** und **90° rechts
-drehen** korrigieren Sie deren Ausrichtung. Zweimal drehen korrigiert einen
+Unter **Anzeigen** öffnet sich die Belegvorschau. Bei mehrseitigen PDFs wählst
+du zuerst die betroffene **Seite**. Mit **90° links drehen** und **90° rechts
+drehen** korrigierst du deren Ausrichtung. Zweimal drehen korrigiert einen
 kopfstehenden Beleg; viermal drehen stellt die Ausgangsausrichtung wieder her.
 
 Erst **Drehungen speichern** übernimmt die Änderung dauerhaft für Vorschau,
 Download und PDF-Beleg-Report. **Abbrechen** verwirft ungespeicherte Drehungen
 nach Rückfrage. Die Originaldatei bleibt unverändert erhalten. In einer
-schreibgeschützten Ansicht öffnen Sie den Beleg zunächst zur Bearbeitung.
+schreibgeschützten Ansicht öffnest du den Beleg zunächst zur Bearbeitung.
 Bilddownloads werden als PNG mit der gespeicherten Ausrichtung ausgegeben;
 PDFs behalten ihr Format. Alle Seiten eines PDF-Belegs erscheinen im Report.
 Die bestehende Platzierung von Querformaten auf A4 bleibt erhalten.
@@ -735,9 +761,19 @@ Dazu gehören insbesondere:
 -   Unterkunftsarten
 -   Verpflegungsmodelle
 
-Auch Fördersätze, KiK-Zuschläge und die Fahrkosten-Konfiguration werden hier gepflegt. Für alle fachlichen Funktionen genügt die Rolle KJFP; eine zusätzliche ADMIN-Rolle ist nicht erforderlich.
+Fördersätze, KiK-Zuschläge und die Fahrkosten-Konfiguration haben eigene Seiten in der **Administration**. Sie sind keine weiteren Reiter dieser KJFP-Verwaltungsseite. Welche Zugänge angezeigt werden, hängt von der Freischaltung und den Berechtigungen ab. Wende dich bei fehlendem Zugang an die Administration.
 
 Postleitzahlen und Audit-Funktionen bleiben in der Administration.
+
+### Beitragsstrukturen kopieren, archivieren und löschen
+
+**Kopieren** öffnet eine Eingabe für den Namen der neuen Struktur. Der vorgeschlagene Name lässt sich ändern; **Abbrechen** legt keine Kopie an.
+
+Eine nicht verwendete Struktur kann nach Bestätigung über **Löschen** entfernt werden. Ihre eigenen Beitragsregeln werden mit entfernt. Das Löschen einer einzelnen Regel hat eine eigene Bestätigung.
+
+Wird eine Struktur noch von Veranstaltungen verwendet, nennt KC die betreffenden Veranstaltungen und verhindert das Löschen. Vorhandene Verwendungen und historische Berechnungen werden nicht mitgelöscht. Die genannten Veranstaltungen lassen sich bei entsprechender Berechtigung öffnen.
+
+Für nicht mehr benötigte Strukturen verwende **Archivieren**. Bestehende Zuordnungen bleiben sichtbar; für neue Zuordnungen wird die Struktur nicht mehr angeboten. **Archivierte Strukturen anzeigen** blendet sie in der Verwaltung wieder ein, **Reaktivieren** macht sie erneut auswählbar. Archivieren ist keine Löschung personenbezogener Daten.
 
 ### 13.1 Administration
 
@@ -867,7 +903,7 @@ Prüfe zuerst die aktive Veranstaltung im Kopfbereich und den Veranstaltungsbezu
 
 ### Ein Datensatz lässt sich speichern, eine PDF aber nicht erstellen
 
-Speichern und Dokumenterstellung haben unterschiedliche Anforderungen. Öffne die angezeigten Hinweise und ergänze die für das betreffende Dokument erforderlichen Daten.
+Speichern und Dokumenterstellung haben unterschiedliche Anforderungen. Öffne die Hinweise des Dokuments, nutze **Fehler beheben**, speichere die Korrektur und kehre über **Zurück zur Validierung** zur erneuten Prüfung zurück.
 
 ### Der Finanzausgleich passt nicht
 

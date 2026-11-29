@@ -2,7 +2,9 @@
 
 Webbasierte Vereins-, Veranstaltungs- und Vermietungsverwaltung für Kanuvereine und Kanuverbände.
 
-**Client und Server:** 2.6.1 · **Versionsstand:** 29. November 2026
+**Client und Server:** 2.7.0 · **Versionsstand:** 29. November 2026
+
+Release 2.7.0 umfasst den PDF-Abschlussbericht, die gemeinsamen MUI-Dialoge sowie die aktualisierten Hilfe- und Infoseiten. Ein Push oder Git-Tag aktualisiert keine laufende Installation.
 
 Versionsschema und gemeinsames Hochzählen: [docs/Versionierung.md](docs/Versionierung.md).
 
@@ -28,7 +30,9 @@ KanuControl unterstützt KJFP-Maßnahmen von der Simulation bis zur Abrechnung, 
 - Kopieren einer KJFP-Veranstaltung einschließlich einer unabhängigen Planung im Status „In Bearbeitung“.
 - Optionaler formatierter Programmentwurf; Ausgabe nach den beiden bestehenden Seiten der PDF-Anmeldung, bei Bedarf über mehrere Seiten.
 - Teilnehmerbeiträge, Zahlungsnachweise, Rückzahlungen, Belege, Konten/Finanzgruppen, Reisekosten, Finanz-Dashboard und Finanzausgleich.
-- Dokumentprüfung, PDF-Ausgaben sowie Verwaltung von Beleg- und Zahlungsnachweisdokumenten.
+- Dokumentprüfung mit direkten Bearbeitungszielen und Rückkehr zur erneuten Prüfung, PDF-Ausgaben sowie Verwaltung von Beleg- und Zahlungsnachweisdokumenten.
+- Gruppiertes Startmenü und suchbare, mandantenweit gemeinsame Veranstaltungsauswahl im Kopfbereich; gespeicherte Namensänderungen werden nachgeladen.
+- Sichere Löschung unbenutzter Beitragsstrukturen einschließlich ihrer Regeln, fachlicher Konflikt bei bestehenden Verwendungen und Archivierung mit Reaktivierung.
 
 Die Planung gehört jeweils zu einer Veranstaltung. Sie ist keine eigenständige Jahresplanungsverwaltung.
 
@@ -58,7 +62,7 @@ Die Planung gehört jeweils zu einer Veranstaltung. Sie ist keine eigenständige
 
 ### Gemeinsame Funktionen
 
-Keycloak-Anmeldung, rollenbasierte Zugriffe, mandantenbezogene Datenhaltung, Administration sowie Audit- und Sitzungsfunktionen. KJFP und Fahrten verwenden dieselben Personen- und Veranstaltungsstammdaten; fachliche Zuordnungen bleiben unterscheidbar.
+Keycloak-Anmeldung, rollenbasierte Zugriffe, mandantenbezogene Datenhaltung, Administration sowie Audit- und Sitzungsfunktionen. Anwendungsbestätigungen, Hinweise und Namenseingaben nutzen gemeinsame MUI-Dialoge. Der browserseitige Schutz beim Schließen oder Neuladen eines Tabs bleibt erhalten. Der externe Featurebase-Knopf wurde entfernt. KJFP und Fahrten verwenden dieselben Personen- und Veranstaltungsstammdaten; fachliche Zuordnungen bleiben unterscheidbar.
 
 ## Architektur und Technologie
 
@@ -88,7 +92,7 @@ docs/                   Fachliche und technische Dokumentation
 legal/                  Rechtliche Betriebsunterlagen und Drittanbietertexte
 ```
 
-Das zuletzt im Repository abgelegte WordPress-Paket ist **0.1.14**. Seine Versionsnummer ist unabhängig von der KanuControl-Version.
+Das neueste im Repository abgelegte WordPress-ZIP-Paket ist **0.1.19**. Der Quellordner `WordPress_Plugin/kc-buchungsanfrage/` nennt derzeit **0.1.18**. Paketstand, Quellordner und tatsächlich installierte WordPress-Version sind daher getrennt zu prüfen. Die Pluginversion ist unabhängig von der KanuControl-Version.
 
 ## Lokale Entwicklung
 
@@ -108,7 +112,7 @@ Aus dem Repository-Hauptverzeichnis:
 
 ```sh
 cd kanucontrolServer
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
 Alternativ kann eine passend installierte Maven-Version über `mvn` verwendet werden. Die Anwendung verwendet laut Basiskonfiguration Port 8090; abweichende Profile können andere Einstellungen setzen.
@@ -125,7 +129,13 @@ yarn install --frozen-lockfile
 yarn dev
 ```
 
-Die beiden `nvm`-Befehle sind nur bei Verwendung von nvm nötig. Das Frontend benötigt die Werte `VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM` und `VITE_KEYCLOAK_CLIENT_ID` für die eigene Installation. Der Vite-Entwicklungsserver verwendet Port 5173 und leitet `/api` an `http://localhost:8090` weiter.
+Die beiden `nvm`-Befehle sind nur bei Verwendung von nvm nötig. Ein vorhandener `package-lock.json` erlaubt alternativ `npm ci` und `npm run dev`; vorhandene Lockdateien nicht unbeabsichtigt mit unterschiedlichen Paketmanagern neu erzeugen. Das Frontend benötigt die Werte `VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM` und `VITE_KEYCLOAK_CLIENT_ID` für die eigene Installation. Der Vite-Entwicklungsserver verwendet fest Port 5173 (`strictPort: true`), damit die Keycloak-Rücksprungadresse nicht durch einen automatischen Wechsel auf 5174 ungültig wird. Bei belegtem Port den bisherigen Dev-Prozess prüfen und beenden. Er leitet `/api` an `http://localhost:8090` weiter.
+
+### Richtigen Stand und belegte Ports prüfen
+
+`git status --short --branch` und `git log -1 --oneline` zeigen den Stand der tatsächlich gestarteten Arbeitskopie. Eine Änderung in einem anderen Worktree erscheint erst, wenn der Dev-Server auch diesen Stand verwendet. Nach einer Backend-Änderung neu kompilieren und neu starten; das Frontend lädt Quelländerungen normalerweise über Vite nach.
+
+Pro Port nur einen Dev-Server starten. Falls 8090 oder 5173 belegt ist, zuerst den bisherigen Prozess und dessen Arbeitsverzeichnis prüfen. Nicht zusätzlich zu einem bereits im Hintergrund gestarteten Backend einen zweiten Prozess auf 8090 starten. Ein Maven-„BUILD SUCCESS“ allein bestätigt keinen erfolgreichen Anwendungsstart; maßgeblich sind die Spring-Startmeldung und der tatsächlich erreichbare Dienst.
 
 ## Build und Tests
 
@@ -136,6 +146,7 @@ Im Verzeichnis `kanucontrolClient`:
 ```sh
 yarn build
 yarn lint
+yarn test:kjfp
 ```
 
 Der Build führt TypeScript-Prüfung und Vite/PWA-Build aus; die Ausgabe liegt in `dist/`. Zusätzliche Browserprüfungen liegen unter `kanucontrolClient/tests/` und verwenden je nach Test API-Mocks. Einrichtung und Aufruf stehen in den jeweiligen README-Dateien.
@@ -159,17 +170,33 @@ Ein Teil der PostgreSQL-Integrationstests benötigt ausdrücklich bereitgestellt
 - [Hilfeübersicht](kanucontrolClient/public/info/bedienungsanleitung.md)
 - [Aktuelle Release-Hinweise](kanucontrolClient/public/info/releases/releases.md)
 - [Homepage-Anbindung](kanucontrolClient/public/info/homepage-anbindung.md)
+- [Datenschutz](kanucontrolClient/public/info/datenschutz.md)
+- [Impressum](kanucontrolClient/public/info/impressum.md)
+- [Über KanuControl](kanucontrolClient/public/info/about.md)
+- [Einheitliche MUI-Dialoge](docs/MUI-Dialoge.md)
+- [MKV-Umsetzung 2.6.0](docs/releases/2.6.0-mkv-usability.md)
+- [Visueller Abgleich 2.6.1](docs/releases/2.6.1-mkv-optik.md)
 - [Programmentwurf](docs/KJFP-Programmentwurf.md)
 - [Veranstaltung mit Planung kopieren](docs/KJFP-Veranstaltungskopie.md)
 - [Infrastruktur](docs/infrastructure.md)
 - [Deployment-Unterlagen](docs/deployment.md)
 
+Alle neun Seiten unter „Hilfe & Info“ sind in `InfoDialog.tsx` den jeweiligen Dateien unter `kanucontrolClient/public/info/` zugeordnet. Links zwischen diesen Seiten werden im Hilfefenster geöffnet. Historische Release-Dateien bleiben als frühere Prüfstände erhalten.
+
 Die technischen Betriebsunterlagen beschreiben die projektspezifische Installation. Vor einer Bereitstellung sind die tatsächliche Konfiguration und die vorgesehenen Liquibase-Migrationen zu prüfen.
+
+Die Datenschutzseite enthält auch die im Code erkennbaren Verbindungen zum Anmeldedienst, zur Homepage und zum extern geladenen Logo. Konkrete Rechtsgrundlagen, Empfänger, Aufbewahrungsfristen und Betreiberpflichten müssen zur jeweiligen Installation passen; Quellcode und allgemeine Hilfe ersetzen diese Angaben nicht.
 
 ## Lizenz und Marken
 
 KanuControl wird unter der [Apache License 2.0](LICENSE) bereitgestellt. Copyright-, Herkunfts- und Drittanbieterhinweise stehen in [NOTICE.md](NOTICE.md).
 
-Die Lizenzversion **2.0** ist unabhängig von der Softwareversion **2.6.1**. Für Produktname, Logo und Icon gelten die [Markenhinweise](TRADEMARK.md), einschließlich der dort erläuterten Herkunftsnennung. Drittanbieterkomponenten behalten ihre jeweiligen Lizenzen.
+Die Lizenzversion **2.0** ist unabhängig von der Softwareversion **2.7.0**. Für Produktname, Logo und Icon gelten die [Markenhinweise](TRADEMARK.md), einschließlich der dort erläuterten Herkunftsnennung. Drittanbieterkomponenten behalten ihre jeweiligen Lizenzen.
 
 Copyright © 2026 Chris Schog.
+
+### Abschlussbericht / Programm-PDF
+
+Im Detail einer gespeicherten Veranstaltung kann im Bereich **Abschlussbericht / Programm (PDF)** eine PDF bis 10 MB hochgeladen, angezeigt, heruntergeladen, ersetzt oder entfernt werden. Sie wird an neu erzeugte KJFP-Abrechnungen FM/JEM angehängt; der Programmentwurf bleibt separat für die Anmeldung. Die Datei wird mandantenbezogen in der Datenbank gespeichert, beim Kopieren nicht übernommen und beim Löschen der Veranstaltung mit entfernt.
+
+Die Tenant-Migration `20261129-01-veranstaltung-programm.xml` wird mit dem Serverstart ausgeführt. Für die neue Funktion muss das Backend mit dem aktuellen Code neu gestartet werden. Technische Details und Prüfungen: [Programm-PDF](docs/Veranstaltung-Programm-PDF.md).

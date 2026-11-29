@@ -1,6 +1,8 @@
 # Hilfe und Bedienungsanleitungen
 
-**Dokumentationsstand: 13. November 2026 · KanuControl 2.2.2**
+**Dokumentationsstand: 29. November 2026 · Version: KanuControl 2.7.0**
+
+Die Hilfe beschreibt die Funktionen und Bedienverbesserungen von Release 2.7.0. Welche Fassung in DEV, TEST oder PROD läuft, hängt von der jeweiligen Bereitstellung ab.
 
 Wähle die Anleitung für den Bereich, in dem du arbeiten möchtest. Die Module haben eigene Abläufe und einen eigenen Arbeitskontext.
 
@@ -31,9 +33,25 @@ Für die Verbindung von KC mit dem WordPress-Anfrageformular und dem Bootshauska
 ## Orientierung
 
 - Über die Modulauswahl wechselst du zwischen den freigeschalteten Bereichen.
-- Im Kopfbereich siehst du den aktiven Verein und je nach Modul die Veranstaltung oder das Mietobjekt.
+- Im Kopfbereich siehst du den aktiven Verein und je nach Modul die Veranstaltung oder das Mietobjekt. Im KJFP-Bereich ist **Aktive Veranstaltung** blau hervorgehoben und durchsuchbar. Ein Wechsel betrifft alle Benutzer des Mandanten.
 - Das Fragezeichen öffnet **Hilfe & Info**. Dort sind die Anleitungen für KJFP, Vermietung und Fahrten direkt erreichbar.
 - Links zwischen den Anleitungen öffnen die passende Hilfe in diesem Fenster. Über **Hilfeübersicht** gelangst du wieder hierher.
-- Die Schaltfläche **Schließen** oder die Escape-Taste schließt die Hilfe.
+- Das **× oben rechts** oder die Escape-Taste schließt die Hilfe.
 
 [Aktuelle Änderungen anzeigen](/info/releases/releases.md) · [Über KanuControl](/info/about.md)
+
+## Bestätigungen, Hinweise und Eingaben
+
+Bestätigungen erscheinen im einheitlichen Anwendungsdialog. **Abbrechen**, Escape oder das Schließen der Nachfrage führt die vorgesehene Aktion nicht aus. Löschen wird ausdrücklich über **Löschen** bestätigt. Beim Kopieren kannst du den vorgeschlagenen Namen ändern und mit **Kopieren** übernehmen.
+
+Eine Warnung über ungespeicherte Änderungen bedeutet, dass diese vor dem Verlassen gespeichert oder ausdrücklich verworfen werden müssen. Beim tatsächlichen Schließen oder Neuladen eines Browser-Tabs kann stattdessen die Sicherheitsabfrage des Browsers erscheinen.
+
+## Fehler selbst beheben
+
+Unter **Dokumente** öffnet **Fehler beheben** die passende Eingabestelle. Nach dem Speichern oder Abbruch führt **Zurück zur Validierung** wieder zur Dokumentprüfung. Einzelheiten stehen in der [KJFP-Anleitung](/info/bedienungsanleitung-kjfp.md#fehler-beheben-und-zuruckkehren).
+
+## Datenschutz, Anbieter und Rückmeldungen
+
+[Datenschutz](/info/datenschutz.md) · [Impressum](/info/impressum.md)
+
+Rückmeldungen gibst du an die zuständige Vereinsadministration oder den im Impressum genannten Kontakt. Nenne den Bereich, den Arbeitsschritt und die angezeigten Frontend-/Backend-Versionen. Screenshots vor der Weitergabe auf personenbezogene Daten prüfen. Der frühere externe Feedback-/Roadmap-Knopf wurde entfernt.

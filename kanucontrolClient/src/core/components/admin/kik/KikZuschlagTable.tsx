@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { Box, Button, IconButton, Stack, Typography } from "@mui/material";
 
 import { useState, useMemo, useCallback } from "react";
@@ -53,7 +54,7 @@ const KikZuschlagTable = () => {
 
   const handleDelete = useCallback(
     async (id: number) => {
-      if (!window.confirm("KiK-Zuschlag löschen?")) {
+      if (!(await confirmDialog("KiK-Zuschlag löschen?", { title: "Löschen bestätigen", confirmLabel: "Löschen", destructive: true }))) {
         return;
       }
 

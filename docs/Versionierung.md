@@ -1,19 +1,37 @@
 # Versionierung
 
-Client und Server bekommen gemeinsam eine Version nach MAJOR.MINOR.PATCH.
+Client und Server verwenden gemeinsam MAJOR.MINOR.PATCH. Ein auslieferbares Änderungspaket erhält eine neue Version. Während der Arbeit an einem Paket bleibt sie gleich; noch nicht veröffentlichte Ergänzungen stehen unter „aktueller Entwicklungsstand“ in den Release-Hinweisen.
 
-| Änderung | Beispiel | Befehl im Projektverzeichnis |
-| --- | --- | --- |
-| Fehlerkorrektur oder kleine kompatible Verbesserung | 2.3.0 → 2.3.1 | `python3 scripts/bump-version.py patch` |
-| Neue kompatible Funktion | 2.3.1 → 2.4.0 | `python3 scripts/bump-version.py minor` |
-| Produktmeilenstein: Fahrtenmodul funktioniert zuverlässig | 2.4.0 → 3.0.0 | `python3 scripts/bump-version.py major` |
+| Änderung | Beispiel |
+| --- | --- |
+| Fehlerkorrektur oder kleine kompatible Verbesserung | 2.6.1 → 2.6.2 |
+| Neue kompatible Funktion | 2.6.1 → 2.7.0 |
+| Produktmeilenstein: Fahrtenmodul funktioniert zuverlässig | 2.x → 3.0.0 |
 
-Jedes auslieferbare Änderungspaket bekommt eine neue Version, auch kleine Updates. Während der Arbeit an einem Paket bleibt die Version gleich. Vorab lässt sich der Befehl mit `--dry-run` prüfen.
+V3.0.0 bleibt für das zuverlässig funktionierende Fahrtenmodul reserviert.
 
-Das Skript aktualisiert `kanucontrolClient/package.json` und die Projektversion in `kanucontrolServer/pom.xml` gemeinsam; unterschiedliche Ausgangsversionen führen zum Abbruch. Vite und die Backend-Konfiguration übernehmen diese Werte bereits für die Versionsanzeige. Die Yarn-Lockdatei enthält keine eigene Projektversion und bleibt unverändert.
+## Gemeinsam zu pflegende Versionsfelder
 
-Danach Versionshinweise in `kanucontrolClient/public/info/releases/releases.md` ergänzen, einen Abschnitt als `V<Version>.md` archivieren und den Versionsstand im README aktualisieren. Historische Dokumentations- und Prüfstände bleiben erhalten. Tests und Builds prüfen. Bei einem späteren Release kann ein Git-Tag wie `v2.3.1` den genauen Commit markieren.
+- `kanucontrolClient/package.json`: `version`.
+- `kanucontrolServer/pom.xml`: die direkte Projektversion, nicht die Spring-Boot-Parentversion.
+- `kanucontrolClient/package-lock.json`: die oberste `version` und `packages[""].version`.
 
-Das Skript erstellt keine Commits oder Tags und führt kein Deployment durch. Eine bereits laufende Installation zeigt die neue Version erst nach einem gesondert beauftragten Deployment und Neuladen des Clients.
+Die Yarn-Lockdatei enthält keine eigene Projektversion. Eine reine Änderung der Projektversion erfordert keine Neuauflösung sämtlicher Abhängigkeiten. Bei fachlichen Dependency-Änderungen sind die verwendeten Lockdateien gesondert konsistent zu halten.
 
-V3.0.0 ist für das zuverlässig funktionierende Fahrtenmodul reserviert. Bis dahin bleiben Erweiterungen und Korrekturen in der Reihe 2.x.
+Das vorhandene `scripts/bump-version.py` unterstützt `patch`, `minor`, `major` und `--dry-run`. **Es bricht beim derzeit vorhandenen package-lock.json bewusst ab.** Deshalb ist es im aktuellen Repository kein vollständiger Ein-Schritt-Weg für einen Release-Bump. Bis zu einer Erweiterung müssen die oben genannten Felder gemeinsam gepflegt und anschließend verglichen werden. Ein Abbruch des Skripts ist kein erfolgreicher Versionswechsel.
+
+## Hinweise, Dokumentation und Prüfung
+
+1. Versionsfelder von Client, Server und npm-Lockdatei vergleichen.
+2. Aktuelle Hinweise unter `kanucontrolClient/public/info/releases/releases.md` ergänzen. Eine ausgelieferte Fassung als `V<Version>.md` archivieren.
+3. README und die aktuellen Hilfe-/Infoseiten bei geänderten Funktionen abgleichen. Historische Release- und Prüfstände nicht rückwirkend als aktuelle Ergebnisse darstellen.
+4. Relevante Tests und Builds ausführen; die Hilfeprüfung steht unter `kanucontrolClient/tests/hilfe-info/`.
+5. Den geprüften Stand committen. Ein eigener Git-Tag wie `v2.6.1` kennzeichnet den genauen Release-Commit und wird nicht nachträglich auf einen anderen Stand verschoben.
+
+Vite und die Backend-Konfiguration übernehmen die Projektversion für die Laufzeitanzeige. Auf schmalen Bildschirmen ist die Versionszeile im Kopf ausgeblendet. Das Auschecken eines anderen Worktrees, ein Commit, Push oder Tag aktualisiert keinen laufenden Server und keine bereits ausgelieferte Installation.
+
+## Bereitstellung
+
+Entwicklungsstand, Release-Tag und tatsächlich bereitgestellte Fassung sind getrennte Zustände. Für eine Aktualisierung sind die richtige Arbeitskopie bzw. Artefakte, Frontend und Backend sowie die vorgesehene Konfiguration zu verwenden. Erst eine gesonderte Bereitstellung und das Neuladen des Clients machen die neue Fassung in TEST oder PROD sichtbar. Das Versionsskript führt weder Commit noch Tag noch Deployment aus.
+
+Das WordPress-Plugin besitzt eine eigene Version. Der vorhandene ZIP-Paketstand, sein Quellordner und die tatsächlich installierte WordPress-Fassung sind ebenfalls getrennt zu prüfen.

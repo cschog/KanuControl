@@ -1,6 +1,6 @@
 # Homepage-Anbindung: Anfrageformular und Bootshauskalender
 
-**Anwendung: KanuControl 2.2.2 · Dokumentationsstand: 13. November 2026 · ausgeliefertes WordPress-Plugin 0.1.14**
+**Anwendung: KanuControl 2.7.0 · Dokumentationsstand: 29. November 2026 · WordPress-ZIP-Paket 0.1.19**
 
 Diese Anleitung beschreibt die Einrichtung durch die KC- und WordPress-Administration. Die tägliche Bearbeitung von Anfragen steht in der [Bedienungsanleitung Vermietung](/info/bedienungsanleitung-vermietung.md).
 
@@ -10,7 +10,7 @@ Die Homepage liest freigegebene Mietbereiche und ihre Verfügbarkeit aus KC. Aus
 
 Eine Eingangsbestätigung ist noch keine Reservierung. Reine Anfragen blockieren keinen Bestand. Vor dem Reservieren oder Bestätigen prüft KC den Zeitraum, die benötigten Ressourcen und die Sperrzeiten erneut.
 
-Die aktuellen Server-, Client- und Pluginstände müssen zusammen veröffentlicht sein. Für Zeitbalken und Sperrzeiten wird auch die passende KC-Servererweiterung benötigt. Die installierte Plugin-Version ist in WordPress in der Pluginliste sichtbar.
+Die aktuellen Server-, Client- und Pluginstände müssen zusammen veröffentlicht sein. Für Zeitbalken und Sperrzeiten wird auch die passende KC-Servererweiterung benötigt. Die installierte Plugin-Version ist in WordPress in der Pluginliste sichtbar. Das neueste im Repository vorhandene ZIP-Paket ist **0.1.19**; das bedeutet nicht, dass diese Version bereits auf der Vereins-Homepage installiert ist.
 
 ## 2. Vorbereitung in KC
 
@@ -45,7 +45,7 @@ Die Rolle darf nur die freigegebenen Integrationsendpunkte nutzen. Client-Secret
 
 ### Plugin installieren und Verbindung prüfen
 
-1. In WordPress die aktuelle ZIP **kc-buchungsanfrage-0.1.14.zip** über **Plugins → Plugin hochladen** installieren bzw. die vorhandene Version ersetzen.
+1. In WordPress die aktuelle ZIP **kc-buchungsanfrage-0.1.19.zip** über **Plugins → Plugin hochladen** installieren bzw. die vorhandene Version ersetzen.
 2. **Einstellungen → KC Buchungsanfrage** öffnen.
 3. KC-API-Basisadresse einschließlich `/api`, Keycloak-Token-Adresse, technische Client-ID, Client-Secret und Mietobjekt-ID eintragen.
 4. Zunächst **Vorschau nur für Administratoren** wählen und speichern.
@@ -302,7 +302,7 @@ Jede Nachricht enthält `id` als UUID, `buchungsnummer`, `status`, `empfaenger`,
 
 Ein eigener Adapter muss zuerst die empfangene Nachricht mit ihrer ID dauerhaft speichern, dann die Mail versenden und den Versandstatus dauerhaft festhalten. Erst anschließend darf er per POST quittieren. Die Antwort enthält `{ "data": { "quittiert": true }, "warnings": [] }`. Wiederholte Quittierungen sind zulässig und ändern die ursprüngliche Quittierungszeit nicht. Bei einem Netzwerkfehler nach dem Versand wird nur die Quittierung wiederholt. Je Nachricht und aktivem Adapter ist eine lokale Eindeutigkeitsprüfung erforderlich.
 
-Eine Statusmail ist ein eigener Vorgang und legt keine neue Buchung an. Das WordPress-Plugin speichert sie unabhängig von der nach 30 Tagen entfernten ursprünglichen Formularkopie; spätere Bestätigungen oder Abrechnungen funktionieren deshalb weiterhin.
+Eine Statusmail ist ein eigener Vorgang und legt keine neue Buchung an. Das WordPress-Plugin speichert sie unabhängig von der ursprünglichen Formularkopie. Abgeschlossene lokale Vorgänge können bei laufender Verarbeitung nach 30 Tagen bereinigt werden; unklare oder noch ausstehende Vorgänge bleiben zur Prüfung erhalten. Spätere Statusnachrichten hängen nicht von dieser Formularkopie ab.
 
 ### Verwaltungs-API
 

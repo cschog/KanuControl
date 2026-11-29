@@ -1,6 +1,6 @@
 # Bedienungsanleitung Vermietung
 
-**Anwendung:** KanuControl 2.2.2 · **Dokumentationsstand:** 13. November 2026
+**Anwendung:** KanuControl 2.7.0 · **Dokumentationsstand:** 29. November 2026
 
 Diese Anleitung beschreibt die Vermietung von Objekten wie dem Bootshaus. Für Veranstaltungen, Förderung und Veranstaltungsfinanzen gibt es die [Bedienungsanleitung KJFP](/info/bedienungsanleitung-kjfp.md).
 
@@ -22,6 +22,11 @@ Diese Anleitung beschreibt die Vermietung von Objekten wie dem Bootshaus. Für V
 - [12. Airbnb-Kalenderexport](#12-airbnb-kalenderexport)
 - [13. Dokumente, E-Mails und Versandarchiv](#13-dokumente-e-mails-und-versandarchiv)
 - [14. Häufige Fragen](#14-haufige-fragen)
+- [Jahresabrechnung bei unbefristeten Buchungen](#jahresabrechnung-bei-unbefristeten-buchungen)
+- [Sperren vor und nach einer Buchung](#sperren-vor-und-nach-einer-buchung)
+- [Zeitanteile im KC-Belegungskalender](#zeitanteile-im-kc-belegungskalender)
+- [Kalenderposition und Statusfilter](#kalenderposition-und-statusfilter)
+- [Kaution mit sämtlichen Nebenkosten verrechnen](#kaution-mit-samtlichen-nebenkosten-verrechnen)
 
 
 ## 1. Einstieg und Arbeitskontext
@@ -31,6 +36,10 @@ Wähle nach der Anmeldung das Modul **Vermietung**. Dafür benötigst du die Rol
 Das Startmenü enthält **Veranstalter**, **Mieter**, **Mietobjekte**, **Buchung**, **Abrechnung**, **Finanz-Dashboard**, **Verbrauch & Belegung** und **Verwaltung**. Im Kopfbereich stehen Verein und aktives Mietobjekt. Prüfe diesen Kontext vor dem Anlegen einer Buchung.
 
 Die Verwaltung enthält mehrere Reiter. **Sperrzeiten** und **Airbnb-Export** stehen rechts hinter **Homepage-Anbindung**. Wenn nicht alle Reiter sichtbar sind, scrolle die Reiterleiste horizontal oder nutze den Pfeil am rechten Rand. Auf einem kleinen Bildschirm kannst du die Leiste verschieben.
+
+### Bestätigungen und Hinweise
+
+Löschabfragen, beispielsweise für Rabatte und Zählerstände, erscheinen als Anwendungsdialog mit **Abbrechen** und einer ausdrücklich beschrifteten Bestätigung. Erst **Löschen** startet die Löschanfrage. Abbrechen oder Escape verändert die Daten nicht. Bei ungespeicherten Eingaben vor dem Verlassen zuerst speichern oder bewusst verwerfen; beim Schließen des Browser-Tabs kann die browserseitige Sicherheitsabfrage erscheinen.
 
 ## 2. Mieter und Kontakte
 
