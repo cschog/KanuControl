@@ -159,14 +159,14 @@ const Navigation = () => {
 
   return (
     <AppBar position="static" sx={{ bgcolor: "#6B7280" }}>
-      <Toolbar sx={{ py: isMobile ? 1 : 0 }}>
+      <Toolbar sx={{ py: 1, columnGap: { xs: 1, md: 3 }, rowGap: 1, flexWrap: { xs: "wrap", md: "nowrap" } }}>
         {/* ================= MAIN CONTENT ================= */}
 
         <Box
           sx={{
             flexGrow: 1,
             minWidth: 0,
-            width: "100%",
+            width: { xs: "calc(100% - 100px)", md: "auto" },
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
@@ -282,7 +282,7 @@ const Navigation = () => {
             </Box>
           )}
 
-          {showKjfpContext && <ActiveEventSelector />}
+          {showKjfpContext && <Typography variant="caption" sx={{ ml: isMobile ? 0 : "76px", overflowWrap: "anywhere" }}>{schema}</Typography>}
           {isFahrtenContext && <Box sx={{ mt: isMobile ? 0.5 : 0, ml: isMobile ? 0 : "74px" }}><Typography variant="subtitle1">{schema} · Fahrten</Typography></Box>}
           {showVermietungContext && (
             <Box
@@ -324,6 +324,8 @@ const Navigation = () => {
           )}
         </Box>
 
+        {showKjfpContext && <Box sx={{ order: { xs: 2, md: 0 }, width: { xs: "100%", md: "clamp(300px, 36vw, 460px)" }, flexShrink: 0 }}><ActiveEventSelector /></Box>}
+
         {/* ================= ACTIONS ================= */}
 
         <Box
@@ -331,7 +333,7 @@ const Navigation = () => {
             display: "flex",
             flexDirection: "column",
             alignItems: "flex-end",
-            ml: 2,
+            ml: { xs: 0, md: 1 },
             flexShrink: 0,
           }}
         >

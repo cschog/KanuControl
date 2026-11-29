@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const browser=await chromium.launch({headless:true});
 try {
- for (const width of [375,1280]) {
+ for (const width of [375,768,1280]) {
   const page=await browser.newPage({viewport:{width,height:900}}),errors=[],unexpected=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
   let activeId=null,phone='',validationCalls=0,archived=false,deleted=false;
@@ -13,7 +13,7 @@ try {
    if(!path.startsWith('/api/'))return route.continue();
    const json=value=>route.fulfill({json:value});
    if(path==='/api/active-schema')return json('Testverein');
-   if(path==='/api/version')return json({version:'2.6.0'});
+   if(path==='/api/version')return json({version:'2.6.1'});
    if(path==='/api/session/online-users')return json([]);
    if(path==='/api/veranstaltungen')return json({content:events,totalElements:2});
    if(path==='/api/veranstaltungen/aktiv')return json(events.find(v=>v.id===activeId)||null);
@@ -46,6 +46,19 @@ try {
   await page.getByRole('combobox',{name:'Aktive Veranstaltung'}).fill('Freizeit 7');
   await page.getByRole('option',{name:'Freizeit 7 (2027-07-01)'}).click();
   await page.getByRole('heading',{name:'Finanzen',exact:true}).waitFor();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim().toLowerCase()==='vereine'&&!b.disabled));
+  await page.screenshot({path:`/tmp/mkv-startmenu-${width}.png`,fullPage:true,animations:'disabled'});
+  const menuLayout=await page.evaluate(()=>{
+    const section=document.querySelector('section[aria-label="Basisdaten"]');
+    const buttons=Array.from(section.querySelectorAll('button')).map(e=>e.getBoundingClientRect());
+    const selector=document.querySelector('input[role="combobox"]').getBoundingClientRect();
+    return {first:buttons[0].top,second:buttons[1].top,third:buttons[2].top,selectorTop:selector.top,selectorLeft:selector.left,
+      overflow:document.documentElement.scrollWidth>innerWidth+1 || document.querySelector('main').scrollWidth>document.querySelector('main').clientWidth+1};
+  });
+  assert.equal(menuLayout.overflow,false);
+  if(width>=600){assert.equal(menuLayout.first,menuLayout.second);assert.ok(menuLayout.third>menuLayout.first);}
+  if(width>=900)assert.ok(menuLayout.selectorLeft>width/2,'Veranstaltungsauswahl rechts im Desktopkopf');
+
   await page.getByRole('button',{name:'Dokumente',exact:true}).click();
   await page.getByText('FM / JEM Antrag nicht möglich',{exact:false}).click();
   await page.getByRole('button',{name:'Fehler beheben',exact:true}).first().click();

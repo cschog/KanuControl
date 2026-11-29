@@ -23,10 +23,9 @@ export function ActiveEventSelector() {
     return () => { current = false; };
   }, [schema, active?.id]);
   const selected = options.find(v => v.id === active?.id) ?? null;
-  return <Box sx={{ py: 0.5, width: { xs: "100%", sm: 460 }, maxWidth: "100%" }}>
-    <Typography variant="caption">{schema}</Typography>
+  return <Box sx={{ py: 0.5, width: "100%", maxWidth: "100%" }}>
     <Tooltip title="Veranstaltungsbezogene Funktionen beziehen sich auf die aktuell ausgewählte Veranstaltung.">
-      <Box sx={{ bgcolor: "background.paper", color: "text.primary", borderRadius: 1, p: 1 }}>
+      <Box sx={{ bgcolor: "background.paper", color: "text.primary", borderRadius: 1, p: 1.25, border: "1px solid", borderColor: "divider" }}>
         <Autocomplete options={options} value={selected} size="small" disableClearable={!!selected}
           disabled={busy} loading={busy} getOptionLabel={v => `${v.name} (${v.beginnDatum})`}
           isOptionEqualToValue={(a, b) => a.id === b.id}

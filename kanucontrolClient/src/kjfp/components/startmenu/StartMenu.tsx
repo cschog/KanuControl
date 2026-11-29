@@ -107,7 +107,7 @@ const StartMenue = () => {
     : [];
 
   return (
-    <Box>
+    <Box sx={{ maxWidth: 1040, mx: "auto" }}>
       <MenueHeader contextText={contextText} />
 
       {loading && <Alert severity="info">Lade Kontext…</Alert>}
@@ -117,11 +117,13 @@ const StartMenue = () => {
         { title: "Finanzen", buttons: finanzBereiche.map(b => ({ ...b, disabled: false })) },
         { title: "Konfiguration und erzeugte Dokumente", buttons: [allgemeineButtons[4], allgemeineButtons[5]] },
       ].filter(group => group.buttons.length > 0).map(group => (
-        <Paper component="section" variant="outlined" key={group.title} sx={{ p: { xs: 1.5, md: 2 }, mb: 2 }}>
-          <Typography component="h2" variant="h6" sx={{ mb: 1.5 }}>{group.title}</Typography>
-          <Grid container spacing={1.5}>
+        <Paper component="section" aria-label={group.title} variant="outlined" key={group.title}
+          sx={{ px: { xs: 2, md: 4 }, py: { xs: 2, md: 2.5 }, mb: 2,
+            borderColor: "divider", borderTop: "3px solid", borderTopColor: "text.secondary", boxShadow: "none" }}>
+          <Typography component="h2" variant="h6" sx={{ mb: 2, textAlign: "center", fontWeight: 600 }}>{group.title}</Typography>
+          <Grid container spacing={1.5} sx={{ maxWidth: 800, mx: "auto" }}>
             {group.buttons.map(btn => (
-              <Grid key={btn.key} size={{ xs: 12, sm: 6, md: group.title === "Basisdaten" ? 3 : 4 }}>
+              <Grid key={btn.key} size={{ xs: 12, sm: 6, md: group.title === "Finanzen" ? 4 : 6 }}>
                 <ModuleButton label={btn.label}
                   moduleType={group.title === "Finanzen" ? moduleTypeMap.finanzen : moduleTypeMap[btn.key as keyof typeof moduleTypeMap]}
                   disabled={btn.disabled || loadingStammdaten} onClick={() => navigate(btn.path)} />
