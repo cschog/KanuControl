@@ -1,0 +1,8 @@
+PASS PromQL parser: OfflineBackupFailed
+PASS PromQL parser: OfflineBackupMissed
+PASS PromQL parser: OfflineBackupStuck
+PASS PromQL parser: OfflineBackupUnsafeToPowerOff
+PASS PromQL parser: OfflineBackupLowSpace
+PASS PromQL parser: OfflineBackupMetricsMissing
+PASS PromQL parser: OfflineBackupWarning
+Read-only ad-hoc queries only; no rules loaded

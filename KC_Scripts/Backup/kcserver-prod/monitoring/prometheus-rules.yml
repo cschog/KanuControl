@@ -1,0 +1,33 @@
+groups:
+  - name: kc-backup
+    rules:
+      - alert: KCBackupFailed
+        expr: kc_backup_last_exit_code != 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: 'KC backup {{ $labels.category }} failed on {{ $labels.instance }}'
+      - alert: KCBackupStuck
+        expr: (time() - kc_backup_last_attempt_seconds > 7200) and (kc_backup_in_progress == 1)
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: 'KC backup worker is stuck; inspect NFS without starting more workers'
+      - alert: KCBackupOverdue
+        expr: (time() - kc_backup_last_success_seconds{category="daily"} > 93600) or (time() - kc_backup_last_success_seconds{category="weekly"} > 691200) or (time() - kc_backup_last_success_seconds{category="monthly"} > 2851200)
+        for: 10m
+        labels: {severity: critical}
+        annotations:
+          summary: 'Successful KC backup {{ $labels.category }} is overdue'
+      - alert: KCBackupMetricsMissing
+        expr: absent(kc_backup_last_attempt_seconds{category="daily"}) or absent(kc_backup_last_attempt_seconds{category="weekly"}) or absent(kc_backup_last_attempt_seconds{category="monthly"})
+        for: 30m
+        labels: {severity: warning}
+        annotations:
+          summary: 'KC backup metrics missing; verify node exporter, cron and host availability'
+      - alert: KCBackupWarning
+        expr: kc_backup_warning == 1
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: 'KC backup completed with a warning; inspect local logs'

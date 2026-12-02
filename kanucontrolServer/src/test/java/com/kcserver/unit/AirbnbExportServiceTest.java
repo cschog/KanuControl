@@ -15,7 +15,7 @@ class AirbnbExportServiceTest {
     AirbnbExportRegistry registry;MietobjektRepository objekte;BuchungRepository buchungen;AirbnbExportService service;Mietobjekt objekt;
     AirbnbExportRegistry.Config config(boolean aktiv,long version){return new AirbnbExportRegistry.Config("club_a",7,aktiv,Set.of(10L,11L),version,true);}
     @BeforeEach void setup(){
-        TenantContext.setCurrentTenant("club_a");registry=mock(AirbnbExportRegistry.class);objekte=mock(MietobjektRepository.class);buchungen=mock(BuchungRepository.class);service=new AirbnbExportService(registry,objekte,buchungen);
+        TenantContext.setCurrentTenant("club_a");registry=mock(AirbnbExportRegistry.class);objekte=mock(MietobjektRepository.class);buchungen=mock(BuchungRepository.class);service=new AirbnbExportService(registry,objekte,buchungen,mock(AirbnbImportRegistry.class));
         objekt=new Mietobjekt();objekt.setId(7L);objekt.setAnreisezeit(LocalTime.of(16,0));objekt.setAbreisezeit(LocalTime.of(14,0));
         for(long id:List.of(10L,11L)){var b=new Mietbereich();b.setId(id);b.setBezeichnung(id==10?"Erdgeschoss mit Wiese":"Obergeschoss");b.setMietobjekt(objekt);objekt.getMietbereiche().add(b);}
         when(objekte.findById(7L)).thenReturn(Optional.of(objekt));when(objekte.findLockedById(7L)).thenReturn(Optional.of(objekt));

@@ -370,8 +370,12 @@ public class PersonServiceImpl implements PersonService {
 
     @Override
     public PersonDetailDTO createPerson(PersonSaveDTO dto) {
+        return createImportedPerson(dto, false);
+    }
 
-        if (dto.getGeburtsdatum() != null &&
+    @Override
+    public PersonDetailDTO createImportedPerson(PersonSaveDTO dto, boolean confirmedDuplicate) {
+        if (!confirmedDuplicate && dto.getGeburtsdatum() != null &&
                 personRepository.existsByVornameAndNameAndGeburtsdatum(
                         dto.getVorname(),
                         dto.getName(),
@@ -441,7 +445,15 @@ public class PersonServiceImpl implements PersonService {
 
     @Override
     public PersonDetailDTO updatePerson(long id, PersonSaveDTO dto) {
+        return updatePersonInternal(id, dto, true);
+    }
 
+    @Override
+    public PersonDetailDTO updateImportedPerson(long id, PersonSaveDTO dto) {
+        return updatePersonInternal(id, dto, false);
+    }
+
+    private PersonDetailDTO updatePersonInternal(long id, PersonSaveDTO dto, boolean syncMemberships) {
         // 1. LOAD
         Person existing = personRepository.findDetailById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -466,7 +478,7 @@ public class PersonServiceImpl implements PersonService {
         bankLookupService.fillBankNameIfMissing(existing);
 
         // 5. EXTRA LOGIK
-        syncMitgliedschaften(existing, dto.getMitgliedschaften());
+        if (syncMemberships) syncMitgliedschaften(existing, dto.getMitgliedschaften());
 
         if (existing.getCountryCode() == null) {
             existing.setCountryCode(CountryCode.DE);

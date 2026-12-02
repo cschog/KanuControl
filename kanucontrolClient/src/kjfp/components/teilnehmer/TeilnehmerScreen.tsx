@@ -1,3 +1,4 @@
+import { MemberJsonImportDialog } from "@/core/components/person/import/MemberJsonImportDialog";
 import { formatPersonName } from "@/core/utils/personName";
 import { useEffect, useState, useCallback } from "react";
 import { getApiErrorMessage } from "@/kjfp/api/utils/apiError";
@@ -50,6 +51,7 @@ export default function TeilnehmerScreen() {
      DATA
      ========================================================= */
 
+  const [jsonImportOpen, setJsonImportOpen] = useState(false);
   const [available, setAvailable] = useState<PersonList[]>([]);
   const [assigned, setAssigned] = useState<TeilnehmerList[]>([]);
   const [selAvailable, setSelAvailable] = useState<PersonList[]>([]);
@@ -426,6 +428,12 @@ export default function TeilnehmerScreen() {
     return <Typography align="center">Keine aktive Veranstaltung</Typography>;
   }
 
+  const jsonImport = <>
+    <Button variant="outlined" sx={{ mb: 2 }} onClick={() => setJsonImportOpen(true)}>Teilnehmer aus JSON importieren</Button>
+    <MemberJsonImportDialog open={jsonImportOpen} eventId={active.id} kjfp={!gemeinsameAnsicht && active.kjfpAktiv}
+      onClose={() => setJsonImportOpen(false)} onImported={load} />
+  </>;
+
   const roleWarningDialog = (
       <Dialog open={roleWarningOpen} onClose={cancelRoleChange}>
         <DialogTitle>Mitarbeiterrolle ändern?</DialogTitle>
@@ -474,6 +482,7 @@ export default function TeilnehmerScreen() {
         >
           Teilnehmer — {active.name}
         </Typography>
+        {jsonImport}
         {active.kjfpAktiv && active.fahrtenAktiv && (
           <Button size="small" variant="outlined" sx={{ mb: 1 }} onClick={() => setGemeinsameSicht((v) => !v)}>
             {gemeinsameAnsicht ? "KJFP-Teilnehmer anzeigen" : "Alle Veranstaltungsteilnehmer anzeigen"}
@@ -745,6 +754,7 @@ export default function TeilnehmerScreen() {
       >
         Teilnehmer — {active.name}
       </Typography>
+      {jsonImport}
       {active.kjfpAktiv && active.fahrtenAktiv && (
         <Button size="small" variant="outlined" sx={{ mb: 1 }} onClick={() => setGemeinsameSicht((v) => !v)}>
           {gemeinsameAnsicht ? "KJFP-Teilnehmer anzeigen" : "Alle Veranstaltungsteilnehmer anzeigen"}

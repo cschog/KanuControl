@@ -1,8 +1,8 @@
 # Hilfe und Bedienungsanleitungen
 
-**Dokumentationsstand: 29. November 2026 · Version: KanuControl 2.7.0**
+**Dokumentationsstand: 2. Dezember 2026 · Version: KanuControl 2.8.0**
 
-Die Hilfe beschreibt die Funktionen und Bedienverbesserungen von Release 2.7.0. Welche Fassung in DEV, TEST oder PROD läuft, hängt von der jeweiligen Bereitstellung ab.
+Die Hilfe beschreibt die Funktionen und Bedienverbesserungen von Release 2.8.0. Welche Fassung in DEV, TEST oder PROD läuft, hängt von der jeweiligen Bereitstellung ab.
 
 Wähle die Anleitung für den Bereich, in dem du arbeiten möchtest. Die Module haben eigene Abläufe und einen eigenen Arbeitskontext.
 
@@ -16,7 +16,7 @@ Für Vereine, Personen, Veranstaltungen mit Programmentwurf und Planungskopie, T
 
 [Bedienungsanleitung Vermietung öffnen](/info/bedienungsanleitung-vermietung.md)
 
-Für Mieter, Mietobjekte und Mietbereiche, Buchungen, Mietpreise, Rabatte, Verbrauchskosten, Anzahlung, Kaution, Sperrzeiten, Homepage-Anbindung und Airbnb-Kalenderexport.
+Für Mieter, Mietobjekte und Mietbereiche, Buchungen, Mietpreise, Rabatte, Verbrauchskosten, Anzahlung, Kaution, Sperrzeiten, Homepage-Anbindung sowie Airbnb-Kalenderexport und -import.
 
 ## Fahrten
 

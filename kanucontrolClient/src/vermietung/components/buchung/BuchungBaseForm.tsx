@@ -37,7 +37,7 @@ import type { BuchungSave } from "@/vermietung/types/BuchungSave";
 import { useVermietungContext } from "@/vermietung/context/VermietungContext";
 
 import { FormFeldDatePicker } from "@/core/components/common/FormFeldDatePicker";
-import { PersonAutocomplete } from "@/core/components/person/PersonAutocomplete";
+import MieterBuchungsauswahl from "../mieter/MieterBuchungsauswahl";
 import { VereinAutocomplete } from "@/core/components/verein/VereinAutocomplete";
 import type { VerbrauchskostenVorschau } from "@/vermietung/types/VerbrauchskostenVorschau";
 import type { Buchung } from "@/vermietung/types/Buchung";
@@ -402,9 +402,8 @@ export const BuchungBaseForm: React.FC<Props> = ({
       <Button onClick={() => onExpandedChange([])}>Alle zuklappen</Button>
     </Box>
     {bereich('mieter', 'Mieter und Veranstalter', `${mieterName} · ${veranstalter?.name || 'kein Veranstalter'} · ${rabattLabel}`, <>
-        <PersonAutocomplete
-          label="Mieter"
-          vermietung
+        <MieterBuchungsauswahl
+          airbnb={form.buchungsquelle === "AIRBNB"}
           value={mieter}
           disabled={!buchungsdatenEditierbar}
           onChange={onMieterChange}

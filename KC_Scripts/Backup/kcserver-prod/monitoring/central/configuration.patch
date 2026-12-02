@@ -1,0 +1,21 @@
+--- prometheus.yml
++++ prometheus.yml
+@@ -1,5 +1,8 @@
+ global:
+   scrape_interval: 15s
++
++rule_files:
++  - /etc/prometheus/rules/kc-backup.yml
+ 
+ scrape_configs:
+ 
+--- docker-compose.yml
++++ docker-compose.yml
+@@ -10,6 +10,7 @@
+       - "9090:9090"
+     volumes:
+       - ./prometheus.yml:/etc/prometheus/prometheus.yml
++      - ./rules:/etc/prometheus/rules:ro
+ 
+   grafana:
+     image: grafana/grafana

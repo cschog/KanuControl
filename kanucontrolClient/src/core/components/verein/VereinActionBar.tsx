@@ -14,6 +14,7 @@ interface Props {
   onBack: () => void;
 
   onCsvImport?: () => void;
+  onJsonImport?: () => void;
 
   onChangeKontoinhaber?: () => void;
 
@@ -65,6 +66,7 @@ export function VereinActionBar(props: Props) {
           onClick: onCancelEdit,
         },
 
+        ...(props.onJsonImport ? [{ label: "JSON importieren", variant: "outlined" as const, onClick: props.onJsonImport }] : []),
         ...(onCsvImport
           ? [
               {

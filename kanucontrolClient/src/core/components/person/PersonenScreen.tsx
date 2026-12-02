@@ -1,3 +1,6 @@
+import type { ExportScope } from "@/core/api/services/memberTransfer";
+import { MemberJsonImportDialog } from "./import/MemberJsonImportDialog";
+import { downloadBlob, exportPersonsJson } from "@/core/api/services/memberTransfer";
 import { useLocation } from "react-router-dom";
 import { useValidationFieldFocus } from "@/core/validation/useValidationFieldFocus";
 import { useUnsavedChanges } from "@/core/validation/unsavedChanges";
@@ -30,7 +33,6 @@ import {
   updatePerson,
   getPersonsScroll,
   createPerson,
-  exportPersonsCsv,
 } from "@/core/api/services/personApi";
 
 import { PersonList, PersonDetail, PersonSave } from "@/core/api/types/person/Person";
@@ -45,6 +47,9 @@ import {
   DialogContent,
   DialogTitle,
   Paper,
+  FormControlLabel,
+  Radio,
+  RadioGroup,
   Typography,
   ToggleButton,
   ToggleButtonGroup,
@@ -88,6 +93,11 @@ export default function PersonenScreen() {
   const [selectedPerson, setSelectedPerson] = useState<PersonDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
+  const [jsonImportOpen, setJsonImportOpen] = useState(false);
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [exportScope, setExportScope] = useState<ExportScope>("BASIC");
+  const [exporting, setExporting] = useState(false);
+  const exportRunning = useRef(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [copyOpen, setCopyOpen] = useState(false);
   const [copyData, setCopyData] = useState<Partial<PersonSave>>();
@@ -198,16 +208,19 @@ export default function PersonenScreen() {
   const loadRef = useRef(load);
 
   const handleRowSelectionChange = useCallback((persons: PersonList[]) => {
-    const nextIds = new Set(persons.map((person) => person.id));
+    const visibleIds = new Set(rows.map((person) => person.id));
 
     setSelectedIds((current) => {
+      // A table action changes only the currently displayed rows.
+      const nextIds = new Set([...current].filter((id) => !visibleIds.has(id)));
+      persons.forEach((person) => nextIds.add(person.id));
       if (current.size === nextIds.size && [...current].every((id) => nextIds.has(id))) {
         return current;
       }
 
       return nextIds;
     });
-  }, []);
+  }, [rows]);
 
   useEffect(() => {
     loadRef.current = load;
@@ -223,10 +236,6 @@ export default function PersonenScreen() {
     hasMoreRef.current = true;
     loadRef.current();
   }, [debounceSearch, vereinFilter, filterModel, sorting, aktivFilter, statusFilter]);
-
-  useEffect(() => {
-    setSelectedIds(new Set());
-  }, [debounceSearch, vereinFilter, aktivFilter, statusFilter, filterModel, sorting]);
 
   /* ========================================================= */
   /* 🔄 DETAIL */
@@ -368,25 +377,15 @@ export default function PersonenScreen() {
     }
   };
 
-  const handleCsvExport = async () => {
-    if (selectedIds.size === 0) return;
-
+  const handleJsonExport = async () => {
+    if (selectedIds.size === 0 || exportRunning.current) return;
+    exportRunning.current = true; setExporting(true);
     try {
-      const blob = await exportPersonsCsv([...selectedIds]);
-
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = "personen-export.csv";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      window.URL.revokeObjectURL(url);
+      downloadBlob(await exportPersonsJson([...selectedIds], exportScope), "personen-export.json");
+      setExportDialogOpen(false);
     } catch (error) {
-      console.error("CSV-Export fehlgeschlagen", error);
-    }
+      setError(getApiErrorMessage(error, "JSON-Export fehlgeschlagen."));
+    } finally { exportRunning.current = false; setExporting(false); }
   };
 
   useEffect(() => {
@@ -738,24 +737,17 @@ export default function PersonenScreen() {
                     },
                   },
                   {
-                    label: `Alle auswählen (${rows.length})`,
+                    label: `Alle sichtbaren auswählen (${rows.length})`,
                     variant: "outlined",
                     onClick: () => {
-                      setSelectedIds(new Set(rows.map((row) => row.id)));
+                      setSelectedIds((current) => new Set([...current, ...rows.map((row) => row.id)]));
                     },
                   },
                   {
-                    label: `Auswahl löschen (${selectedIds.size})`,
-                    variant: "outlined",
-                    onClick: () => {
-                      setSelectedIds(new Set());
-                    },
-                  },
-                  {
-                    label: `CSV exportieren (${selectedIds.size})`,
+                    label: `JSON exportieren (${selectedIds.size})`,
                     variant: "contained",
-                    disabled: selectedIds.size === 0,
-                    onClick: handleCsvExport,
+                    disabled: selectedIds.size === 0 || exporting,
+                    onClick: () => setExportDialogOpen(true),
                   },
                   {
                     label: `Löschen (${selectedIds.size})`,
@@ -770,8 +762,12 @@ export default function PersonenScreen() {
                     variant: "outlined",
                     onClick: () => {
                       setSelectionMode(true);
-                      setSelectedIds(new Set());
                     },
+                  },
+                  {
+                    label: "JSON importieren",
+                    variant: "outlined",
+                    onClick: () => setJsonImportOpen(true),
                   },
                   {
                     label: "Neue Person",
@@ -782,6 +778,24 @@ export default function PersonenScreen() {
           }
         />
       )}
+      <Dialog open={exportDialogOpen} onClose={() => { if (!exporting) setExportDialogOpen(false); }} fullWidth maxWidth="sm">
+        <DialogTitle>JSON-Export konfigurieren</DialogTitle>
+        <DialogContent>
+          <Typography sx={{ mb: 2 }}>{selectedIds.size} ausgewählte Personen exportieren</Typography>
+          <RadioGroup aria-label="Umfang der Personendaten" value={exportScope} onChange={(_, value) => setExportScope(value as ExportScope)}>
+            <FormControlLabel disabled={exporting} value="BASIC" control={<Radio />} label="Basisdaten ohne Bankverbindung und Telefonnummern, mit eFZ" />
+            <FormControlLabel disabled={exporting} value="FULL" control={<Radio />} label="Alle Personendaten einschließlich Bankverbindung und eFZ" />
+          </RadioGroup>
+          <Typography variant="body2" sx={{ mt: 1 }}>Die Basisdaten enthalten Stammdaten, Adresse, E-Mail, Vereinszuordnungen und das eFZ-Datum. Bankname, IBAN, BIC sowie Telefon- und Festnetznummer werden weggelassen.</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button disabled={exporting} onClick={() => setExportDialogOpen(false)}>Abbrechen</Button>
+          <Button variant="contained" disabled={exporting || selectedIds.size === 0} onClick={handleJsonExport}>{exporting ? "Export läuft …" : "Exportieren"}</Button>
+        </DialogActions>
+      </Dialog>
+      <MemberJsonImportDialog open={jsonImportOpen} onClose={() => setJsonImportOpen(false)} onImported={async () => {
+        cursorRef.current = null; setRows([]); hasMoreRef.current = true; await loadRef.current();
+      }} />
       <PersonCreateDialog
         open={copyOpen}
         onClose={() => setCopyOpen(false)}

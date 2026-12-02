@@ -11,6 +11,6 @@ export default defineConfig({
   root,plugins:[react()],
   cacheDir:join(tmpdir(),`kanucontrol-kjfp-${createHash('sha256').update(root).digest('hex').slice(0,12)}-${port}`),
   resolve:{alias:{"@":`${root}/src`},dedupe:["react","react-dom"]},
-  optimizeDeps:{entries:["programmentwurf","veranstaltung-kopie","belegdrehung","kjfp-simulation","kjfp-mobile","mkv-usability","hilfe-info","veranstaltung-programm"].map(name=>`tests/${name}/index.html`)},
+  optimizeDeps:{entries:["programmentwurf","veranstaltung-kopie","belegdrehung","kjfp-simulation","kjfp-mobile","mkv-usability","hilfe-info","veranstaltung-programm","member-json","person-selection"].map(name=>`tests/${name}/index.html`)},
   server:{host:"127.0.0.1",port,strictPort:true,fs:{allow:[root,realpathSync(`${root}/node_modules`)]}},
 });

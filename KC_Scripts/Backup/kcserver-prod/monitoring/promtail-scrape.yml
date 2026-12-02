@@ -1,0 +1,8 @@
+# Add as a further entry in scrape_configs; keep the existing system job.
+- job_name: kc-backup
+  static_configs:
+    - targets: [localhost]
+      labels:
+        job: kc-backup
+        host: kcserver-prod
+        __path__: /var/log/kc-backup/*.log

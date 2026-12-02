@@ -8,6 +8,7 @@ import { getApiErrorMessage } from "@/kjfp/api/utils/apiError";
 import { useVermietungContext } from "@/vermietung/context/VermietungContext";
 import type { Mietobjekt } from "@/vermietung/types/Mietobjekt";
 import type { Mietbereich } from "@/vermietung/types/Mietbereich";
+import AirbnbImportVerwaltung from "./AirbnbImportVerwaltung";
 
 function Einstellungen({ objektId }: { objektId: number }) {
   const [form, setForm] = useState<AirbnbExport | null>(null);
@@ -112,8 +113,8 @@ export default function AirbnbExportVerwaltung() {
     return () => { cancelled = true; };
   }, [mietobjekt?.id]);
   return <Stack spacing={2}>
-    <Typography variant="h6">Airbnb-Kalenderexport</Typography>
-    <Typography>KC → Airbnb: Kalenderdaten werden als iCal-Abonnement bereitgestellt. Airbnb-Buchungen werden hier noch nicht nach KC übernommen.</Typography>
+    <Typography variant="h6">Airbnb-Kalender</Typography>
+    <Typography>KC → Airbnb: Kalenderdaten werden als iCal-Abonnement bereitgestellt. Für das Bootshaus lässt sich zusätzlich der Import von Airbnb-Buchungen einrichten.</Typography>
     <Alert severity="info">Die interne Belegung ist sofort gespeichert. Airbnb übernimmt Änderungen erst beim nächsten eigenen iCal-Abruf; ein erfolgreicher Abruf oder eine externe Sperre kann von KanuControl nicht bestätigt werden. Unter Airbnb → Kalender → Verfügbarkeit → Kalender verknüpfen kannst du den iCal-Link hinzufügen und den Abruf manuell aktualisieren.</Alert>
     {error && <Alert severity="error">{error}</Alert>}
     {loading ? <CircularProgress /> : objekte.length === 0 ? <Typography>Bitte zuerst ein Mietobjekt anlegen.</Typography> : <>
@@ -121,6 +122,8 @@ export default function AirbnbExportVerwaltung() {
         {objekte.map(o => <MenuItem key={o.id} value={o.id}>{o.bezeichnung}</MenuItem>)}
       </TextField>
       {selected !== "" && <Einstellungen key={selected} objektId={selected} />}
+      {selected !== "" && objekte.find(o => o.id === selected)?.bezeichnung.trim().toLowerCase() === "bootshaus"
+        && <AirbnbImportVerwaltung key={`import-${selected}`} objektId={selected} />}
     </>}
   </Stack>;
 }

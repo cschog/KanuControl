@@ -2,9 +2,9 @@
 
 Webbasierte Vereins-, Veranstaltungs- und Vermietungsverwaltung für Kanuvereine und Kanuverbände.
 
-**Client und Server:** 2.7.0 · **Versionsstand:** 29. November 2026
+**Client und Server:** 2.8.0 · **Versionsstand:** 2. Dezember 2026
 
-Release 2.7.0 umfasst den PDF-Abschlussbericht, die gemeinsamen MUI-Dialoge sowie die aktualisierten Hilfe- und Infoseiten. Ein Push oder Git-Tag aktualisiert keine laufende Installation.
+Release 2.8.0 ergänzt Airbnb-Import, offene Buchungsaufgaben und Mieter-Schnellanlage sowie den JSON-Mitgliederimport und die überarbeiteten Backup- und Deployment-Werkzeuge. Ein Push oder Git-Tag aktualisiert keine laufende Installation.
 
 Versionsschema und gemeinsames Hochzählen: [docs/Versionierung.md](docs/Versionierung.md).
 
@@ -92,7 +92,7 @@ docs/                   Fachliche und technische Dokumentation
 legal/                  Rechtliche Betriebsunterlagen und Drittanbietertexte
 ```
 
-Das neueste im Repository abgelegte WordPress-ZIP-Paket ist **0.1.19**. Der Quellordner `WordPress_Plugin/kc-buchungsanfrage/` nennt derzeit **0.1.18**. Paketstand, Quellordner und tatsächlich installierte WordPress-Version sind daher getrennt zu prüfen. Die Pluginversion ist unabhängig von der KanuControl-Version.
+Das neueste im Repository abgelegte WordPress-ZIP-Paket ist **0.1.20**. Der ältere Integrationsquellordner `integrationen/wordpress/kc-buchungsanfrage/` nennt **0.1.11**; der zuvor doppelt abgelegte Quellordner und ältere ZIP-Stände wurden bereinigt. Paketstand, Quellordner und tatsächlich installierte WordPress-Version sind daher getrennt zu prüfen. Die Pluginversion ist unabhängig von der KanuControl-Version.
 
 ## Lokale Entwicklung
 
@@ -191,7 +191,7 @@ Die Datenschutzseite enthält auch die im Code erkennbaren Verbindungen zum Anme
 
 KanuControl wird unter der [Apache License 2.0](LICENSE) bereitgestellt. Copyright-, Herkunfts- und Drittanbieterhinweise stehen in [NOTICE.md](NOTICE.md).
 
-Die Lizenzversion **2.0** ist unabhängig von der Softwareversion **2.7.0**. Für Produktname, Logo und Icon gelten die [Markenhinweise](TRADEMARK.md), einschließlich der dort erläuterten Herkunftsnennung. Drittanbieterkomponenten behalten ihre jeweiligen Lizenzen.
+Die Lizenzversion **2.0** ist unabhängig von der Softwareversion **2.8.0**. Für Produktname, Logo und Icon gelten die [Markenhinweise](TRADEMARK.md), einschließlich der dort erläuterten Herkunftsnennung. Drittanbieterkomponenten behalten ihre jeweiligen Lizenzen.
 
 Copyright © 2026 Chris Schog.
 
@@ -200,3 +200,10 @@ Copyright © 2026 Chris Schog.
 Im Detail einer gespeicherten Veranstaltung kann im Bereich **Abschlussbericht / Programm (PDF)** eine PDF bis 10 MB hochgeladen, angezeigt, heruntergeladen, ersetzt oder entfernt werden. Sie wird an neu erzeugte KJFP-Abrechnungen FM/JEM angehängt; der Programmentwurf bleibt separat für die Anmeldung. Die Datei wird mandantenbezogen in der Datenbank gespeichert, beim Kopieren nicht übernommen und beim Löschen der Veranstaltung mit entfernt.
 
 Die Tenant-Migration `20261129-01-veranstaltung-programm.xml` wird mit dem Serverstart ausgeführt. Für die neue Funktion muss das Backend mit dem aktuellen Code neu gestartet werden. Technische Details und Prüfungen: [Programm-PDF](docs/Veranstaltung-Programm-PDF.md).
+
+
+### JSON Personenexport und Mitgliederimport
+
+Die Personenauswahl bietet **JSON exportieren**. Dieselbe Datei lässt sich über **JSON importieren** oder **Teilnehmer aus JSON importieren** erneut einlesen. Der fünfstufige Dialog erkennt vorhandene Personen, zeigt Feldunterschiede, erlaubt individuelle Importentscheidungen und eine optionale Veranstaltungszuordnung. Erst die abschließende Durchführung schreibt Daten. Bestehende Mitgliedschaften, Hauptvereine, Teilnehmerrollen und Zahlungen bleiben geschützt.
+
+Die Tenant-Migration `20261129-02-member-import-audit.xml` ergänzt das Importprotokoll. Backend und Frontend gemeinsam aktualisieren. Format, Berechtigungen, Grenzen und Prüfungen: [JSON-Mitgliederimport](docs/JSON-Mitgliederimport.md).

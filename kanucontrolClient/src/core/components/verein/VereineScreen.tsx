@@ -1,3 +1,4 @@
+import { MemberJsonImportDialog } from "@/core/components/person/import/MemberJsonImportDialog";
 import apiClient from "@/core/api/client/apiClient";
 import { useLocation } from "react-router-dom";
 import { useValidationFieldFocus } from "@/core/validation/useValidationFieldFocus";
@@ -56,6 +57,7 @@ export default function VereinScreen() {
 
 
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [jsonImportOpen, setJsonImportOpen] = useState(false);
   const [csvImportOpen, setCsvImportOpen] = useState(false);
 
   const { setDetailViewOpen } = useBackNavigation();
@@ -248,6 +250,7 @@ export default function VereinScreen() {
               setEditData(null);
             }}
             onCsvImport={() => setCsvImportOpen(true)}
+            onJsonImport={() => setJsonImportOpen(true)}
             disableEdit={disableEdit}
             disableDelete={disableDelete}
           />
@@ -282,6 +285,7 @@ export default function VereinScreen() {
         />
       )}
 
+      {selected?.id && <MemberJsonImportDialog open={jsonImportOpen} verein={{ id: selected.id, name: selected.name, abk: selected.abk }} onClose={() => setJsonImportOpen(false)} onImported={() => {}} />}
       <VereinCreateDialog
         open={createDialogOpen}
         onClose={() => setCreateDialogOpen(false)}

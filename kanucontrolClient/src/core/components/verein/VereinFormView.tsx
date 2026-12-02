@@ -18,6 +18,7 @@ interface VereinFormViewProps {
   onBack: () => void;
 
   onCsvImport?: () => void;
+  onJsonImport?: () => void;
 
   disableEdit: boolean;
   disableDelete: boolean;
@@ -32,6 +33,7 @@ export const VereinFormView: React.FC<VereinFormViewProps> = ({
   onDelete,
   onBack,
   onCsvImport,
+  onJsonImport,
   disableEdit,
   disableDelete,
 }) => {
@@ -80,6 +82,7 @@ export const VereinFormView: React.FC<VereinFormViewProps> = ({
         onDelete={() => setConfirmOpen(true)}
         onBack={onBack}
         onCsvImport={onCsvImport}
+        onJsonImport={onJsonImport}
         disableEdit={disableEdit}
         disableDelete={disableDelete}
       />

@@ -26,6 +26,7 @@ public class JpaMultiTenantConfig {
         emf.setDataSource(dataSource);
         emf.setPackagesToScan(
                 "com.kcserver.core.entity",
+                "com.kcserver.core.membertransfer",
                 "com.kcserver.core.audit.entity",
                 "com.kcserver.kjfp.entity",
                 "com.kcserver.fahrten.entity",

@@ -1,6 +1,6 @@
 # Datenschutz
 
-**Dokumentationsstand: 29. November 2026 · Version: KanuControl 2.7.0**
+**Dokumentationsstand: 2. Dezember 2026 · Version: KanuControl 2.8.0**
 
 ## Verantwortlichkeit und Kontakt
 
@@ -81,3 +81,8 @@ Berechtigungen, verschlüsselte Kommunikation im bereitgestellten Betrieb, Siche
 Die konkrete Rechtsgrundlage, Empfängerliste, Aufbewahrungsfristen und gegebenenfalls ein Datenschutzbeauftragter lassen sich nicht vollständig aus dem Quellcode ableiten. Diese Angaben sind durch den Verantwortlichen für die betreffende Installation bereitzustellen. Diese Seite enthält dafür keine erfundenen Fristen oder Dienstleisterzusagen.
 
 [Impressum](/info/impressum.md) · [Hilfeübersicht](/info/bedienungsanleitung.md)
+
+
+## Airbnb-Kalenderimport
+
+Der optionale Import speichert den vertraulichen Kalenderlink serverseitig sowie Reservierungskennung, Zeitraum und KC-Zuordnung. Er benötigt kein Airbnb-Passwort. Der Link wird nicht über die Konfigurationsantwort zurückgegeben. Vollständige Gast- und Preisdaten werden nicht aus dem Kalender bezogen. Der Zugriff auf Verwaltung und Prüfaufgaben ist auf ADMIN und VERMIETUNG beschränkt.

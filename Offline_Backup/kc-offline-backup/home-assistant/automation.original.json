@@ -1,0 +1,65 @@
+{
+  "id": "1785260492736",
+  "alias": "KC Backup Steckdose",
+  "description": "Schaltet die Touro für das monatliche Backup ein und wieder aus.",
+  "triggers": [
+    {
+      "trigger": "time",
+      "at": "20:00:00",
+      "id": "einschalten"
+    },
+    {
+      "trigger": "time",
+      "at": "00:00:00",
+      "id": "ausschalten"
+    }
+  ],
+  "conditions": [],
+  "actions": [
+    {
+      "choose": [
+        {
+          "conditions": [
+            {
+              "condition": "trigger",
+              "id": "einschalten"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ now().day == 2 }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "switch.turn_on",
+              "target": {
+                "entity_id": "switch.plug_kcbackup"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "trigger",
+              "id": "ausschalten"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ now().day == 3 }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "switch.turn_off",
+              "target": {
+                "entity_id": "switch.plug_kcbackup"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "mode": "single"
+}

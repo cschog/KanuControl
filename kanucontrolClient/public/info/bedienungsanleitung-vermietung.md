@@ -1,6 +1,6 @@
 # Bedienungsanleitung Vermietung
 
-**Anwendung:** KanuControl 2.7.0 · **Dokumentationsstand:** 29. November 2026
+**Anwendung:** KanuControl 2.8.0 · **Dokumentationsstand:** 2. Dezember 2026
 
 Diese Anleitung beschreibt die Vermietung von Objekten wie dem Bootshaus. Für Veranstaltungen, Förderung und Veranstaltungsfinanzen gibt es die [Bedienungsanleitung KJFP](/info/bedienungsanleitung-kjfp.md).
 
@@ -88,7 +88,7 @@ Das Formular ergänzt verfügbare Voraussetzungen beim Auswählen. Wird eine Vor
 
 Öffne **Vermietung → Buchung** und starte die Anlage einer Direkt- oder Airbnb-Buchung für das aktive Mietobjekt.
 
-1. Mieter auswählen; bei Bedarf den Kontakt zuvor anlegen.
+1. Mieter suchen und auswählen oder direkt mit Vor- und Nachnamen anlegen. Vorhandene Namen werden nochmals geprüft; weitere Stammdaten lassen sich später unter Mieter ergänzen.
 2. Veranstalter auswählen, sofern relevant. Mieter und Veranstalter werden getrennt gepflegt; Veranstalter können auch Organisationen sein.
 3. Anreise- und Abreisedatum sowie Uhrzeiten prüfen.
 4. Mietbereiche auswählen.
@@ -389,3 +389,12 @@ Das WordPress-Plugin ab Version 0.1.18 zeigt pro Tag eine gemeinsame Sperrzeile.
 Die Kautionsverrechnung berücksichtigt die aktuellen Verbrauchskosten, die Extra-Reinigung und Entschädigungen gemeinsam. Bereits erfasste Zahlungen und Verrechnungen auf diese Nebenkosten werden angerechnet. Der Vorschlag ist auf die noch offenen Nebenkosten und die tatsächlich verfügbare Kaution begrenzt. Auch ohne Verbrauchskosten können Extra-Reinigung und Entschädigungen mit der Kaution verrechnet werden.
 
 Beispiel: 107,60 € Verbrauch + 30,00 € Extra-Reinigung + 20,00 € Entschädigung ergeben 157,60 € Nebenkosten. Sind 107,60 € bereits verrechnet, werden bei einer weiteren Verrechnung nur die offenen 50,00 € vorgeschlagen. Die Ausführung erfolgt weiterhin ausdrücklich über den Verrechnungsbutton; die Einzelpositionen der Rechnung bleiben erhalten.
+
+
+## Airbnb-Import und offene Aufgaben
+
+Unter **Verwaltung → Vorlagen & Anbindungen → Airbnb-Kalender** das Bootshaus auswählen und den Airbnb-Exportlink im Bereich **Airbnb → KC** speichern. **Import von Airbnb aktivieren** einschalten. **Jetzt synchronisieren** startet einen zusätzlichen Abruf; automatisch läuft der aktivierte Import alle 15 Minuten.
+
+Übernommen werden Reservierungen mit Anreise ab 01.01.2027 ausschließlich für **Bootshaus komplett**. Dieser als Airbnb-Inserat gekennzeichnete Bereich muss EG mit Wiese und OG über seine Belegung sperren. Einzelne Etagen stehen auf Airbnb nicht zur Auswahl. Gastdaten und Preise müssen ergänzt werden; allgemeine Kalendersperren werden nicht als Buchungen angelegt.
+
+Beim Öffnen von Vermietung wird die erste importierte Buchung mit offenen Aufgaben direkt geöffnet. **Angaben ergänzen** startet die Bearbeitung. Nach dem Speichern Gastdaten, Personenzahl und Airbnb-Beträge prüfen und **Daten und Beträge geprüft** wählen. Über **Nächste offene Airbnb-Aufgabe** geht es weiter; **Zur Vermietungsübersicht** öffnet das normale Menü. Neue Kalenderänderungen und Stornierungshinweise werden erneut zur Prüfung vorgelegt. KC storniert oder löscht keine Buchung allein deshalb, weil ein Kalendereintrag fehlt.

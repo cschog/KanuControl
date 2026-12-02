@@ -1,6 +1,6 @@
 # Impressum
 
-**Dokumentationsstand: 29. November 2026**
+**Dokumentationsstand: 2. Dezember 2026**
 
 ## Anbieter und technischer Betrieb
 
@@ -22,7 +22,7 @@ Die genannten Kontakt- und Adressangaben entsprechen den im Projekt hinterlegten
 
 KanuControl ist eine webbasierte Vereins-, Veranstaltungs- und Vermietungsverwaltung für Kanuvereine und Verbände. Sie unterstützt KJFP-Maßnahmen, gemeinsame Vereinsaktionen und Fahrten sowie Vermietung einschließlich Buchungen, Zahlungen, Abrechnung, Dokumenten und Kommunikation.
 
-Die Hilfe beschreibt Release **2.7.0** vom **29. November 2026**. Die tatsächlich laufenden Client- und Serverversionen hängen von der jeweiligen Bereitstellung ab. Ein Release-Commit oder Git-Tag aktualisiert keine laufende TEST- oder PROD-Installation.
+Die Hilfe beschreibt Release **2.8.0** vom **2. Dezember 2026**. Die tatsächlich laufenden Client- und Serverversionen hängen von der jeweiligen Bereitstellung ab. Ein Release-Commit oder Git-Tag aktualisiert keine laufende TEST- oder PROD-Installation.
 
 ## Vereinsdaten und Datenschutz
 

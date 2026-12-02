@@ -1,6 +1,6 @@
 # Bedienungsanleitung Fahrten
 
-**Anwendung:** KanuControl 2.7.0 · **Dokumentationsstand:** 29. November 2026
+**Anwendung:** KanuControl 2.8.0 · **Dokumentationsstand:** 2. Dezember 2026
 
 Das Fahrtenmodul verbindet gemeinsame Personen und Aktionen mit Fahrten auf Flüssen, Kanus, Lizenzen, Besatzungen und Kilometer-Auswertung. Für Förderung und Veranstaltungsfinanzen verwende die [Bedienungsanleitung KJFP](/info/bedienungsanleitung-kjfp.md).
 

@@ -3,6 +3,9 @@ import type { PersonRef } from "@/core/api/types/person/PersonRef";
 import type { Mieter, MieterSave } from "@/vermietung/types/Mieter";
 
 const baseUrl = "/vermietung/mieter";
+export async function schnellanlageMieter(payload: { vorname: string; name: string; airbnb: boolean }): Promise<{ personId: number; vorname: string; name: string; angelegt: boolean }> {
+  return (await apiClient.post(`${baseUrl}/schnellanlage`,payload)).data;
+}
 
 export async function getMieter(): Promise<Mieter[]> {
   const response = await apiClient.get<Mieter[]>(baseUrl);

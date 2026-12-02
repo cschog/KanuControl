@@ -1,3 +1,19 @@
+# Was ist neu? – KanuControl 2.8.0
+
+**Quellstand: 2. Dezember 2026 · Client und Server: 2.8.0**
+
+- **Airbnb → KC:** Automatischer Kalenderimport für das Bootshaus mit Anreise ab 1. Januar 2027. Jede Reservierung wird als eine Buchung für **Bootshaus komplett** übernommen; EG mit Wiese und OG werden über die Belegungsregeln gemeinsam gesperrt. Kalendersperren sind keine Buchungen. Der aktivierte Import läuft standardmäßig alle 15 Minuten und lässt sich manuell starten.
+- **Offene Airbnb-Aufgaben:** Beim Einstieg in Vermietung öffnet KC direkt eine importierte Buchung mit Handlungsbedarf. Gastname, Personenzahl und Beträge werden ergänzt bzw. geprüft. Erledigte Prüfungen bleiben erledigt; neue Kalenderänderungen erzeugen erneut einen Hinweis. Stornierungen und Konflikte werden zur Prüfung vorgelegt.
+- **Mieter direkt anlegen:** In der Buchung nach vorhandenen Mietern suchen oder einen neuen Mieter mit Vor- und Nachnamen anlegen. Der Server prüft erneut auf gleiche Namen. Bei mehreren Treffern ist eine ausdrückliche Auswahl nötig. Adresse und Kontaktdaten lassen sich später unter Mieter ergänzen.
+- **JSON-Personenexport und Mitgliederimport:** Exportierte Personen wieder einlesen, vorhandene Einträge abgleichen, Feldunterschiede prüfen und optional einer Veranstaltung zuordnen. Der Importdialog schreibt erst bei der abschließenden Durchführung. Ein mandantenbezogenes Protokoll dokumentiert den Import.
+- **Personen- und Vereinsbedienung:** Überarbeitete Auswahl-, Tabellen- und Bearbeitungsabläufe sowie zugehörige Browserprüfungen.
+- **Betriebswerkzeuge:** Aktualisierte Backend-Deployment-Einstiege sowie Skripte und Dokumentation für Server-, Wochen-, Monats- und Offline-Backups, Aufbewahrung, Monitoring und Speicherbereinigung. Enthaltene Bestandsanalysen sind historische Betriebsdokumentation, keine auszuführenden Release-Schritte.
+- **WordPress:** Buchungsanfrage-ZIP 0.1.20 im Repository; ältere ZIP-Stände und der doppelte Quellordner wurden bereinigt. Die installierte Pluginversion ist unabhängig von der KC-Version zu prüfen.
+
+Server und Client gemeinsam bereitstellen. Neue Migrationen: global `2026-12-02-airbnb-kalender-import.xml` und mandantenbezogen `20261129-02-member-import-audit.xml`. Den Airbnb-Kalenderlink einmalig in der Verwaltung speichern und den Import aktivieren. Der Feed enthält keine vollständigen Gast- oder Preisdaten. Ein Commit, Push oder Git-Tag führt kein Deployment aus und aktiviert keine Backup- oder Infrastrukturänderungen.
+
+---
+
 # Was ist neu? – KanuControl 2.7.0
 
 **Quellstand: 29. November 2026 · Client und Server: 2.7.0**

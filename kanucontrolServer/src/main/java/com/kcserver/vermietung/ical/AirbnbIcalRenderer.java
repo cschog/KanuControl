@@ -15,11 +15,15 @@ public final class AirbnbIcalRenderer {
     private record Event(String uid, LocalDate von, LocalDate bis, String titel, Instant geaendert) {}
 
     public static String render(String tenant, Mietobjekt objekt, Set<Long> ids, List<Buchung> buchungen, LocalDate heute, boolean aktiv) {
+        return render(tenant,objekt,ids,buchungen,heute,aktiv,Set.of());
+    }
+    public static String render(String tenant, Mietobjekt objekt, Set<Long> ids, List<Buchung> buchungen, LocalDate heute, boolean aktiv, Set<Long> importierteBuchungen) {
         List<Event> events = new ArrayList<>();
         if (aktiv) {
             Set<Long> ziel = new HashSet<>();
             for (Mietbereich b : objekt.getMietbereiche()) if (ids.contains(b.getId())) ressourcen(b, ziel, new HashSet<>());
             for (Buchung b : buchungen) {
+                if (importierteBuchungen.contains(b.getId())) continue;
                 if (!Objects.equals(b.getMietobjekt().getId(), objekt.getId())
                         || b.getStatus() != Buchungsstatus.RESERVIERT && b.getStatus() != Buchungsstatus.BESTAETIGT
                         && !(b.getStatus()==Buchungsstatus.ABGESCHLOSSEN && com.kcserver.vermietung.service.Jahresmietlogik.jahresmiete(b))) continue;

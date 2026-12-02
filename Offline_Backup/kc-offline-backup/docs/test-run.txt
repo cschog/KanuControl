@@ -1,0 +1,86 @@
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.decmpfs'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.decmpfs'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.decmpfs'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+test_active_io_never_unmounts (test_offline.TestOffline.test_active_io_never_unmounts) ... ok
+test_actual_guest_cron_rewriter_preserves_redirects_and_removes_bash_prefix (test_offline.TestOffline.test_actual_guest_cron_rewriter_preserves_redirects_and_removes_bash_prefix) ... ok
+test_allocation_estimate_respects_hardlinks_and_attributes (test_offline.TestOffline.test_allocation_estimate_respects_hardlinks_and_attributes) ... ok
+test_artifact_timestamp_is_filename_time_not_copy_mtime (test_offline.TestOffline.test_artifact_timestamp_is_filename_time_not_copy_mtime) ... ok
+test_atomic_publish_refuses_even_empty_existing_directory (test_offline.TestOffline.test_atomic_publish_refuses_even_empty_existing_directory) ... ok
+test_broken_hardlink_group_rejected (test_offline.TestOffline.test_broken_hardlink_group_rejected) ... ok
+test_calendar_due_month_berlin (test_offline.TestOffline.test_calendar_due_month_berlin) ... ok
+test_corrupted_copy_rejected (test_offline.TestOffline.test_corrupted_copy_rejected) ... ok
+test_fifo_rejected (test_offline.TestOffline.test_fifo_rejected) ... ok
+test_forged_or_modified_manifest_rejected (test_offline.TestOffline.test_forged_or_modified_manifest_rejected) ... ok
+test_hardlink_groups_preserved (test_offline.TestOffline.test_hardlink_groups_preserved) ... ok
+test_job_lock_interoperates_with_original_flock (test_offline.TestOffline.test_job_lock_interoperates_with_original_flock) ... ok
+test_latest_policy_rejects_unknown_archive_format (test_offline.TestOffline.test_latest_policy_rejects_unknown_archive_format) ... ok
+test_latest_vm_selection_keeps_databases_and_configs_complete (test_offline.TestOffline.test_latest_vm_selection_keeps_databases_and_configs_complete) ... ok
+test_link_dest_and_changed_file_preserve_old_snapshot (test_offline.TestOffline.test_link_dest_and_changed_file_preserve_old_snapshot) ... ok
+test_metrics_acl_denies_other_lan_peers (test_offline.TestOffline.test_metrics_acl_denies_other_lan_peers) ... ok
+test_mount_identity_type_and_nested_mounts (test_offline.TestOffline.test_mount_identity_type_and_nested_mounts) ... ok
+test_mutated_pinned_source_rejected (test_offline.TestOffline.test_mutated_pinned_source_rejected) ... ok
+test_no_follow_symlink_and_exclusions (test_offline.TestOffline.test_no_follow_symlink_and_exclusions) ... ok
+test_only_managed_snapshots_rotate (test_offline.TestOffline.test_only_managed_snapshots_rotate) ... ok
+test_pin_archive_and_copy_mutable_metadata (test_offline.TestOffline.test_pin_archive_and_copy_mutable_metadata) ... ok
+test_pinned_fd_never_redirects_to_replacement_directory (test_offline.TestOffline.test_pinned_fd_never_redirects_to_replacement_directory) ... ok
+test_protected_and_current_snapshot_kept (test_offline.TestOffline.test_protected_and_current_snapshot_kept) ... ok
+test_readonly_inspect_does_not_mount_or_switch (test_offline.TestOffline.test_readonly_inspect_does_not_mount_or_switch) ... ok
+test_real_copy_checksum_and_archive (test_offline.TestOffline.test_real_copy_checksum_and_archive) ... ok
+test_required_vm_completion_log (test_offline.TestOffline.test_required_vm_completion_log) ... ok
+test_rsync_into_pinned_directory_fd (test_offline.TestOffline.test_rsync_into_pinned_directory_fd) ... ok
+test_secret_permissions_and_symlinks_rejected (test_offline.TestOffline.test_secret_permissions_and_symlinks_rejected) ... ok
+test_space_retention_oldest_first_remeasures_and_keeps_latest (test_offline.TestOffline.test_space_retention_oldest_first_remeasures_and_keeps_latest) ... ok
+test_space_retention_preserves_protected_latest_and_legacy (test_offline.TestOffline.test_space_retention_preserves_protected_latest_and_legacy) ... ok
+test_state_metrics_without_nfs_and_no_secret_values (test_offline.TestOffline.test_state_metrics_without_nfs_and_no_secret_values) ... ok
+test_successful_unmount_ticket_has_current_identity (test_offline.TestOffline.test_successful_unmount_ticket_has_current_identity) ... Source UUID, required source groups and completed VM backups: OK
+Source selection excludes logs, temporary files, .nfs files and .kc-offline controls
+Producer adapters and pg_restore must be installed before a real run
+ADD fresh Proxmox host configuration during real run only
+Target: OFFLINE_EXPECTED; capacity/reference/retention unavailable; no power or mount action
+ok
+test_symlink_retention_candidate_rejected (test_offline.TestOffline.test_symlink_retention_candidate_rejected) ... ok
+test_unmount_error_never_emits_poweroff_ticket (test_offline.TestOffline.test_unmount_error_never_emits_poweroff_ticket) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 0.520s
+
+OK

@@ -1,0 +1,95 @@
+{
+  "source_mount": "/mnt/mybook8tb",
+  "source": "/mnt/mybook8tb/KC_Backup",
+  "source_uuid": "69192cd5-c95e-4709-a5b3-7ae117eed764",
+  "target_mount": "/mnt/mybook6tb",
+  "target_uuid": "08932c71-9e6d-4e55-9780-0c8670ab7341",
+  "target_root": "/mnt/mybook6tb/KC_Backup",
+  "pin_root": "/mnt/mybook8tb/.kc-offline-source",
+  "keep_monthly": 12,
+  "max_delete": 2,
+  "reserve_bytes": 21474836480,
+  "min_free_inodes": 10000,
+  "device_wait_seconds": 180,
+  "lock_wait_seconds": 300,
+  "state_dir": "/var/lib/kc-offline-backup",
+  "log_dir": "/var/log/kc-offline-backup",
+  "metrics_dir": "/var/lib/node_exporter/textfile_collector",
+  "loki_url": "http://192.168.100.35:3100/loki/api/v1/push",
+  "lock_file": "/run/lock/mybook6tb-backup.lock",
+  "ha_url": "http://192.168.100.10:8123",
+  "ha_token_file": "/etc/kc-offline-backup/ha-token",
+  "ha_switch": "switch.plug_kcbackup",
+  "ha_status": "input_text.backup_status",
+  "ha_automation_id": "1785260492736",
+  "smtp_host": "mail.manitu.de",
+  "smtp_port": 587,
+  "smtp_user": "info@kanucontrol.de",
+  "smtp_password_file": "/etc/kc-offline-backup/smtp-password",
+  "mail_from": "info@kanucontrol.de",
+  "mail_to": "c.schog@icloud.com",
+  "pg_restore": "/usr/lib/postgresql/17/bin/pg_restore",
+  "vm_ids": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    201
+  ],
+  "producers": [
+    "postgres-daily",
+    "keycloak-daily",
+    "kc-daily",
+    "edge-daily",
+    "monitoring-daily",
+    "postgres-test-daily"
+  ],
+  "required_groups": [
+    [
+      "postgres/daily",
+      "kanucontrol_*.dump",
+      129600
+    ],
+    [
+      "postgres/kc-test/daily",
+      "kanucontrol_test_*.dump",
+      129600
+    ],
+    [
+      "configs/kcserver-prod/daily",
+      "kcserver_*.tar.gz",
+      129600
+    ],
+    [
+      "configs/keycloak-prod/daily",
+      "keycloak_*.tar.gz",
+      129600
+    ],
+    [
+      "configs/edge-prod/daily",
+      "edge_*.tar.gz",
+      129600
+    ],
+    [
+      "configs/monitoring-prod/daily",
+      "monitoring-config_*.tar.gz",
+      129600
+    ],
+    [
+      "configs/monitoring-prod/daily",
+      "grafana-storage_*.tar.gz",
+      129600
+    ],
+    [
+      "configs/monitoring-prod/daily",
+      "uptime-kuma_*.tar.gz",
+      129600
+    ]
+  ],
+  "vm_selection": "latest"
+}

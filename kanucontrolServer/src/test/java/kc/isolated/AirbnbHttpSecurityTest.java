@@ -28,6 +28,10 @@ class AirbnbHttpSecurityTest {
         @Bean AirbnbExportRegistry registry(){return mock(AirbnbExportRegistry.class);}
         @Bean TenantSchemaService schemas(){return mock(TenantSchemaService.class);}
         @Bean AirbnbExportService service(){return mock(AirbnbExportService.class);}
+        @Bean com.kcserver.vermietung.service.AirbnbImportService importService(){return mock(com.kcserver.vermietung.service.AirbnbImportService.class);}
+        @Bean com.kcserver.vermietung.service.AirbnbAufgabenService tasksService(){return mock(com.kcserver.vermietung.service.AirbnbAufgabenService.class);}
+        @Bean com.kcserver.vermietung.controller.AirbnbImportController importController(com.kcserver.vermietung.service.AirbnbImportService s){return new com.kcserver.vermietung.controller.AirbnbImportController(s);}
+        @Bean com.kcserver.vermietung.controller.AirbnbAufgabenController tasksController(com.kcserver.vermietung.service.AirbnbAufgabenService s){return new com.kcserver.vermietung.controller.AirbnbAufgabenController(s);}
         @Bean PublicAirbnbController controller(AirbnbExportService s){return new PublicAirbnbController(s);}
         @Bean com.kcserver.vermietung.controller.AirbnbExportController adminController(AirbnbExportService s){return new com.kcserver.vermietung.controller.AirbnbExportController(s);}
         @Bean PrivateProbe probe(){return new PrivateProbe();}
@@ -60,5 +64,19 @@ class AirbnbHttpSecurityTest {
     }
     @Test void queryParameterKoennenDenMandantenNichtAendern() throws Exception {
         mvc.perform(get(PATH+"?tenant=club_b")).andExpect(status().isOk());assertNull(TenantContext.getCurrentTenant());
+    }
+    @Test void importUndAufgabenSindNurFuerAdminUndVermietung() throws Exception {
+        var svc=ctx.getBean(com.kcserver.vermietung.service.AirbnbImportService.class);
+        when(svc.get(7)).thenReturn(new com.kcserver.vermietung.service.AirbnbImportService.View(false,true,1,java.time.LocalDate.of(2027,1,1),null,null,List.of()));
+        for(String role:List.of("ADMIN","VERMIETUNG","USER","HOMEPAGE_INTEGRATION")) {
+            var auth=org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt()
+                .jwt(jwt->jwt.claim("tenant","club_a")).authorities(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_"+role));
+            boolean allowed=Set.of("ADMIN","VERMIETUNG").contains(role);
+            mvc.perform(get("/api/vermietung/objekte/7/airbnb-import").with(auth)).andExpect(status().is(allowed?200:403));
+            mvc.perform(get("/api/vermietung/airbnb-aufgaben").with(auth)).andExpect(status().is(allowed?200:403));
+            mvc.perform(post("/api/vermietung/objekte/7/airbnb-import/sync").with(auth)).andExpect(status().is(allowed?200:403));
+        }
+        mvc.perform(get("/api/vermietung/airbnb-aufgaben")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/vermietung/objekte/7/airbnb-import/sync")).andExpect(status().isUnauthorized());
     }
 }

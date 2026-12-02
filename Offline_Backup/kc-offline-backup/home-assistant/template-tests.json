@@ -1,0 +1,37 @@
+[
+  {
+    "name": "fresh_ticket",
+    "template": "{% macro states(entity) %}RUNNING:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa{% endmacro %}\n{% set trigger = {\"event\": {\"data\": {\"run_id\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"target_uuid\": \"08932c71-9e6d-4e55-9780-0c8670ab7341\", \"unmounted\": true, \"issued_at\": 1796150644.279211, \"backup_state\": \"OK\"}}} %}\n{{ trigger.event.data.unmounted is sameas true and trigger.event.data.target_uuid == '08932c71-9e6d-4e55-9780-0c8670ab7341' and (trigger.event.data.run_id | regex_match('^[0-9a-f]{32}$')) and states('input_text.backup_status') == 'RUNNING:' ~ trigger.event.data.run_id and 0 <= as_timestamp(now()) - (trigger.event.data.issued_at | float(0)) <= 300 }}",
+    "expected": true
+  },
+  {
+    "name": "expired_ticket",
+    "template": "{% macro states(entity) %}RUNNING:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa{% endmacro %}\n{% set trigger = {\"event\": {\"data\": {\"run_id\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"target_uuid\": \"08932c71-9e6d-4e55-9780-0c8670ab7341\", \"unmounted\": true, \"issued_at\": 1796150049.279212, \"backup_state\": \"OK\"}}} %}\n{{ trigger.event.data.unmounted is sameas true and trigger.event.data.target_uuid == '08932c71-9e6d-4e55-9780-0c8670ab7341' and (trigger.event.data.run_id | regex_match('^[0-9a-f]{32}$')) and states('input_text.backup_status') == 'RUNNING:' ~ trigger.event.data.run_id and 0 <= as_timestamp(now()) - (trigger.event.data.issued_at | float(0)) <= 300 }}",
+    "expected": false
+  },
+  {
+    "name": "wrong_disk",
+    "template": "{% macro states(entity) %}RUNNING:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa{% endmacro %}\n{% set trigger = {\"event\": {\"data\": {\"run_id\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"target_uuid\": \"wrong\", \"unmounted\": true, \"issued_at\": 1796150644.279211, \"backup_state\": \"OK\"}}} %}\n{{ trigger.event.data.unmounted is sameas true and trigger.event.data.target_uuid == '08932c71-9e6d-4e55-9780-0c8670ab7341' and (trigger.event.data.run_id | regex_match('^[0-9a-f]{32}$')) and states('input_text.backup_status') == 'RUNNING:' ~ trigger.event.data.run_id and 0 <= as_timestamp(now()) - (trigger.event.data.issued_at | float(0)) <= 300 }}",
+    "expected": false
+  },
+  {
+    "name": "still_mounted",
+    "template": "{% macro states(entity) %}RUNNING:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa{% endmacro %}\n{% set trigger = {\"event\": {\"data\": {\"run_id\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"target_uuid\": \"08932c71-9e6d-4e55-9780-0c8670ab7341\", \"unmounted\": false, \"issued_at\": 1796150644.279211, \"backup_state\": \"OK\"}}} %}\n{{ trigger.event.data.unmounted is sameas true and trigger.event.data.target_uuid == '08932c71-9e6d-4e55-9780-0c8670ab7341' and (trigger.event.data.run_id | regex_match('^[0-9a-f]{32}$')) and states('input_text.backup_status') == 'RUNNING:' ~ trigger.event.data.run_id and 0 <= as_timestamp(now()) - (trigger.event.data.issued_at | float(0)) <= 300 }}",
+    "expected": false
+  },
+  {
+    "name": "old_helper_state",
+    "template": "{% macro states(entity) %}OK:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa{% endmacro %}\n{% set trigger = {\"event\": {\"data\": {\"run_id\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"target_uuid\": \"08932c71-9e6d-4e55-9780-0c8670ab7341\", \"unmounted\": true, \"issued_at\": 1796150644.279211, \"backup_state\": \"OK\"}}} %}\n{{ trigger.event.data.unmounted is sameas true and trigger.event.data.target_uuid == '08932c71-9e6d-4e55-9780-0c8670ab7341' and (trigger.event.data.run_id | regex_match('^[0-9a-f]{32}$')) and states('input_text.backup_status') == 'RUNNING:' ~ trigger.event.data.run_id and 0 <= as_timestamp(now()) - (trigger.event.data.issued_at | float(0)) <= 300 }}",
+    "expected": false
+  },
+  {
+    "name": "different_run",
+    "template": "{% macro states(entity) %}RUNNING:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa{% endmacro %}\n{% set trigger = {\"event\": {\"data\": {\"run_id\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\", \"target_uuid\": \"08932c71-9e6d-4e55-9780-0c8670ab7341\", \"unmounted\": true, \"issued_at\": 1796150644.279211, \"backup_state\": \"OK\"}}} %}\n{{ trigger.event.data.unmounted is sameas true and trigger.event.data.target_uuid == '08932c71-9e6d-4e55-9780-0c8670ab7341' and (trigger.event.data.run_id | regex_match('^[0-9a-f]{32}$')) and states('input_text.backup_status') == 'RUNNING:' ~ trigger.event.data.run_id and 0 <= as_timestamp(now()) - (trigger.event.data.issued_at | float(0)) <= 300 }}",
+    "expected": false
+  },
+  {
+    "name": "invalid_run_id",
+    "template": "{% macro states(entity) %}RUNNING:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa{% endmacro %}\n{% set trigger = {\"event\": {\"data\": {\"run_id\": \"not-a-run\", \"target_uuid\": \"08932c71-9e6d-4e55-9780-0c8670ab7341\", \"unmounted\": true, \"issued_at\": 1796150644.279211, \"backup_state\": \"OK\"}}} %}\n{{ trigger.event.data.unmounted is sameas true and trigger.event.data.target_uuid == '08932c71-9e6d-4e55-9780-0c8670ab7341' and (trigger.event.data.run_id | regex_match('^[0-9a-f]{32}$')) and states('input_text.backup_status') == 'RUNNING:' ~ trigger.event.data.run_id and 0 <= as_timestamp(now()) - (trigger.event.data.issued_at | float(0)) <= 300 }}",
+    "expected": false
+  }
+]

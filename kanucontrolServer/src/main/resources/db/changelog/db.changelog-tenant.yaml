@@ -399,3 +399,7 @@ databaseChangeLog:
   - include:
       file: changes/20261129-01-veranstaltung-programm.xml
       relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261129-02-member-import-audit.xml
+      relativeToChangelogFile: true

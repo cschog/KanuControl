@@ -1,0 +1,20 @@
+[Unit]
+Description=Read-only KC offline-backup metrics for monitoring-prod
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/kc-offline-metrics/metrics-server.py
+DynamicUser=yes
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+CapabilityBoundingSet=
+ReadOnlyPaths=/var/lib/node_exporter/textfile_collector
+
+[Install]
+WantedBy=multi-user.target

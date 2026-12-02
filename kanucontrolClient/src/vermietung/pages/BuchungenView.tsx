@@ -28,6 +28,7 @@ import type { Buchungsquelle } from "@/vermietung/enums/Buchungsquelle";
 import { BUCHUNGSSTATUS_LABELS } from "@/vermietung/enums/Buchungsstatus";
 import type { Buchungsstatus } from "@/vermietung/enums/Buchungsstatus";
 import Buchungskalender, { type KalenderZustand } from "@/vermietung/components/buchung/Buchungskalender";
+import AirbnbAufgabenHinweis from "@/vermietung/components/buchung/AirbnbAufgabenHinweis";
 
 const BuchungenView = () => {
  const {
@@ -312,7 +313,8 @@ const handleReopen = async (sendEmail = false, fingerprint?: string) => {
     setInitialZeitraum(null);
     setShowForm(false);
     setEditMode(false);
-  }, [navigate, returnTo, setSelectedId]);
+    setSearchParams(current => { const next = new URLSearchParams(current); next.delete("buchungId"); next.delete("airbnbAufgabe"); return next; }, { replace: true });
+  }, [navigate, returnTo, setSelectedId, setSearchParams]);
 
   const handleCancelEdit = () => {
     setEditMode(false);
@@ -386,6 +388,7 @@ const handleReopen = async (sendEmail = false, fingerprint?: string) => {
 if (showForm) {
   return (
     <Box sx={{ p: 3 }}>
+      {selectedBuchung?.buchungsquelle === "AIRBNB" && <AirbnbAufgabenHinweis buchung={selectedBuchung} editMode={editMode} onEdit={() => setEditMode(true)} />}
       <BuchungFormView
         buchung={selectedBuchung}
         initialZeitraum={initialZeitraum}

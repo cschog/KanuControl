@@ -1,0 +1,17 @@
+{
+  "removed": [
+    "mybook8tb:backup/vzdump-qemu-104-2026_11_25-01_04_32.vma.zst",
+    "mybook8tb:backup/vzdump-qemu-104-2026_11_26-13_09_57.vma.zst",
+    "mybook8tb:backup/vzdump-qemu-104-2026_11_27-01_04_40.vma.zst",
+    "mybook8tb:backup/vzdump-qemu-104-2026_11_28-01_04_47.vma.zst",
+    "mybook8tb:backup/vzdump-qemu-104-2026_11_30-01_04_44.vma.zst"
+  ],
+  "archive_bytes": 116532478079,
+  "free_before": 4797750571008,
+  "free_after": 4914283139072,
+  "freed_bytes": 116532568064,
+  "remaining_archives": 12,
+  "new_backup_protected": true,
+  "pretrim_backup_protected": true,
+  "audit": "/var/backups/kc-discard-104-20261201-185154.U1ONaT/cleanup-20261201-190300"
+}

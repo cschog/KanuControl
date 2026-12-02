@@ -1,0 +1,88 @@
+{
+  "id": "1785260492736",
+  "alias": "KC Backup Steckdose",
+  "description": "Monthly offline backup: power on at 20:00 on day 2; power off only with current authenticated unmount ticket.",
+  "triggers": [
+    {
+      "trigger": "time",
+      "at": "20:00:00",
+      "id": "einschalten"
+    },
+    {
+      "trigger": "event",
+      "event_type": "kc_offline_backup_ready",
+      "id": "sicher_ausschalten"
+    }
+  ],
+  "conditions": [],
+  "actions": [
+    {
+      "choose": [
+        {
+          "conditions": [
+            {
+              "condition": "trigger",
+              "id": "einschalten"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ now().day == 2 and not states('input_text.backup_status').startswith('RUNNING:') }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "input_text.set_value",
+              "target": {
+                "entity_id": "input_text.backup_status"
+              },
+              "data": {
+                "value": "WAITING_DEVICE"
+              }
+            },
+            {
+              "action": "switch.turn_on",
+              "target": {
+                "entity_id": "switch.plug_kcbackup"
+              }
+            }
+          ]
+        },
+        {
+          "conditions": [
+            {
+              "condition": "trigger",
+              "id": "sicher_ausschalten"
+            },
+            {
+              "condition": "template",
+              "value_template": "{{ trigger.event.data.unmounted is sameas true and trigger.event.data.target_uuid == '08932c71-9e6d-4e55-9780-0c8670ab7341' and (trigger.event.data.run_id | regex_match('^[0-9a-f]{32}$')) and states('input_text.backup_status') == 'RUNNING:' ~ trigger.event.data.run_id and 0 <= as_timestamp(now()) - (trigger.event.data.issued_at | float(0)) <= 300 }}"
+            }
+          ],
+          "sequence": [
+            {
+              "action": "switch.turn_off",
+              "target": {
+                "entity_id": "switch.plug_kcbackup"
+              }
+            },
+            {
+              "wait_template": "{{ is_state('switch.plug_kcbackup', 'off') }}",
+              "timeout": "00:01:00",
+              "continue_on_timeout": false
+            },
+            {
+              "action": "input_text.set_value",
+              "target": {
+                "entity_id": "input_text.backup_status"
+              },
+              "data": {
+                "value": "{{ ('OK:' if trigger.event.data.backup_state == 'OK' else ('NOOP:' if trigger.event.data.backup_state == 'ALREADY_PRESENT' else 'ERROR:')) ~ trigger.event.data.run_id }}"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "mode": "single"
+}

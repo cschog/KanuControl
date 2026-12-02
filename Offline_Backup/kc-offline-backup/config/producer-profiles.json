@@ -1,0 +1,315 @@
+[
+  {
+    "vmid": 100,
+    "producers": {
+      "postgres-daily": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/postgres-backup.sh"
+        ],
+        "groups": [
+          [
+            "postgres/daily",
+            "kanucontrol_*.dump"
+          ]
+        ],
+        "max_age": 129600,
+        "original_script": "/opt/kc-backup/postgres-backup.sh"
+      },
+      "postgres-weekly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/postgres-weekly.sh"
+        ],
+        "groups": [
+          [
+            "postgres/weekly",
+            "kanucontrol_*.dump"
+          ]
+        ],
+        "max_age": 691200,
+        "original_script": "/opt/kc-backup/postgres-weekly.sh"
+      },
+      "postgres-monthly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/postgres-monthly.sh"
+        ],
+        "groups": [
+          [
+            "postgres/monthly",
+            "kanucontrol_*.dump"
+          ]
+        ],
+        "max_age": 2851200,
+        "original_script": "/opt/kc-backup/postgres-monthly.sh"
+      }
+    },
+    "pg_restore": "/usr/bin/pg_restore"
+  },
+  {
+    "vmid": 103,
+    "producers": {
+      "keycloak-daily": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/keycloak-backup.sh"
+        ],
+        "groups": [
+          [
+            "configs/keycloak-prod/daily",
+            "keycloak_*.tar.gz"
+          ]
+        ],
+        "max_age": 129600,
+        "original_script": "/opt/kc-backup/keycloak-backup.sh"
+      },
+      "keycloak-weekly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/keycloak-weekly.sh"
+        ],
+        "groups": [
+          [
+            "configs/keycloak-prod/weekly",
+            "keycloak_*.tar.gz"
+          ]
+        ],
+        "max_age": 691200,
+        "original_script": "/opt/kc-backup/keycloak-weekly.sh"
+      },
+      "keycloak-monthly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/keycloak-monthly.sh"
+        ],
+        "groups": [
+          [
+            "configs/keycloak-prod/monthly",
+            "keycloak_*.tar.gz"
+          ]
+        ],
+        "max_age": 2851200,
+        "original_script": "/opt/kc-backup/keycloak-monthly.sh"
+      }
+    },
+    "pg_restore": "/usr/bin/pg_restore"
+  },
+  {
+    "vmid": 104,
+    "producers": {
+      "kc-daily": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/kcserver-backup.sh"
+        ],
+        "groups": [
+          [
+            "configs/kcserver-prod/daily",
+            "kcserver_*.tar.gz"
+          ]
+        ],
+        "max_age": 129600,
+        "original_script": "/opt/kc-backup/kcserver-backup.sh"
+      },
+      "kc-weekly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/kcserver-weekly.sh"
+        ],
+        "groups": [
+          [
+            "configs/kcserver-prod/weekly",
+            "kcserver_*.tar.gz"
+          ]
+        ],
+        "max_age": 691200,
+        "original_script": "/opt/kc-backup/kcserver-weekly.sh"
+      },
+      "kc-monthly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/kcserver-monthly.sh"
+        ],
+        "groups": [
+          [
+            "configs/kcserver-prod/monthly",
+            "kcserver_*.tar.gz"
+          ]
+        ],
+        "max_age": 2851200,
+        "original_script": "/opt/kc-backup/kcserver-monthly.sh"
+      }
+    },
+    "pg_restore": "/usr/bin/pg_restore",
+    "cron_file": "/etc/cron.d/kc-backup"
+  },
+  {
+    "vmid": 105,
+    "producers": {
+      "edge-daily": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/edge-backup.sh"
+        ],
+        "groups": [
+          [
+            "configs/edge-prod/daily",
+            "edge_*.tar.gz"
+          ]
+        ],
+        "max_age": 129600,
+        "original_script": "/opt/kc-backup/edge-backup.sh"
+      },
+      "edge-weekly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/edge-weekly.sh"
+        ],
+        "groups": [
+          [
+            "configs/edge-prod/weekly",
+            "edge_*.tar.gz"
+          ]
+        ],
+        "max_age": 691200,
+        "original_script": "/opt/kc-backup/edge-weekly.sh"
+      },
+      "edge-monthly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/edge-monthly.sh"
+        ],
+        "groups": [
+          [
+            "configs/edge-prod/monthly",
+            "edge_*.tar.gz"
+          ]
+        ],
+        "max_age": 2851200,
+        "original_script": "/opt/kc-backup/edge-monthly.sh"
+      }
+    },
+    "pg_restore": "/usr/bin/pg_restore"
+  },
+  {
+    "vmid": 106,
+    "producers": {
+      "monitoring-daily": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/monitoring-backup.sh"
+        ],
+        "groups": [
+          [
+            "configs/monitoring-prod/daily",
+            "monitoring-config_*.tar.gz"
+          ],
+          [
+            "configs/monitoring-prod/daily",
+            "grafana-storage_*.tar.gz"
+          ],
+          [
+            "configs/monitoring-prod/daily",
+            "uptime-kuma_*.tar.gz"
+          ]
+        ],
+        "max_age": 129600,
+        "original_script": "/opt/kc-backup/monitoring-backup.sh"
+      },
+      "monitoring-weekly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/monitoring-weekly.sh"
+        ],
+        "groups": [
+          [
+            "configs/monitoring-prod/weekly",
+            "monitoring-config_*.tar.gz"
+          ],
+          [
+            "configs/monitoring-prod/weekly",
+            "grafana-storage_*.tar.gz"
+          ],
+          [
+            "configs/monitoring-prod/weekly",
+            "uptime-kuma_*.tar.gz"
+          ]
+        ],
+        "max_age": 691200,
+        "original_script": "/opt/kc-backup/monitoring-weekly-backup.sh"
+      },
+      "monitoring-monthly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/monitoring-monthly.sh"
+        ],
+        "groups": [
+          [
+            "configs/monitoring-prod/monthly",
+            "monitoring-config_*.tar.gz"
+          ],
+          [
+            "configs/monitoring-prod/monthly",
+            "grafana-storage_*.tar.gz"
+          ],
+          [
+            "configs/monitoring-prod/monthly",
+            "uptime-kuma_*.tar.gz"
+          ]
+        ],
+        "max_age": 2851200,
+        "original_script": "/opt/kc-backup/monitoring-monthly-backup.sh"
+      }
+    },
+    "pg_restore": "/usr/bin/pg_restore"
+  },
+  {
+    "vmid": 107,
+    "producers": {
+      "postgres-test-daily": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/postgres-test-backup.sh"
+        ],
+        "groups": [
+          [
+            "postgres/kc-test/daily",
+            "kanucontrol_test_*.dump"
+          ]
+        ],
+        "max_age": 129600,
+        "original_script": "/opt/kc-backup/postgres-test-backup.sh"
+      },
+      "postgres-test-weekly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/postgres-test-weekly.sh"
+        ],
+        "groups": [
+          [
+            "postgres/kc-test/weekly",
+            "kanucontrol_test_*.dump"
+          ]
+        ],
+        "max_age": 691200,
+        "original_script": "/opt/kc-backup/postgres-test-weekly.sh"
+      },
+      "postgres-test-monthly": {
+        "command": [
+          "/bin/bash",
+          "/opt/kc-backup/postgres-test-monthly.sh"
+        ],
+        "groups": [
+          [
+            "postgres/kc-test/monthly",
+            "kanucontrol_test_*.dump"
+          ]
+        ],
+        "max_age": 2851200,
+        "original_script": "/opt/kc-backup/postgres-test-monthly.sh"
+      }
+    },
+    "pg_restore": "/usr/bin/pg_restore"
+  }
+]

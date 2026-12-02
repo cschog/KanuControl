@@ -15,7 +15,7 @@ try {
   await delay(100);
  }
  if(!ready)throw new Error(`Testserver startet nicht: ${output}`);
- for(const test of ['programmentwurf','veranstaltung-kopie','belegdrehung','kjfp-simulation','kjfp-mobile','mkv-usability','hilfe-info','veranstaltung-programm']) {
+ for(const test of ['programmentwurf','veranstaltung-kopie','belegdrehung','kjfp-simulation','kjfp-mobile','mkv-usability','hilfe-info','veranstaltung-programm','member-json','person-selection']) {
   console.log(`KJFP: ${test}`);
   const child=spawn(process.execPath,[`tests/${test}/check.mjs`],{cwd:root,stdio:'inherit',env:{...process.env,TEST_URL:`http://${host}:${port}/tests/${test}/index.html`}});
   const [code]=await once(child,'exit');if(code!==0)throw new Error(`${test} fehlgeschlagen (${code}).`);

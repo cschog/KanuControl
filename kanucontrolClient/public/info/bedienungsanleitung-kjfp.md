@@ -1,6 +1,6 @@
 # Bedienungsanleitung KJFP
 
-**Anwendung:** KanuControl 2.7.0 · **Dokumentationsstand:** 29. November 2026
+**Anwendung:** KanuControl 2.8.0 · **Dokumentationsstand:** 2. Dezember 2026
 
 Diese Anleitung beschreibt das Modul **KJFP**: Veranstaltungen, Teilnehmer, Förderung und Veranstaltungsfinanzen. Die [Vermietung hat eine eigene Anleitung](/info/bedienungsanleitung-vermietung.md). Über das Fragezeichen im Kopfbereich kannst du die Modulanleitungen jederzeit öffnen.
 

@@ -26,3 +26,5 @@ databaseChangeLog:
        file: db/changelog/changes-global/2026-06-04-audit-session-end-reason-001.xml
    - include:
        file: db/changelog/changes-global/2026-11-03-airbnb-kalender-export.xml
+   - include:
+       file: db/changelog/changes-global/2026-12-02-airbnb-kalender-import.xml

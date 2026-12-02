@@ -1,0 +1,5 @@
+# Replace only the old monthly command; do not keep both schedules.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+10 20 2 * * root /root/scripts/mybook6tb-backup.sh >> /var/log/kc-offline-backup/cron.log 2>&1
+*/10 * * * * root /usr/bin/python3 /root/scripts/kc-offline/watchdog.py >> /var/log/kc-offline-backup/watchdog.log 2>&1

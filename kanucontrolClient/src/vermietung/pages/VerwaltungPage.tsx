@@ -45,7 +45,7 @@ const gruppen = [
       { id: "vorlagen", label: "Dokumentvorlagen", component: VorlagenVerwaltung },
       { id: "hausregeln", label: "Hausregeln", component: HausregelnVerwaltung },
       { id: "homepage", label: "Homepage-Anbindung", component: HomepageAnbindungVerwaltung },
-      { id: "airbnb", label: "Airbnb-Export", component: AirbnbExportVerwaltung },
+      { id: "airbnb", label: "Airbnb-Kalender", component: AirbnbExportVerwaltung },
     ],
   },
 ];

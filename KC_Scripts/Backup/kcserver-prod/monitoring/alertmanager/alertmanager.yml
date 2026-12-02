@@ -1,0 +1,38 @@
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'mail.manitu.de:587'
+  smtp_from: 'info@kanucontrol.de'
+  smtp_hello: 'monitoring-prod'
+  smtp_auth_username: 'info@kanucontrol.de'
+  smtp_auth_password_file: /etc/alertmanager/smtp_password
+  smtp_require_tls: true
+  smtp_tls_config:
+    server_name: mail.manitu.de
+
+route:
+  receiver: discard
+  group_by: [alertname, instance, category]
+  group_wait: 10s
+  group_interval: 5m
+  repeat_interval: 12h
+  routes:
+    - receiver: kc-email
+      matchers:
+        - 'alertname=~"KCBackup.*"'
+
+receivers:
+  - name: discard
+  - name: kc-email
+    email_configs:
+      - to: c.schog@icloud.com
+        send_resolved: true
+        headers:
+          Subject: '[KC BACKUP {{ .Status | toUpper }}] {{ .CommonLabels.alertname }}'
+        text: |
+          Central KC backup monitoring: {{ .Status }}
+          {{ range .Alerts }}
+          Alert: {{ .Labels.alertname }}
+          Instance: {{ .Labels.instance }}
+          Category: {{ .Labels.category }}
+          Summary: {{ .Annotations.summary }}
+          {{ end }}

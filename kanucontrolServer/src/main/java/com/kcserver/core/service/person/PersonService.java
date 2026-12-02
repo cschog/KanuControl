@@ -35,6 +35,12 @@ public interface PersonService {
        ========================= */
     PersonDetailDTO createPerson(PersonSaveDTO dto);
 
+    /** Only the reviewed import may explicitly confirm a duplicate. */
+    PersonDetailDTO createImportedPerson(PersonSaveDTO dto, boolean confirmedDuplicate);
+
+    /** Update personal fields without synchronizing/deleting memberships. */
+    PersonDetailDTO updateImportedPerson(long id, PersonSaveDTO dto);
+
     PersonDetailDTO updatePerson(long id, PersonSaveDTO dto);
 
     void deletePerson(long id);

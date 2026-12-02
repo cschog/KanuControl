@@ -187,6 +187,21 @@ public class MitgliedService {
         refreshed.setHauptVerein(true);
     }
 
+    /** Additive import: never changes an existing membership or principal club. */
+    @Transactional
+    public void ensureImportedMitglied(Long personId, Long vereinId,
+            com.kcserver.kjfp.enumtype.MitgliedFunktion funktion) {
+        if (mitgliedRepository.existsByPerson_IdAndVerein_Id(personId, vereinId)) return;
+        Person person = personRepository.findById(personId).orElseThrow();
+        Verein verein = vereinRepository.findById(vereinId).filter(Verein::isKjfpVerein).orElseThrow();
+        Mitglied mitglied = new Mitglied();
+        mitglied.setPerson(person);
+        mitglied.setVerein(verein);
+        mitglied.setFunktion(funktion);
+        mitglied.setHauptVerein(!mitgliedRepository.existsByPerson_IdAndHauptVereinTrue(personId));
+        mitgliedRepository.save(mitglied);
+    }
+
     @Transactional
     public void ensureMitglied(Long personId, Long vereinId) {
 

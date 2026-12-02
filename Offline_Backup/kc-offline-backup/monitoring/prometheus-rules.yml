@@ -1,0 +1,38 @@
+groups:
+  - name: kc-offline-backup
+    rules:
+      - alert: OfflineBackupFailed
+        expr: kc_offline_last_exit_code{instance="192.168.100.2:9101"} != 0
+        for: 5m
+        labels: {severity: critical}
+        annotations: {summary: 'Monthly offline backup failed; inspect Proxmox logs'}
+      - alert: OfflineBackupMissed
+        expr: kc_offline_last_offline_month{instance="192.168.100.2:9101"} < kc_offline_due_month{instance="192.168.100.2:9101"}
+        for: 10m
+        labels: {severity: critical}
+        annotations: {summary: 'No completed offline cycle for the due calendar month'}
+      - alert: OfflineBackupStuck
+        expr: ((time() - kc_offline_phase_since_seconds) > kc_offline_phase_budget_seconds) and (kc_offline_in_progress == 1)
+        for: 10m
+        labels: {severity: critical}
+        annotations: {summary: 'Offline backup phase exceeded budget; never force power-off'}
+      - alert: OfflineBackupUnsafeToPowerOff
+        expr: (kc_offline_unsafe_to_power_off == 1) and (kc_offline_in_progress == 0)
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: 'Offline disk may still be mounted; leave power on'}
+      - alert: OfflineBackupLowSpace
+        expr: (kc_offline_free_bytes > 0) and (kc_offline_free_bytes < 21474836480)
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: 'Offline target has less than 20 GiB reserve'}
+      - alert: OfflineBackupMetricsMissing
+        expr: absent(kc_offline_last_attempt_seconds{instance="192.168.100.2:9101"}) or (time() - kc_offline_metrics_updated_seconds{instance="192.168.100.2:9101"} > 1800)
+        for: 30m
+        labels: {severity: warning}
+        annotations: {summary: 'Offline-backup metrics missing from Proxmox'}
+      - alert: OfflineBackupWarning
+        expr: kc_offline_warning == 1
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: 'Offline backup warning; inspect local state and logs'}

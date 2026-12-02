@@ -30,7 +30,7 @@ Das KJFP-Startmenü gliedert sich in Basisdaten, Finanzen sowie Konfiguration un
 
 Die Anwendung verwendet React und TypeScript im Frontend sowie Spring Boot, PostgreSQL, Keycloak und Liquibase im Backend. Vereinsdaten werden mandantenbezogen verwaltet; Benutzer melden sich über den eingerichteten Authentifizierungsdienst an.
 
-Die tatsächlich laufenden Frontend- und Backend-Versionen stehen im Kopfbereich der Anwendung. Die Dokumentation beschreibt Release **2.7.0** vom **29. November 2026**. Nicht jede laufende TEST- oder PROD-Installation enthält diese Ergänzungen bereits. Angaben zu Datenschutz und Betreiber stehen in den jeweils eigenen Informationsseiten.
+Die tatsächlich laufenden Frontend- und Backend-Versionen stehen im Kopfbereich der Anwendung. Die Dokumentation beschreibt Release **2.8.0** vom **2. Dezember 2026**. Nicht jede laufende TEST- oder PROD-Installation enthält diese Ergänzungen bereits. Angaben zu Datenschutz und Betreiber stehen in den jeweils eigenen Informationsseiten.
 
 ## Entwicklung und Kontakt
 

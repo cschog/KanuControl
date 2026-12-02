@@ -1,0 +1,33 @@
+test_all_category_limits (__main__.BackupTests.test_all_category_limits) ... ok
+test_copy_fallback (__main__.BackupTests.test_copy_fallback) ... ok
+test_failed_deployment_never_cleans_and_success_does (__main__.BackupTests.test_failed_deployment_never_cleans_and_success_does) ... ok
+test_failed_tar_never_publishes_or_retains (__main__.BackupTests.test_failed_tar_never_publishes_or_retains) ... ok
+test_failed_validation_never_publishes (__main__.BackupTests.test_failed_validation_never_publishes) ... ok
+test_flock_blocks_concurrent_worker (__main__.BackupTests.test_flock_blocks_concurrent_worker) ... ok
+test_gradual_retention_and_dry_run (__main__.BackupTests.test_gradual_retention_and_dry_run) ... ok
+test_hardlink_promotion_and_daily_unlink (__main__.BackupTests.test_hardlink_promotion_and_daily_unlink) ... ok
+test_historical_excess_shrinks_with_each_new_week (__main__.BackupTests.test_historical_excess_shrinks_with_each_new_week) ... ok
+test_invalid_source_never_promoted (__main__.BackupTests.test_invalid_source_never_promoted) ... ok
+test_inventory_error_never_deletes (__main__.BackupTests.test_inventory_error_never_deletes) ... ok
+test_jar_retention_pin_and_unrelated_files (__main__.BackupTests.test_jar_retention_pin_and_unrelated_files) ... ok
+test_monthly_idempotence (__main__.BackupTests.test_monthly_idempotence) ... ok
+test_no_delete_on_bad_mount (__main__.BackupTests.test_no_delete_on_bad_mount) ... ok
+test_proxmox_uuid_guard (__main__.BackupTests.test_proxmox_uuid_guard) ... ok
+test_readonly_dry_run_does_not_change_state (__main__.BackupTests.test_readonly_dry_run_does_not_change_state) ... ok
+test_real_tar_exclusion_relative_paths (__main__.BackupTests.test_real_tar_exclusion_relative_paths) ... ok
+test_reject_autofs (__main__.BackupTests.test_reject_autofs) ... ok
+test_reject_historical_jars_and_corruption (__main__.BackupTests.test_reject_historical_jars_and_corruption) ... ok
+test_reject_local_filesystem (__main__.BackupTests.test_reject_local_filesystem) ... ok
+test_reject_symlink_category (__main__.BackupTests.test_reject_symlink_category) ... ok
+test_restore_synthetic_archive (__main__.BackupTests.test_restore_synthetic_archive) ... ok
+test_stale_source_never_promoted_or_rotated (__main__.BackupTests.test_stale_source_never_promoted_or_rotated) ... ok
+test_status_and_mail_failure_do_not_erase_success (__main__.BackupTests.test_status_and_mail_failure_do_not_erase_success) ... ok
+test_strict_name_filter (__main__.BackupTests.test_strict_name_filter) ... ok
+test_valid_archive_and_required_files (__main__.BackupTests.test_valid_archive_and_required_files) ... ok
+test_weekly_idempotence (__main__.BackupTests.test_weekly_idempotence) ... ok
+test_wrong_nfs_export (__main__.BackupTests.test_wrong_nfs_export) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.644s
+
+OK

@@ -102,10 +102,16 @@ export function GenericTableTanstack<T extends WithId>({
    ROW SELECTION
    ========================================================= */
 
-  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+  const [internalRowSelection, setInternalRowSelection] = React.useState<RowSelectionState>({});
+  const isSelectionControlled = selectedRowIds !== undefined;
+  const rowSelection = React.useMemo<RowSelectionState>(() => {
+    if (selectedRowIds === undefined) return internalRowSelection;
+    const visibleIds = new Set(data.map((row) => row.id));
+    return Object.fromEntries(selectedRowIds.filter((id) => visibleIds.has(id)).map((id) => [String(id), true]));
+  }, [selectedRowIds, internalRowSelection, data]);
 
   React.useEffect(() => {
-    setRowSelection({});
+    setInternalRowSelection({});
   }, [resetSelectionTrigger]);
 
   /* =========================================================
@@ -179,7 +185,14 @@ export function GenericTableTanstack<T extends WithId>({
 
     getRowId: (row) => String(row.id),
 
-    onRowSelectionChange: setRowSelection,
+    onRowSelectionChange: (updater) => {
+      if (isSelectionControlled) {
+        const next = typeof updater === "function" ? updater(rowSelection) : updater;
+        onRowSelectionChange?.(data.filter((row) => next[String(row.id)]));
+      } else {
+        setInternalRowSelection(updater);
+      }
+    },
 
     manualSorting,
 
@@ -193,46 +206,21 @@ export function GenericTableTanstack<T extends WithId>({
     getSortedRowModel: getSortedRowModel(),
   });
 
-  React.useEffect(() => {
-    // Ohne selectedRowIds arbeitet die Tabelle
-    // vollständig intern/uncontrolled.
-    if (!enableCheckboxSelection || selectedRowIds === undefined) {
-      return;
-    }
-
-    setRowSelection((current) => {
-      const next: RowSelectionState = {};
-
-      for (const id of selectedRowIds) {
-        if (data.some((row) => row.id === id)) {
-          next[String(id)] = true;
-        }
-      }
-
-      const currentKeys = Object.keys(current);
-      const nextKeys = Object.keys(next);
-
-      if (currentKeys.length === nextKeys.length && currentKeys.every((key) => next[key])) {
-        return current;
-      }
-
-      return next;
-    });
-  }, [selectedRowIds, data, enableCheckboxSelection]);
-
   /* =========================================================
    ROW SELECTION EFFECT
    ========================================================= */
 
   React.useEffect(() => {
-    if (!enableCheckboxSelection || !onRowSelectionChange) {
+    // Controlled selection is reported only in response to a user action.
+    // Mirroring it back through an effect can revive stale choices when selection mode reopens.
+    if (isSelectionControlled || !enableCheckboxSelection || !onRowSelectionChange) {
       return;
     }
 
     const selectedRows = data.filter((row) => rowSelection[String(row.id)]);
 
     onRowSelectionChange(selectedRows);
-  }, [rowSelection, data, onRowSelectionChange, enableCheckboxSelection]);
+  }, [rowSelection, data, onRowSelectionChange, enableCheckboxSelection, isSelectionControlled]);
 
   const [expandedRows, setExpandedRows] = React.useState<Set<number>>(new Set());
 

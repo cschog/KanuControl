@@ -20,6 +20,11 @@ class AirbnbIcalRendererTest {
     }
     Buchung standard(long id,Mietbereich b,String status){return buchung(id,b,status,LocalDateTime.of(2027,5,21,16,0),LocalDateTime.of(2027,5,23,14,0));}
     String render(Buchung... items){return AirbnbIcalRenderer.render("club_a",objekt,Set.of(10L,11L),List.of(items),heute,true);}
+    @Test void importierteBuchungWirdNichtZurueckgespiegeltAberEigenerPufferBleibt(){
+        var b=standard(1,eg,"BESTAETIGT");b.setPufferNachStunden(24);
+        String text=AirbnbIcalRenderer.render("club_a",objekt,Set.of(10L,11L),List.of(b),heute,true,Set.of(1L));
+        assertFalse(text.contains("SUMMARY:Belegt"));assertTrue(text.contains("SUMMARY:Gesperrt"));
+    }
     @Test void freitagBisSonntagBlockiertAuchDieSonntagnacht(){String ics=render(standard(1,eg,"BESTAETIGT"));assertTrue(ics.contains("DTSTART;VALUE=DATE:20270521\r\n"));assertTrue(ics.contains("DTEND;VALUE=DATE:20270524\r\n"));assertEquals(1,ics.split("BEGIN:VEVENT",-1).length-1);}
     @Test void egOderOgBlockierenGanzesBootshausExtrasAlleinNicht(){assertTrue(render(standard(1,eg,"RESERVIERT")).contains("BEGIN:VEVENT"));assertTrue(render(standard(2,og,"BESTAETIGT")).contains("BEGIN:VEVENT"));assertFalse(render(standard(3,grill,"BESTAETIGT")).contains("BEGIN:VEVENT"));}
     @Test void nurReserviertUndBestaetigt(){for(var status:Buchungsstatus.values()){String text=render(standard(1,eg,status.name()));assertEquals(status==Buchungsstatus.RESERVIERT||status==Buchungsstatus.BESTAETIGT,text.contains("BEGIN:VEVENT"),status.name());}}

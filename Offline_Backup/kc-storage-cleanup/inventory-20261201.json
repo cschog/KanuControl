@@ -1,0 +1,577 @@
+{
+  "snapshot": "/var/backups/kc-discard-104-20261201-185154.U1ONaT",
+  "vm_before": [
+    {
+      "content": "backup",
+      "ctime": 1782601429,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 2051762309,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_06_28-01_03_49.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1785020629,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 2886858222,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_07_26-01_03_49.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1788044660,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 2879554414,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_08_30-01_04_20.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1790464035,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 3539490073,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_09_27-01_07_15.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1792883251,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 3543486065,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_10_25-01_07_31.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1793491668,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 4219606257,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_01-01_07_48.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1794096251,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 7269150080,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_08-01_04_11.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1794701057,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 15383564269,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_15-01_04_17.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795305899,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 21664365967,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_22-01_04_59.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795565072,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 23739320215,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_25-01_04_32.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795694997,
+      "format": "vma.zst",
+      "size": 23872257818,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_26-13_09_57.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795737880,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 23012598369,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_27-01_04_40.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795824287,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 22972929484,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_28-01_04_47.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795910686,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 22929976215,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_29-01_04_46.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795997084,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 22935372193,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_30-01_04_44.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1796083506,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 22897421980,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_12_01-01_05_06.vma.zst"
+    }
+  ],
+  "vm_after": [
+    {
+      "content": "backup",
+      "ctime": 1782601429,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 2051762309,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_06_28-01_03_49.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1785020629,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 2886858222,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_07_26-01_03_49.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1788044660,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 2879554414,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_08_30-01_04_20.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1790464035,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 3539490073,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_09_27-01_07_15.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1792883251,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 3543486065,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_10_25-01_07_31.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1793491668,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 4219606257,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_01-01_07_48.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1794096251,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 7269150080,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_08-01_04_11.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1794701057,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 15383564269,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_15-01_04_17.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795305899,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 21664365967,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_22-01_04_59.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795565072,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 23739320215,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_25-01_04_32.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795694997,
+      "format": "vma.zst",
+      "size": 23872257818,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_26-13_09_57.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795737880,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 23012598369,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_27-01_04_40.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795824287,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 22972929484,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_28-01_04_47.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795910686,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 22929976215,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_29-01_04_46.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1795997084,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 22935372193,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_11_30-01_04_44.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1796083506,
+      "format": "vma.zst",
+      "notes": "kcserver-prod",
+      "size": 22897421980,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_12_01-01_05_06.vma.zst"
+    },
+    {
+      "content": "backup",
+      "ctime": 1796147717,
+      "format": "vma.zst",
+      "protected": 1,
+      "size": 2182187459,
+      "subtype": "qemu",
+      "vmid": 104,
+      "volid": "mybook8tb:backup/vzdump-qemu-104-2026_12_01-18_55_17.vma.zst"
+    }
+  ],
+  "kc_configs": [
+    {
+      "category": "daily",
+      "name": "kcserver_20261119_0300.tar.gz",
+      "bytes": 6871033668,
+      "device": 2065,
+      "inode": 26870014,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261120_0300.tar.gz",
+      "bytes": 8006413787,
+      "device": 2065,
+      "inode": 26869903,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261121_0300.tar.gz",
+      "bytes": 8766326595,
+      "device": 2065,
+      "inode": 26869830,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261122_0300.tar.gz",
+      "bytes": 8766326595,
+      "device": 2065,
+      "inode": 26870102,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261123_0300.tar.gz",
+      "bytes": 8766326595,
+      "device": 2065,
+      "inode": 26869842,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261124_0300.tar.gz",
+      "bytes": 9526341116,
+      "device": 2065,
+      "inode": 26870051,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261125_0300.tar.gz",
+      "bytes": 9811356674,
+      "device": 2065,
+      "inode": 26869940,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261126_0300.tar.gz",
+      "bytes": 10191431851,
+      "device": 2065,
+      "inode": 26869999,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261127_0300.tar.gz",
+      "bytes": 10191432302,
+      "device": 2065,
+      "inode": 26870007,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261128_0300.tar.gz",
+      "bytes": 10191432302,
+      "device": 2065,
+      "inode": 26869904,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261129_0300.tar.gz",
+      "bytes": 10191432302,
+      "device": 2065,
+      "inode": 26869869,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261130_0300.tar.gz",
+      "bytes": 10381548790,
+      "device": 2065,
+      "inode": 26870088,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261201_0300.tar.gz",
+      "bytes": 10381548790,
+      "device": 2065,
+      "inode": 26870103,
+      "links": 1
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261201_1744.tar.gz",
+      "bytes": 95144970,
+      "device": 2065,
+      "inode": 26870308,
+      "links": 3
+    },
+    {
+      "category": "daily",
+      "name": "kcserver_20261201_1746.tar.gz",
+      "bytes": 95145153,
+      "device": 2065,
+      "inode": 26869881,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20260913_0300.tar.gz",
+      "bytes": 90192213,
+      "device": 2065,
+      "inode": 26869968,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20260927_0300.tar.gz",
+      "bytes": 90266539,
+      "device": 2065,
+      "inode": 26869797,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20261004_0300.tar.gz",
+      "bytes": 90282936,
+      "device": 2065,
+      "inode": 26869948,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20261011_0300.tar.gz",
+      "bytes": 90282936,
+      "device": 2065,
+      "inode": 26870042,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20261018_0300.tar.gz",
+      "bytes": 90435909,
+      "device": 2065,
+      "inode": 26870110,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20261025_0300.tar.gz",
+      "bytes": 90434300,
+      "device": 2065,
+      "inode": 26870113,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20261101_0300.tar.gz",
+      "bytes": 90434300,
+      "device": 2065,
+      "inode": 26870389,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20261108_0300.tar.gz",
+      "bytes": 1369878174,
+      "device": 2065,
+      "inode": 26870341,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20261115_0300.tar.gz",
+      "bytes": 5453279012,
+      "device": 2065,
+      "inode": 26870155,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20261122_0300.tar.gz",
+      "bytes": 8766326595,
+      "device": 2065,
+      "inode": 26870274,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20261129_0300.tar.gz",
+      "bytes": 10191432302,
+      "device": 2065,
+      "inode": 26869936,
+      "links": 1
+    },
+    {
+      "category": "weekly",
+      "name": "kcserver_20261201_1744.tar.gz",
+      "bytes": 95144970,
+      "device": 2065,
+      "inode": 26870308,
+      "links": 3
+    },
+    {
+      "category": "monthly",
+      "name": "kcserver_20261101_0300.tar.gz",
+      "bytes": 90434300,
+      "device": 2065,
+      "inode": 26870391,
+      "links": 1
+    },
+    {
+      "category": "monthly",
+      "name": "kcserver_20261129_0300.tar.gz",
+      "bytes": 10191432302,
+      "device": 2065,
+      "inode": 26870294,
+      "links": 1
+    },
+    {
+      "category": "monthly",
+      "name": "kcserver_20261201_1744.tar.gz",
+      "bytes": 95144970,
+      "device": 2065,
+      "inode": 26870308,
+      "links": 3
+    }
+  ]
+}

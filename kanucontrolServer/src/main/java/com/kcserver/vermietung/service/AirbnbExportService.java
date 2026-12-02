@@ -19,6 +19,7 @@ public class AirbnbExportService {
     private final AirbnbExportRegistry registry;
     private final MietobjektRepository objekte;
     private final BuchungRepository buchungen;
+    private final AirbnbImportRegistry importRegistry;
     private String tenant() {
         String tenant = TenantContext.getCurrentTenant();
         if (tenant == null || !tenant.matches("[a-z][a-z0-9_]{0,62}")) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
@@ -67,7 +68,11 @@ public class AirbnbExportService {
         List<Buchung> termine = current.aktiv() ? buchungen.findByMietobjektIdAndStatusInAndAnreiseLessThanAndAbreiseGreaterThan(
                 objekt.getId(),Buchungspuffer.AKTIV,
                 AirbnbIcalRenderer.bis(heute).plusDays(366).atStartOfDay(),AirbnbIcalRenderer.von(heute).minusDays(366).atStartOfDay()) : List.of();
-        return AirbnbIcalRenderer.render(binding.tenant(),objekt,current.ids(),termine,heute,current.aktiv());
+        // Importierte Buchungen nicht wieder als KC-Sperre nach Airbnb zurückspiegeln.
+        // Eigene Puffer bleiben dagegen wirksam und werden weiterhin exportiert.
+        Set<Long> imported = importRegistry.entries(binding.tenant(),objekt.getId()).stream()
+                .map(AirbnbImportRegistry.Entry::buchungId).filter(Objects::nonNull).collect(java.util.stream.Collectors.toSet());
+        return AirbnbIcalRenderer.render(binding.tenant(),objekt,current.ids(),termine,heute,current.aktiv(),imported);
     }
     private static AirbnbExportDTO dto(AirbnbExportRegistry.Config c, String token) {
         return new AirbnbExportDTO(c.aktiv(),c.ids(),c.version(),c.linkVorhanden(),token == null ? null : AirbnbFeedPath.PREFIX + token + ".ics");
