@@ -82,4 +82,21 @@ class BuchungsadressatTest {
         p.setOrt("Wien");assertEquals("Wien\nAT",Buchungsadressat.felder(b).get("empfaenger_ort"));
     }
 
+    @Test @SuppressWarnings("unchecked") void veranstalterEmailHatVorrangUndFehlendeEmailNutztMieter() {
+        try(var validation=Validation.buildDefaultValidatorFactory()) {
+            var service=new HomepageStatusMailService(mock(HomepageStatusMailRepository.class),mock(HomepageAnbindungRepository.class),validation.getValidator(),mock(ObjectProvider.class),new SmtpMailProperties());
+            b.setVeranstalter(v);v.setEmail(" veranstalter@example.org ");
+            assertEquals("veranstalter@example.org",service.nachrichtVorschau(b,"Betreff","Text").empfaenger());
+            b.getMieter().setEmail(null);
+            assertEquals("veranstalter@example.org",service.nachrichtVorschau(b,"Betreff","Text").empfaenger());
+            v.setEmail(" ");assertThrows(IllegalArgumentException.class,()->service.nachrichtVorschau(b,"Betreff","Text"));
+            b.getMieter().setEmail("mieter@example.org");
+            for(String email:new String[]{null,"","  "}) {
+                v.setEmail(email);assertEquals("mieter@example.org",service.nachrichtVorschau(b,"Betreff","Text").empfaenger());
+            }
+            v.setEmail("veranstalter@example.org");b.setVeranstalter(null);
+            assertEquals("mieter@example.org",service.nachrichtVorschau(b,"Betreff","Text").empfaenger());
+        }
+    }
+
 }

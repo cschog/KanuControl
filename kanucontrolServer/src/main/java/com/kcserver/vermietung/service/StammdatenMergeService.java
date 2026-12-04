@@ -24,7 +24,7 @@ public class StammdatenMergeService {
  private final ObjectMapper mapper;
  private final Validator validator;
  private static final List<String> MIETER_FELDER=List.of("vorname","name","email","telefon","telefonFestnetz","strasse","plz","ort","countryCode","organisation","bankName","iban","bic","kontoinhaber","airbnb");
- private static final List<String> VERANSTALTER=List.of("name","abk","strasse","plz","ort","countryCode","bankName","iban","bic","kontoinhaberId");
+ private static final List<String> VERANSTALTER=List.of("name","abk","email","telefon","strasse","plz","ort","countryCode","bankName","iban","bic","kontoinhaberId");
  public record Auftrag(Long quelle,Long ziel,Map<String,Boolean> ausQuelle,String fingerprint) {}
  public record Vorschau(Object quelle,Object ziel,List<String> felder,List<Map<String,Object>> buchungen,boolean zielGeschuetzt,String fingerprint) {}
  private void pruefe(Long quelle,Long ziel){VorlagenService.tenant();if(quelle==null||ziel==null||quelle.equals(ziel))throw fehler("Bitte zwei verschiedene Datensätze auswählen.");}

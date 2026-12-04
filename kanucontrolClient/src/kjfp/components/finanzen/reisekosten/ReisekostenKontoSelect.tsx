@@ -7,7 +7,7 @@ export default function ReisekostenKontoSelect({ veranstaltungId, value, onChang
 }) {
   const { data = [], isError } = useQuery({ queryKey: ["finanzgruppen", veranstaltungId],
     queryFn: () => getFinanzgruppen(veranstaltungId) });
-  return <TextField select required fullWidth label="Konto für Belegnummer" value={value ?? ""}
+  return <TextField select required fullWidth sx={{ minWidth: 0, mt: 1, mb: 2, "& .MuiSelect-select": { whiteSpace: "normal", overflowWrap: "anywhere" }, "& .MuiInputLabel-root": { maxWidth: "calc(100% - 24px)" } }} label="Konto für Belegnummer" value={value ?? ""}
     disabled={disabled} onChange={(event) => onChange(Number(event.target.value))}
     error={isError || value === null}
     helperText={isError ? "Konten konnten nicht geladen werden." : value === null ? "Bitte dem Fahrer ein Konto zuordnen." : "Konto der Fahrkostenabrechnung"}>

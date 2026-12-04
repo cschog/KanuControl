@@ -11,6 +11,8 @@ public class VeranstalterDTO {
     private long buchungen;
     @NotBlank @Size(min=2,max=100) private String name;
     @NotBlank @Size(min=1,max=10) private String abk;
+    @Email(message="Bitte eine gültige E-Mail-Adresse angeben.") @Size(max=254) private String email;
+    @Size(max=255) private String telefon;
     private String strasse;
     private String plz;
     private String ort;

@@ -36,6 +36,8 @@ const FormFeld: React.FC<FormFeldProps> = ({
   const field = (
     <TextField
       {...props}
+      error={props.error || dataStatus === "ERROR"}
+      helperText={props.helperText ?? (dataStatus === "ERROR" ? dataStatusMessage : undefined)}
       fullWidth={props.fullWidth ?? true}
       size={props.size ?? "small"}
       value={displayValue}

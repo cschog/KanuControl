@@ -54,6 +54,9 @@ public class Verein extends Auditable {
 
     private String telefon;
 
+    @Column(length = 254)
+    private String email;
+
     @Column(name = "bank_name")
     private String bankName;
 

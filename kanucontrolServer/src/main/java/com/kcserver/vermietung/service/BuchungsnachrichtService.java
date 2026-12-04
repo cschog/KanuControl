@@ -77,7 +77,7 @@ public class BuchungsnachrichtService {
                 wahr.addAll(st.bedingungen());tabelle=daten.stornoTabelle(st,f.bewegungen());}
             result=vorlagen.erstellenVorgang(b,daten.basis(b,heute()),null,vorgang,extra,wahr,tabelle);
         }
-        String email=b.getMieter()==null?null:b.getMieter().getEmail();
+        String email=Buchungsadressat.email(b);
         return new Vorschau(ziel,email,result.betreff(),result.mailtext(),simulation&&ziel==Buchungsstatus.ABGESCHLOSSEN?SimulationsPdf.markieren(result.pdf()):result.pdf(),"Vorschau_"+b.getBuchungsnummer()+"_"+vorgang+".pdf",List.copyOf(hints));
     });}
     private static boolean airbnb(Buchung b){return b.getBuchungsquelle()==com.kcserver.vermietung.enumtype.Buchungsquelle.AIRBNB;}
@@ -125,7 +125,7 @@ public class BuchungsnachrichtService {
             values.add(papierstand==null?null:Arrays.asList(papierstand.getVersion(),papierstand.getPdf()==null?null:hash(papierstand.getPdf()),papierstand.getBild()==null?null:hash(papierstand.getBild()),papierstand.getGruss()));
             if(!e.isUnabhaengig() && !e.isOhneMail())values.add(mails.nachrichtVorschau(b,"", ""));values.add(e.isUnabhaengig()?daten.dokumentBasis(b,e.getDatum()):daten.basis(b,e.getDatum()));
         }
-        if(b.getVeranstalter()!=null){var v=b.getVeranstalter();values.add(Arrays.asList(v.getId(),v.getName(),v.getStrasse(),v.getPlz(),v.getOrt(),v.getCountryCode(),v.getBankName(),v.getIban(),v.getBic()));}
+        if(b.getVeranstalter()!=null){var v=b.getVeranstalter();values.add(Arrays.asList(v.getId(),v.getName(),v.getStrasse(),v.getPlz(),v.getOrt(),v.getCountryCode(),v.getEmail(),v.getBankName(),v.getIban(),v.getBic()));}
         if(snapshots!=null)for(var v:snapshots)values.add(Arrays.asList(v.getVerbrauchskostenId(),v.getZaehlerId(),v.getBezeichnung(),v.getPreis(),v.getKosten(),v.getAnfangsstand(),v.getEndstand(),v.getAnfangsablesung(),v.getEndablesung(),v.getMengeneinheit(),v.getAbrechnungstage()));
         values.add(b.getFruehereBuchungsnummer());
         if(e.isUnabhaengig())values.add(verbrauch.berechneVorschau(b));

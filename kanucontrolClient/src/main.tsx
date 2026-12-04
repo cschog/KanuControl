@@ -1,3 +1,4 @@
+import { GlobalFormFeedback } from "@/core/components/common/FormFeedback";
 import React from "react";
 import ReactDOM from "react-dom/client";
 
@@ -37,6 +38,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <LocalizationProvider dateAdapter={AdapterDayjs}>
           <AppProvider>
             <Root />
+            <GlobalFormFeedback />
           </AppProvider>
         </LocalizationProvider>
       </BrowserRouter>

@@ -403,3 +403,7 @@ databaseChangeLog:
   - include:
       file: changes/20261129-02-member-import-audit.xml
       relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261204-01-veranstalter-kontakt.xml
+      relativeToChangelogFile: true

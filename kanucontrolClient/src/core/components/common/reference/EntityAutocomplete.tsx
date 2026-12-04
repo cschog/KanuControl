@@ -10,6 +10,7 @@ interface Props<T extends RefBase> {
 
   value?: T;
   disabled?: boolean;
+  required?: boolean;
 
   size?: "small" | "medium";
 
@@ -26,6 +27,7 @@ export function EntityAutocomplete<T extends RefBase>({
   label,
   value,
   disabled,
+  required,
   fetch,
   getLabel,
   onChange,
@@ -109,8 +111,10 @@ export function EntityAutocomplete<T extends RefBase>({
         <TextField
           {...params}
           label={label}
+          required={required}
           size={size ?? "small"}
           error={dataStatus === "ERROR"}
+          helperText={dataStatus === "ERROR" ? dataStatusMessage : undefined}
           InputProps={{
             ...params.InputProps,
             endAdornment: (

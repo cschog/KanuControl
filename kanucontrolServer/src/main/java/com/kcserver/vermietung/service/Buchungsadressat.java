@@ -6,9 +6,15 @@ import com.kcserver.kjfp.enumtype.CountryCode;
 import java.util.Map;
 import static com.kcserver.vermietung.service.VorlagenModell.fehler;
 
-/** Document addressee only. Email routing always uses the renter separately. */
+/** Shared booking addressee and communication contact. */
 public final class Buchungsadressat {
     private Buchungsadressat() {}
+    public static String email(Buchung b) {
+        var veranstalter = b.getVeranstalter();
+        String email = veranstalter == null ? null : veranstalter.getEmail();
+        if (email == null || email.isBlank()) email = b.getMieter() == null ? null : b.getMieter().getEmail();
+        return email == null ? null : email.strip();
+    }
     public static java.util.Map<String,String> erstattungskonto(Buchung b) {
         var p=b.getMieter();var v=b.getVeranstalter();
         String inhaber=v==null?(leer(p.getKontoinhaber()).isBlank()?com.kcserver.core.util.PersonName.givenFirst(p.getName(),p.getVorname()):p.getKontoinhaber()):v.getName();

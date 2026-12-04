@@ -1,3 +1,4 @@
+import { revealField } from "./formValidation";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
@@ -9,8 +10,7 @@ export function useValidationFieldFocus(ready: boolean) {
     const focus = () => {
       const element = document.querySelector<HTMLElement>(`main [name="${CSS.escape(field)}"]:not([disabled])`);
       if (!element) return false;
-      element.scrollIntoView({ block: "center", behavior: "smooth" });
-      element.focus();
+      revealField(element);
       return true;
     };
     if (focus()) return;

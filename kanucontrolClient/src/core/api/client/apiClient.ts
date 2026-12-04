@@ -1,3 +1,4 @@
+import { errorMessage } from "@/core/validation/formValidation";
 // src/core/api/client/apiClient.ts
 
 import axios, { InternalAxiosRequestConfig } from "axios";
@@ -49,6 +50,9 @@ apiClient.interceptors.response.use(
       }
     }
 
+    if (["post", "put", "patch", "delete"].includes(error.config?.method?.toLowerCase())) {
+      window.dispatchEvent(new CustomEvent("kc-save-error", { detail: errorMessage(error) }));
+    }
     return Promise.reject(error);
   },
 );

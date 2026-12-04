@@ -31,14 +31,14 @@ class VeranstalterServiceTest {
         mvc.perform(put("/api/vermietung/veranstalter/7").contentType(MediaType.APPLICATION_JSON).content("""
             {"name":"Schule","abk":"S","countryCode":"DE","strasse":"Neue Straße 9","plz":"12345","ort":"Neustadt","iban":"DE123","bankName":"Bank","bic":"BANK","telefon":null,"schutzkonzept":null,"kikZertifiziertSeit":null,"kikZertifiziertBis":null,"hausverein":false,"kjfpVerein":false}
             """)).andExpect(status().isOk()).andExpect(jsonPath("$.data.id").value(7));
-        assertEquals("12345",v.getTelefon());assertEquals(LocalDate.of(2024,1,1),v.getSchutzkonzept());
+        assertNull(v.getTelefon());assertEquals(LocalDate.of(2024,1,1),v.getSchutzkonzept());
         assertEquals(LocalDate.of(2025,1,1),v.getKikZertifiziertSeit());assertEquals(LocalDate.of(2027,1,1),v.getKikZertifiziertBis());
         assertTrue(v.isHausverein());assertTrue(v.isKjfpVerein());assertEquals("Neue Straße 9",v.getStrasse());assertEquals("DE123",v.getIban());
         verify(repo).save(same(v));
         mvc.perform(put("/api/vermietung/veranstalter/7").contentType(MediaType.APPLICATION_JSON).content("""
             {"name":"Schule","abk":"S","countryCode":"DE","ort":"Anderer Ort"}
             """)).andExpect(status().isOk());
-        assertEquals("12345",v.getTelefon());assertNotNull(v.getSchutzkonzept());assertNotNull(v.getKikZertifiziertSeit());assertNotNull(v.getKikZertifiziertBis());
+        assertNull(v.getTelefon());assertNotNull(v.getSchutzkonzept());assertNotNull(v.getKikZertifiziertSeit());assertNotNull(v.getKikZertifiziertBis());
         assertEquals("Anderer Ort",service.lesen(7L).getOrt());
     }
     @Test void apiAnlageOhneKjfpUndBankdaten() throws Exception {
@@ -107,6 +107,24 @@ class VeranstalterServiceTest {
         loeschbarerVeranstalter(); doThrow(new org.springframework.dao.DataIntegrityViolationException("foreign key")).when(repo).flush();
         var ex = assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> service.loeschen(7L));
         assertEquals(409, ex.getStatusCode().value()); assertTrue(ex.getReason().contains("anderen Daten"));
+    }
+
+    @Test void kontaktWirdGespeichertUndGelesen() throws Exception {
+        var mvc=MockMvcBuilders.standaloneSetup(new VeranstalterController(service)).build();
+        mvc.perform(post("/api/vermietung/veranstalter").contentType(MediaType.APPLICATION_JSON).content("""
+            {"name":"Schule","abk":"S","countryCode":"DE","email":"schule@example.org","telefon":"  +49 123 456  "}
+            """)).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.data.email").value("schule@example.org"))
+            .andExpect(jsonPath("$.data.telefon").value("+49 123 456"));
+        var captor=org.mockito.ArgumentCaptor.forClass(Verein.class);verify(repo).save(captor.capture());
+        assertEquals("schule@example.org",captor.getValue().getEmail());
+    }
+    @Test void ungueltigeEmailWirdAbgewiesen() throws Exception {
+        var mvc=MockMvcBuilders.standaloneSetup(new VeranstalterController(service)).build();
+        mvc.perform(post("/api/vermietung/veranstalter").contentType(MediaType.APPLICATION_JSON).content("""
+            {"name":"Schule","abk":"S","countryCode":"DE","email":"keine-adresse"}
+            """)).andExpect(status().isBadRequest());
+        verify(repo,never()).save(any());
     }
 
 }

@@ -10,6 +10,8 @@ interface Props {
   value?: PersonRef;
 
   disabled?: boolean;
+  required?: boolean;
+  error?: boolean;
 
   label?: string;
 
@@ -20,6 +22,8 @@ export function ReisekostenPersonAutocomplete({
   veranstaltungId,
   value,
   disabled,
+  required,
+  error,
   label = "Person",
   onChange,
 }: Props) {
@@ -28,6 +32,8 @@ export function ReisekostenPersonAutocomplete({
       label={label}
       value={value}
       disabled={disabled}
+      required={required}
+      dataStatus={error ? "ERROR" : undefined}
       fetch={(search) => searchVerfuegbareReisekostenPersonen(veranstaltungId, search)}
       getLabel={(p) => `${formatPersonName(p.name, p.vorname)}${p.hauptvereinAbk ? ` (${p.hauptvereinAbk})` : ""}`}
       onChange={onChange}

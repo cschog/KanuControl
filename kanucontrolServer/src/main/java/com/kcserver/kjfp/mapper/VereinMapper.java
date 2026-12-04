@@ -32,6 +32,7 @@ public interface VereinMapper {
     @Mapping(target = "mitgliederCount", ignore = true)
     VereinDTO toDTOWithoutMitgliederCount(Verein verein);
 
+    @Mapping(target = "email", ignore = true)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "kontoinhaber", ignore = true)
     @Mapping(target = "bic", source = "bic")
@@ -51,6 +52,7 @@ public interface VereinMapper {
     @Mapping(target = "countryCode", source = "countryCode")
     VereinRefDTO toRefDTO(Verein verein);
 
+    @Mapping(target = "email", ignore = true)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "kontoinhaber", ignore = true)
     @Mapping(target = "bic", source = "bic")

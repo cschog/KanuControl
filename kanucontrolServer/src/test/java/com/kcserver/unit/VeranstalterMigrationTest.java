@@ -37,4 +37,23 @@ class VeranstalterMigrationTest {
             }
         }
     }
+    @Test void kontaktMigrationErhaeltTelefonUndFuegtOptionaleEmailJeMandantHinzu() throws Exception {
+        try(var c=DriverManager.getConnection("jdbc:h2:mem:"+UUID.randomUUID()+";MODE=PostgreSQL")) {
+            for(String schema:new String[]{"CLUB_A","CLUB_B"}) {
+                c.createStatement().execute("CREATE SCHEMA "+schema);c.setSchema(schema);
+                c.createStatement().execute("CREATE TABLE verein(id BIGINT PRIMARY KEY, telefon VARCHAR(255))");
+                c.createStatement().execute("INSERT INTO verein VALUES(7,'012345')");
+                var db=DatabaseFactory.getInstance().findCorrectDatabaseImplementation(new JdbcConnection(c));db.setDefaultSchemaName(schema);
+                var lb=new Liquibase("db/changelog/changes/20261204-01-veranstalter-kontakt.xml",new ClassLoaderResourceAccessor(),db);
+                lb.update(new Contexts(),new LabelExpression());
+                try(var rs=c.createStatement().executeQuery("SELECT telefon,email FROM verein WHERE id=7")) {
+                    assertTrue(rs.next());assertEquals("012345",rs.getString(1));assertNull(rs.getString(2));
+                }
+                c.createStatement().execute("UPDATE verein SET email='verein@example.org' WHERE id=7");
+                lb.rollback(1,new Contexts(),new LabelExpression());
+                try(var rs=c.createStatement().executeQuery("SELECT telefon FROM verein WHERE id=7")){assertTrue(rs.next());assertEquals("012345",rs.getString(1));}
+            }
+        }
+    }
+
 }

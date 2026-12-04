@@ -84,6 +84,7 @@ export function useVereinForm(initial: Verein | null) {
       ort: form.ort?.trim(),
       countryCode: form.countryCode,
       telefon: form.telefon?.trim(),
+      email: form.email?.trim(),
       bankName: form.bankName?.trim(),
       iban: form.iban?.trim(),
       bic: form.bic?.trim(),

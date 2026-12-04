@@ -43,6 +43,11 @@ export default function ReisekostenFahrtabschnittTable({ data, onEdit, onDelete 
       {
         accessorKey: "beschreibung",
         header: "Bemerkung",
+        cell: ({ row }) => (
+          <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", minWidth: 0 }}>
+            {row.original.beschreibung}
+          </Typography>
+        ),
       },
 
       {
@@ -78,13 +83,13 @@ export default function ReisekostenFahrtabschnittTable({ data, onEdit, onDelete 
         cell: ({ row }) => (
           <Stack direction="row" spacing={0}>
             <Tooltip title="Ändern">
-              <IconButton size="small" onClick={() => onEdit(row.original)}>
+              <IconButton aria-label="Fahrtabschnitt bearbeiten" size="small" onClick={() => onEdit(row.original)}>
                 <EditIcon fontSize="small" />
               </IconButton>
             </Tooltip>
 
             <Tooltip title="Löschen">
-              <IconButton size="small" onClick={() => onDelete(row.original)}>
+              <IconButton aria-label="Fahrtabschnitt löschen" size="small" onClick={() => onDelete(row.original)}>
                 <DeleteIcon fontSize="small" />
               </IconButton>
             </Tooltip>
@@ -103,8 +108,8 @@ export default function ReisekostenFahrtabschnittTable({ data, onEdit, onDelete 
       height={450}
       fixedColumnWidths={false}
       mobileRenderRow={(row) => (
-        <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Box>
+        <Box display="flex" justifyContent="space-between" alignItems="flex-start" gap={1} sx={{ minWidth: 0 }}>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography fontWeight={600}>
               {row.vonOrt} → {row.nachOrt}
             </Typography>
@@ -114,14 +119,19 @@ export default function ReisekostenFahrtabschnittTable({ data, onEdit, onDelete 
             </Typography>
 
             <Typography variant="body2">Anhänger: {row.anhaenger ? "Ja" : "Nein"}</Typography>
+            {row.beschreibung?.trim() && (
+              <Typography variant="body2" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                {row.beschreibung}
+              </Typography>
+            )}
           </Box>
 
-          <Stack direction="row" spacing={0.5}>
-            <IconButton size="small" onClick={() => onEdit(row)}>
+          <Stack direction="row" spacing={0.5} sx={{ flexShrink: 0 }}>
+            <IconButton aria-label="Fahrtabschnitt bearbeiten" size="small" onClick={() => onEdit(row)}>
               <EditIcon fontSize="small" />
             </IconButton>
 
-            <IconButton size="small" color="error" onClick={() => onDelete(row)}>
+            <IconButton aria-label="Fahrtabschnitt löschen" size="small" color="error" onClick={() => onDelete(row)}>
               <DeleteIcon fontSize="small" />
             </IconButton>
           </Stack>

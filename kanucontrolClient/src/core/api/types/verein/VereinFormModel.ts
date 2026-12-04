@@ -20,6 +20,7 @@ export default interface VereinFormModel {
 
   /** Kontakt */
   telefon?: string;
+  email?: string;
 
   /** Bankdaten */
   bankName?: string;

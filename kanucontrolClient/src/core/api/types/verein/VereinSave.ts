@@ -10,6 +10,7 @@ export interface VereinSave {
   ort?: string;
   countryCode: CountryCode;
   telefon?: string;
+  email?: string;
   bankName?: string;
   iban?: string;
   bic?: string;

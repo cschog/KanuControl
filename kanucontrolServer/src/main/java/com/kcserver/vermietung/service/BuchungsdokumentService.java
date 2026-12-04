@@ -274,7 +274,7 @@ public class BuchungsdokumentService {
     }
 
     private String routingHash(HomepageStatusMailService.StatusVorschau route,Buchung b,BuchungsnachrichtEntwurf e){
-        return VorlagenService.hash(json(Arrays.asList(e.getId(),route,b.getMieter().getEmail(),nachrichten.dokumentDatenstand(b,e))));
+        return VorlagenService.hash(json(Arrays.asList(e.getId(),route,Buchungsadressat.email(b),nachrichten.dokumentDatenstand(b,e))));
     }
 
     /** Prepare the exact stored final invoice without repeating the booking completion. */
@@ -371,6 +371,7 @@ public class BuchungsdokumentService {
             meta.put("simulation",alteSimulation(e));
             meta.put("herkunft",e.getExternAm()==null?"ERZEUGT":"IMPORTIERT");
             meta.put("mieter",b.getMieter().getEmail());
+            meta.put("kommunikationsEmail",Buchungsadressat.email(b));
             meta.put("routing",finalRoute);
             meta.put("betreff",request.betreff());
             meta.put("mailtext",request.mailtext());

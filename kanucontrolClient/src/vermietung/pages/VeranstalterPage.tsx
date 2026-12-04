@@ -54,8 +54,8 @@ export default function VeranstalterPage() {
     setSaving(true);
     try {
       // Whitelist shared fields; no KJFP fields enter the request.
-      const { id, name, abk, strasse, plz, ort, countryCode, bankName, iban, bic, kontoinhaberId } = payload;
-      const saved = await saveVeranstalter(id, { name, abk, strasse, plz, ort, countryCode, bankName, iban, bic, kontoinhaberId });
+      const { id, name, abk, strasse, plz, ort, countryCode, email, telefon, bankName, iban, bic, kontoinhaberId } = payload;
+      const saved = await saveVeranstalter(id, { name, abk, strasse, plz, ort, countryCode, email, telefon, bankName, iban, bic, kontoinhaberId });
       setSelected(saved); setEditing(false); setError(""); setRefresh((n) => n + 1);
     } catch (e: unknown) { setError(getApiErrorMessage(e)); }
     finally { setSaving(false); }

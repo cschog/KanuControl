@@ -1,3 +1,6 @@
+import { FormFeedback } from "@/core/components/common/FormFeedback";
+import { useFormFeedback } from "@/core/validation/useFormFeedback";
+import { errorMessage } from "@/core/validation/formValidation";
 import { formatPersonName } from "@/core/utils/personName";
 import ReisekostenKontoSelect from "./ReisekostenKontoSelect";
 // ReisekostenDetailPage.tsx
@@ -22,6 +25,7 @@ import { useTheme } from "@mui/material/styles";
 import useMediaQuery from "@mui/material/useMediaQuery";
 
 export default function ReisekostenDetailPage() {
+  const feedback = useFormFeedback();
   const navigate = useNavigate();
   const { id } = useParams();
   const abrechnungId = Number(id);
@@ -82,6 +86,7 @@ export default function ReisekostenDetailPage() {
   }
 
   const saveToBackend = async (neueFahrtabschnitte: FahrtabschnittRequest[]) => {
+    if (kontoId == null) throw new Error("Bitte wählen Sie ein Konto für die Belegnummer.");
     await updateReisekostenabrechnung(abrechnungId, {
       finanzGruppeId: kontoId,
       abrechnungsdatum: data.abrechnungsdatum,
@@ -92,16 +97,30 @@ export default function ReisekostenDetailPage() {
 
     await refetch();
 
-    setFahrtabschnitte(neueFahrtabschnitte);
+
   };
 
   return (
     <Box sx={{ p: { xs: 0, sm: 3 }, minWidth: 0, overflowWrap: "anywhere" }}>
+      <FormFeedback message={feedback.message} />
       <Paper sx={{ p: 2, mb: 3 }}>
         <Typography variant="h6">Fahrer: {data.fahrerName}</Typography>
         <Typography sx={{ mb: 2 }}>Belegnummer: {data.belegnummer ?? "Bitte Konto zuordnen und speichern"}</Typography>
         <ReisekostenKontoSelect veranstaltungId={data.veranstaltungId} value={kontoId} onChange={setKontoId} disabled={!!data.belegnummer} />
-        <Button disabled={kontoId === null} onClick={() => saveToBackend(fahrtabschnitte)}>Konto speichern</Button>
+        <Button
+          disabled={kontoId === null || kontoId === data.finanzGruppeId || !!data.belegnummer || feedback.saving}
+          onClick={async () => {
+            feedback.clear();
+            feedback.setSaving(true);
+            try {
+              await saveToBackend(fahrtabschnitte);
+            } catch (error) {
+              feedback.fail(errorMessage(error));
+            } finally {
+              feedback.setSaving(false);
+            }
+          }}
+        >Konto speichern</Button>
       </Paper>
       <Paper sx={{ p: 2, mb: 3 }}>
         <Typography variant="h6" gutterBottom>
@@ -166,7 +185,8 @@ export default function ReisekostenDetailPage() {
 
               const neuerPool = [...mitfahrerPool, person];
 
-              setMitfahrerPool(neuerPool);
+              feedback.clear();
+              try {
 
               await updateReisekostenabrechnung(abrechnungId, {
                 finanzGruppeId: kontoId,
@@ -178,7 +198,9 @@ export default function ReisekostenDetailPage() {
 
               await refetch();
 
+              setMitfahrerPool(neuerPool);
               setSelectedMitfahrer(undefined);
+              } catch (error) { feedback.fail(errorMessage(error)); }
             }}
           />
         </Box>
@@ -329,11 +351,13 @@ export default function ReisekostenDetailPage() {
         onDelete={async (abschnitt) => {
           const neueListe = fahrtabschnitte.filter((a) => a.id !== abschnitt.id);
 
-          await saveToBackend(neueListe);
+          await saveToBackend(neueListe).catch(error => feedback.fail(errorMessage(error)));
         }}
       />
 
       <FahrtabschnittDialog
+        kontoId={kontoId}
+        onKontoChange={data.belegnummer ? undefined : setKontoId}
         open={dialogOpen}
         veranstaltungId={data.veranstaltungId}
         mitfahrerPool={mitfahrerPool}

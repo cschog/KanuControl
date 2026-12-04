@@ -27,6 +27,8 @@ const theme = createTheme({
   },
 
   components: {
+    MuiFormLabel: { styleOverrides: { asterisk: { color: "#d32f2f" } } },
+    MuiTextField: { styleOverrides: { root: { minWidth: 0, "&:has([aria-invalid='true']) .MuiOutlinedInput-notchedOutline": { borderColor: "#d32f2f", borderWidth: 2 } } } },
     MuiButton: {
       styleOverrides: { root: { "@media (max-width: 599.95px)": { minHeight: 44, overflowWrap: "anywhere" } } },
     },

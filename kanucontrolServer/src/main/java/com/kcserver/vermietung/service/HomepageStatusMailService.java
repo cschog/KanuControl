@@ -137,8 +137,8 @@ public class HomepageStatusMailService {
     /** Shared routing and MIME construction for all modular booking messages. */
     public StatusVorschau nachrichtVorschau(Buchung b,String betreff,String text){
         pruefeDirektbuchung(b);
-        String email=b.getMieter()==null?null:b.getMieter().getEmail();
-        if(email==null || !validator.validate(new Adresse(email)).isEmpty())throw new IllegalArgumentException("Eine gültige E-Mail-Adresse des Mieters ist erforderlich.");
+        String email=Buchungsadressat.email(b);
+        if(email==null || !validator.validate(new Adresse(email)).isEmpty())throw new IllegalArgumentException("Eine gültige E-Mail-Adresse des Veranstalters oder Mieters ist erforderlich.");
         var ziel=routing(b,email.strip());var config=anbindungen.findById(b.getMietobjekt().getId()).orElse(null);
         String from=smtpConfig.getFrom()==null?"":smtpConfig.getFrom().strip();
         String reply=config==null?null:config.getEmpfaengerEmail();
@@ -229,9 +229,9 @@ public class HomepageStatusMailService {
     private HomepageStatusMail erstelleMail(Buchung buchung, Buchungsstatus neuerStatus,
                                              Buchungsstatus alterStatus) {
         pruefeDirektbuchung(buchung);
-        String email = buchung.getMieter() == null ? null : buchung.getMieter().getEmail();
+        String email = Buchungsadressat.email(buchung);
         if (email == null || !validator.validate(new Adresse(email)).isEmpty()) {
-            throw new IllegalArgumentException("Für die Statusmail ist eine gültige E-Mail-Adresse des Mieters erforderlich.");
+            throw new IllegalArgumentException("Für die Statusmail ist eine gültige E-Mail-Adresse des Veranstalters oder Mieters erforderlich.");
         }
         HomepageStatusMail mail = new HomepageStatusMail();
         mail.setMietobjektId(buchung.getMietobjekt().getId()); mail.setBuchungId(buchung.getId());

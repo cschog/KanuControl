@@ -109,13 +109,24 @@ export const VereinBaseForm: React.FC<Props> = ({
             dataStatusMessage={fieldStatus?.["strasse"]?.message}
           />
 
-          {!veranstalter && <FormFeld
+          <FormFeld
         name="telefon"
             label="Telefon"
             value={form.telefon ?? ""}
             onChange={(v) => onChange("telefon", v)}
             disabled={!editMode}
+            type="tel"
             {...getStatus("telefon")}
+          />
+          {veranstalter && <FormFeld
+            name="email"
+            label="E-Mail"
+            type="email"
+            value={form.email ?? ""}
+            onChange={(v) => onChange("email", v)}
+            disabled={!editMode}
+            maxLength={254}
+            helperText="Für Buchungen dieses Veranstalters. Ohne E-Mail wird die Adresse des Mieters verwendet."
           />}
 
           <FormFeld

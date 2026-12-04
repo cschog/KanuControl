@@ -50,10 +50,11 @@ public class VeranstalterService {
         try { country=CountryCode.valueOf(d.getCountryCode()); }
         catch(IllegalArgumentException ex) { throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"Ungültiges Land."); }
         v.setName(name);v.setAbk(abk);v.setStrasse(d.getStrasse());v.setPlz(d.getPlz());v.setOrt(d.getOrt());v.setCountryCode(country);
+        v.setEmail(kontakt(d.getEmail()));v.setTelefon(kontakt(d.getTelefon()));
         v.setBankName(d.getBankName());v.setIban(d.getIban());v.setBic(d.getBic());
         v.setKontoinhaber(d.getKontoinhaberId()==null?null:personen.findById(d.getKontoinhaberId()).orElseThrow(()->
             new ResponseStatusException(HttpStatus.NOT_FOUND,"Kontoinhaber nicht gefunden.")));
-        // Deliberate whitelist: telephone, protection concept, KiK, house club and KJFP usage survive unchanged.
+        // Protection concept, KiK, house club and KJFP usage survive unchanged.
         return dtoMitBuchungen(vereine.save(v));
     }
     public void loeschen(Long id) {
@@ -87,9 +88,11 @@ public class VeranstalterService {
     private VeranstalterDTO dtoMitBuchungen(Verein v) {
         var d=dto(v);d.setBuchungen(v.getId()==null?0:buchungen.countByVeranstalterId(v.getId()));return d;
     }
+    private static String kontakt(String value) { return value == null || value.isBlank() ? null : value.strip(); }
     private VeranstalterDTO dto(Verein v) {
         var d=new VeranstalterDTO();d.setId(v.getId());d.setName(v.getName());d.setAbk(v.getAbk());
         d.setStrasse(v.getStrasse());d.setPlz(v.getPlz());d.setOrt(v.getOrt());d.setCountryCode(v.getCountryCode().name());
+        d.setEmail(v.getEmail());d.setTelefon(v.getTelefon());
         d.setBankName(v.getBankName());d.setIban(v.getIban());d.setBic(v.getBic());
         if(v.getKontoinhaber()!=null){var p=v.getKontoinhaber();var ref=new PersonRefDTO();ref.setId(p.getId());ref.setName(p.getName());ref.setVorname(p.getVorname());d.setKontoinhaber(ref);d.setKontoinhaberId(p.getId());}
         return d;

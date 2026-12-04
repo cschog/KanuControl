@@ -49,4 +49,24 @@ class StatusMailVorschauTest {
             b.getMieter().setVorname("Geändert");assertNotEquals(global.fingerprint(),service.statusVorschau(b,zielstatus,alt).fingerprint());
         }
     }
+    @ParameterizedTest @EnumSource(Buchungsstatus.class) @SuppressWarnings("unchecked")
+    void statusmailNutztVeranstalterOderFallbackUndVerwirftVeralteteFreigabe(Buchungsstatus ziel) {
+        try(var validation=Validation.buildDefaultValidatorFactory()) {
+            ObjectProvider<JavaMailSender> provider=mock(ObjectProvider.class);
+            var sender=mock(JavaMailSender.class);when(provider.getIfAvailable()).thenReturn(sender);
+            var smtp=new SmtpMailProperties();smtp.setEnabled(true);smtp.setFrom("kc@example.org");
+            var service=new HomepageStatusMailService(mock(HomepageStatusMailRepository.class),mock(HomepageAnbindungRepository.class),validation.getValidator(),provider,smtp);
+            var b=ReservierungsbestaetigungTest.beispiel();var v=new com.kcserver.core.entity.Verein();
+            v.setName("Schule");v.setEmail("schule@example.org");b.setVeranstalter(v);
+            var preview=service.statusVorschau(b,ziel,b.getStatus());
+            assertEquals("schule@example.org",preview.empfaenger());
+            var mail=service.statusVorbereiten(b,ziel,b.getStatus(),preview.fingerprint());
+            assertArrayEquals(new String[]{"schule@example.org"},mail.message().getTo());
+            v.setEmail(null);
+            assertThrows(ResponseStatusException.class,()->service.statusVorbereiten(b,ziel,b.getStatus(),preview.fingerprint()));
+            assertEquals("mieter@example.org",service.statusVorschau(b,ziel,b.getStatus()).empfaenger());
+            verify(sender,never()).send(any(SimpleMailMessage.class));
+        }
+    }
+
 }
