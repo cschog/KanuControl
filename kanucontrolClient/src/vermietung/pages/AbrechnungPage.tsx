@@ -219,7 +219,7 @@ const AbrechnungPage = () => {
       </TextField>
       <TextField select size="small" label="Status" value={status}
         onChange={event => setFilter("status", event.target.value === "ALLE" ? null : event.target.value)} sx={{width:{xs:"100%",sm:230}}}>
-        <MenuItem value="ALLE">Alle Status</MenuItem>
+        <MenuItem value="ALLE">Alle Buchungen</MenuItem>
         {Object.entries(BUCHUNGSSTATUS_LABELS).filter(([value])=>value!=="ANFRAGE").map(([value,label])=><MenuItem key={value} value={value}>{label}</MenuItem>)}
       </TextField>
       <FormControlLabel control={<Checkbox checked={offeneZahlungen} onChange={(_, checked) => {

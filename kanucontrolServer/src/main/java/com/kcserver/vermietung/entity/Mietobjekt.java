@@ -61,7 +61,7 @@ public class Mietobjekt extends Auditable {
     @AttributeOverrides({
         @AttributeOverride(name = "kontoinhaber", column = @Column(name = "bank_primaer_kontoinhaber", insertable=false, updatable=false, length = 255)),
         @AttributeOverride(name = "bankName", column = @Column(name = "bank_primaer_name", insertable=false, updatable=false, length = 255)),
-        @AttributeOverride(name = "iban", column = @Column(name = "bank_primaer_iban", insertable=false, updatable=false, length = 34)),
+        @AttributeOverride(name = "iban", column = @Column(name = "bank_primaer_iban", insertable=false, updatable=false, length = 42)),
         @AttributeOverride(name = "bic", column = @Column(name = "bank_primaer_bic", insertable=false, updatable=false, length = 11))
     })
     private Bankverbindung bankverbindungPrimaer;
@@ -71,7 +71,7 @@ public class Mietobjekt extends Auditable {
     @AttributeOverrides({
         @AttributeOverride(name = "kontoinhaber", column = @Column(name = "bank_alternativ_kontoinhaber", insertable=false, updatable=false, length = 255)),
         @AttributeOverride(name = "bankName", column = @Column(name = "bank_alternativ_name", insertable=false, updatable=false, length = 255)),
-        @AttributeOverride(name = "iban", column = @Column(name = "bank_alternativ_iban", insertable=false, updatable=false, length = 34)),
+        @AttributeOverride(name = "iban", column = @Column(name = "bank_alternativ_iban", insertable=false, updatable=false, length = 42)),
         @AttributeOverride(name = "bic", column = @Column(name = "bank_alternativ_bic", insertable=false, updatable=false, length = 11))
     })
     private Bankverbindung bankverbindungAlternativ;

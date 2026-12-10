@@ -1,3 +1,4 @@
+import { formatIban } from "@/core/utils/iban";
 import StammdatenMergeDialog from "@/vermietung/components/verwaltung/StammdatenMergeDialog";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { COUNTRIES } from "@/kjfp/api/enums/CountryCode";
@@ -176,7 +177,7 @@ export default function MieterPage() {
     try {
       const payload: MieterSave = {
         ...form, name: form.name.trim(), vorname: form.vorname.trim(), email: form.email?.trim() ?? "",
-        iban: form.iban?.replace(/\s+/g, "").toUpperCase() ?? "",
+        iban: formatIban(form.iban),
       };
       const errors: Record<string, string> = {};
       if (payload.name.length < 2 || payload.name.length > 100) errors.name = "Der Nachname muss zwischen 2 und 100 Zeichen lang sein.";
@@ -219,7 +220,7 @@ export default function MieterPage() {
   }
 
   const field = (label: string, key: MieterTextKey, required = false) => (
-    <TextField name={key} label={label} required={required} value={form[key] ?? ""} disabled={!edit || saving || deleting} fullWidth size="small"
+    <TextField name={key} label={label} required={required} value={key === "iban" ? formatIban(form[key]) : form[key] ?? ""} disabled={!edit || saving || deleting} fullWidth size="small"
       type={key === "email" ? "email" : "text"} error={!!fieldErrors[key]} helperText={fieldErrors[key]}
       onChange={(event) => {
         setForm((current) => ({ ...current, [key]: event.target.value }));

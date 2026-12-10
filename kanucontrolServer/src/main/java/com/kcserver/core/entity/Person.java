@@ -90,6 +90,14 @@ public class Person extends Auditable {
 
     private String iban;
 
+    public String getIban() { return com.kcserver.core.util.IbanFormat.format(iban); }
+    public void setIban(String value) { iban = com.kcserver.core.util.IbanFormat.format(value); }
+
+    @PrePersist
+    @PreUpdate
+    private void formatIban() { iban = com.kcserver.core.util.IbanFormat.format(iban); }
+
+
     @Column(length = 20)
     private String bic;
 

@@ -8,7 +8,7 @@ const mocks={
  bereiche:`export const getMietbereiche=async()=>[{id:10,bezeichnung:'Erdgeschoss und Wiese mit langem Namen',mietbar:true,direktbuchungAktiv:true,bestand:3,berechnungsart:'TAG'}];`,
  rabatte:`export const getMietbereichRabatte=async()=>[{aktiv:true,rabattart:'VEREIN',rabattwertTyp:'PROZENTUAL',rabattwert:50}];`,
  preis:`export const getPreis=async()=>300;export const getBuchung=async()=>({});`,
- mieter:`const personen=[{id:1,name:'Original',vorname:'Anna'},{id:2,name:'Neu',vorname:'Berta'}];export const searchVermietungPersonen=async()=>personen;`,
+ mieter:`const personen=[{id:1,name:'Original',vorname:'Anna'},{id:2,name:'Neu',vorname:'Berta'}];export const searchVermietungPersonen=async()=>personen;export const schnellanlageMieter=async()=>{throw new Error("Schnellanlage ist in dieser Fixture nicht vorgesehen.");};`,
  person:`export const searchPersons=async()=>[];`,
  verein:`export const VereinAutocomplete=()=>null;`
 };

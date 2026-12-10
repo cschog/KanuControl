@@ -41,7 +41,7 @@ public class VorlagenService {
         gruss=papier.getGruss();byte[] asset=papier.getPdf();byte[] image=papier.getBild();
         var d=new HashMap<String,String>();for(String k:FELDER)d.put(k,"Beispiel");
         d.put("vorname","Erika");d.put("nachname","Mustermann");
-        var f=Map.of("empfaenger_name","Erika Mustermann","empfaenger_strasse","Musterstraße 12","empfaenger_ort","52076 Aachen","briefdatum","09.11.2026","buchungsnummer","2026-001","anrede","Hallo Erika,","bank_name","Musterbank","bank_iban","IBAN: DE00000000000000000000","bank_bic","BIC: MUSTER00");
+        var f=Map.of("empfaenger_name","Erika Mustermann","empfaenger_strasse","Musterstraße 12","empfaenger_ort","52076 Aachen","briefdatum","09.11.2026","buchungsnummer","2026-001","anrede","Hallo Erika,","bank_name","Musterbank","bank_iban","IBAN: DE00 0000 0000 0000 0000 00","bank_bic","BIC: MUSTER00");
         byte[] preview=BriefpapierPdf.render(asset,f,List.of("Beispielüberschrift","Hier erscheinen die konfigurierten Textblöcke. Bitte Anschrift, Datum, Bankfelder und den verfügbaren Textbereich prüfen."),ersetzen(gruss,d),image,List.of(),"2026-001");
         return new Probe(preview,hash(json(Arrays.asList(version,gruss,Base64.getEncoder().encodeToString(asset),image==null?null:Base64.getEncoder().encodeToString(image)))));
     }
@@ -172,7 +172,7 @@ public class VorlagenService {
         d.put("briefdatum",datum.format(heute));d.put("zahlungsfrist",datum.format(anreise.minusDays(7)));
         d.put("mietobjekt",objekt.getBezeichnung());
         d.put("mietbetrag","500,00");d.put("anzahlung",kurzfristig?"0,00":"150,00");d.put("restmiete",kurzfristig?"0,00":"350,00");d.put("kaution","200,00");
-        d.put("bank_name","Musterbank");d.put("bank_iban","DE00000000000000000000");d.put("bank_bic","MUSTER00");
+        d.put("bank_name","Musterbank");d.put("bank_iban","DE00 0000 0000 0000 0000 00");d.put("bank_bic","MUSTER00");
         d.put("_hausregeln_erforderlich",Boolean.toString(objekt.isHausregelnErforderlich()));
         d.put("hausregeln_url",objekt.isHausregelnErforderlich()?"https://example.org/hausregeln":"");
         var f=new HashMap<String,String>();
@@ -183,7 +183,7 @@ public class VorlagenService {
                 ogGebucht?Bedingung.OG_GEBUCHT:Bedingung.OG_NICHT_GEBUCHT,
                 kurzfristig?Bedingung.STORNO_UNTER_56_TAGEN:Bedingung.STORNO_AB_56_TAGEN);
         d.put("organisation","Beispielverein e.V.");d.put("abrechnungssumme",ogGebucht?"901,00":"651,00");d.put("restzahlung","0,00");d.put("erstattung",ogGebucht?"99,00":"349,00");d.put("saldo",ogGebucht?"-99,00":"-349,00");
-        d.put("mieter_bank_name","Musterbank");d.put("mieter_bank_iban","DE00000000000000000000");d.put("mieter_bank_bic","MUSTER00");d.put("mieter_kontoinhaber","Beispielverein e.V.");
+        d.put("mieter_bank_name","Musterbank");d.put("mieter_bank_iban","DE00 0000 0000 0000 0000 00");d.put("mieter_bank_bic","MUSTER00");d.put("mieter_kontoinhaber","Beispielverein e.V.");
         if(objekt.isHausregelnErforderlich())wahr.add(Bedingung.HAUSREGELN_ERFORDERLICH);
         wahr.remove(Bedingung.ANZAHLUNG_POSITIV);wahr.remove(Bedingung.RESTMIETE_POSITIV);
         if(szenario.equals("ANZAHLUNG")){wahr.add(Bedingung.ZAHLUNG_ANZAHLUNG);wahr.add(Bedingung.ANZAHLUNG_POSITIV);wahr.add(Bedingung.RESTMIETE_POSITIV);d.put("anzahlung","150,00");d.put("restmiete","350,00");}

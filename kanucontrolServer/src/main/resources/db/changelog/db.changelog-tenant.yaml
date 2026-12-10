@@ -407,3 +407,7 @@ databaseChangeLog:
   - include:
       file: changes/20261204-01-veranstalter-kontakt.xml
       relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261206-01-iban-viererblocks.xml
+      relativeToChangelogFile: true

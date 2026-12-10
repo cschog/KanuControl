@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+  <changeSet id="20261206-01-iban-viererblocks" author="codex">
+    <sql>UPDATE person SET iban = rtrim(regexp_replace(upper(regexp_replace(iban, '[[:space:]]+', '', 'g')), '(.{4})', '\1 ', 'g')) WHERE iban IS NOT NULL;</sql>
+    <sql>UPDATE verein SET iban = rtrim(regexp_replace(upper(regexp_replace(iban, '[[:space:]]+', '', 'g')), '(.{4})', '\1 ', 'g')) WHERE iban IS NOT NULL;</sql>
+    <modifyDataType tableName="mietobjekt" columnName="bank_primaer_iban" newDataType="VARCHAR(42)"/>
+    <sql>UPDATE mietobjekt SET bank_primaer_iban = rtrim(regexp_replace(upper(regexp_replace(bank_primaer_iban, '[[:space:]]+', '', 'g')), '(.{4})', '\1 ', 'g')) WHERE bank_primaer_iban IS NOT NULL;</sql>
+    <modifyDataType tableName="mietobjekt" columnName="bank_alternativ_iban" newDataType="VARCHAR(42)"/>
+    <sql>UPDATE mietobjekt SET bank_alternativ_iban = rtrim(regexp_replace(upper(regexp_replace(bank_alternativ_iban, '[[:space:]]+', '', 'g')), '(.{4})', '\1 ', 'g')) WHERE bank_alternativ_iban IS NOT NULL;</sql>
+    <modifyDataType tableName="vermietung_bankverbindungen" columnName="bank_primaer_iban" newDataType="VARCHAR(42)"/>
+    <sql>UPDATE vermietung_bankverbindungen SET bank_primaer_iban = rtrim(regexp_replace(upper(regexp_replace(bank_primaer_iban, '[[:space:]]+', '', 'g')), '(.{4})', '\1 ', 'g')) WHERE bank_primaer_iban IS NOT NULL;</sql>
+    <modifyDataType tableName="vermietung_bankverbindungen" columnName="bank_alternativ_iban" newDataType="VARCHAR(42)"/>
+    <sql>UPDATE vermietung_bankverbindungen SET bank_alternativ_iban = rtrim(regexp_replace(upper(regexp_replace(bank_alternativ_iban, '[[:space:]]+', '', 'g')), '(.{4})', '\1 ', 'g')) WHERE bank_alternativ_iban IS NOT NULL;</sql>
+  </changeSet>
+</databaseChangeLog>

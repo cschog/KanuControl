@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "test:buchungszeitraum": "node tests/buchungszeitraum/check.mjs",
     "test:kjfp": "node tests/run-kjfp.mjs",
     "test:verbrauchspreise": "node --test tests/verbrauchspreise/check.mjs"
   },

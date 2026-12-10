@@ -1,3 +1,4 @@
+import { formatIban } from "@/core/utils/iban";
 import React from "react";
 import FormFeld from "@/core/components/common/FormFeld";
 import { FormFeldDate } from "@/core/components/common/FormFeldDate";
@@ -142,7 +143,7 @@ export const VereinBaseForm: React.FC<Props> = ({
           <FormFeld
         name="iban"
             label="IBAN"
-            value={form.iban ?? ""}
+            value={formatIban(form.iban)}
             onChange={(v) => onChange("iban", v)}
             disabled={!editMode}
             {...getStatus("iban")}

@@ -141,7 +141,7 @@ public class HomepageIntegrationService {
             var matches = veranstalterRepository.findAll().stream().filter(x -> x.getVermietungZusammengefuehrtIn()==null).filter(x ->
                 Objects.equals(x.getName(),v.name()) && Objects.equals(x.getStrasse(),v.strasse())
                 && Objects.equals(x.getPlz(),v.plz()) && Objects.equals(x.getOrt(),v.ort())
-                && x.getCountryCode().name().equals(v.countryCode()) && Objects.equals(x.getIban(),v.iban())
+                && x.getCountryCode().name().equals(v.countryCode()) && Objects.equals(x.getIban(),com.kcserver.core.util.IbanFormat.format(v.iban()))
                 && Objects.equals(x.getBankName(),v.bankName()) && Objects.equals(x.getBic(),v.bic())).toList();
             if (matches.size()>1) throw new ResponseStatusException(HttpStatus.CONFLICT,"Mehrere passende Veranstalter vorhanden. Bitte die Vermietung kontaktieren.");
             com.kcserver.core.entity.Verein organisation;

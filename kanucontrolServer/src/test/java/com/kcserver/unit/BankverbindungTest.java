@@ -22,11 +22,11 @@ class BankverbindungTest {
         when(repository.findById(1L)).thenReturn(Optional.of(zentral));when(repository.saveAndFlush(any())).thenAnswer(i->i.getArgument(0));
         var service=new VermietungBankverbindungenService(repository,mock(MietobjektRepository.class));
         var created=service.speichern(new VermietungBankverbindungenService.Aenderung(0L,primaer(),alternativ(),false));
-        assertBank(created.bankverbindungPrimaer(),"Verein A","Bank A","DE89370400440532013000","COBADEFFXXX");
-        assertBank(created.bankverbindungAlternativ(),"Verein B","Bank B","DE12500105170648489890","INGDDEFFXXX");
+        assertBank(created.bankverbindungPrimaer(),"Verein A","Bank A","DE89 3704 0044 0532 0130 00","COBADEFFXXX");
+        assertBank(created.bankverbindungAlternativ(),"Verein B","Bank B","DE12 5001 0517 0648 4898 90","INGDDEFFXXX");
         var alt=alternativ();alt.setKontoinhaber("Neuer Inhaber");alt.setBankName("Neue Bank");
         service.speichern(new VermietungBankverbindungenService.Aenderung(0L,primaer(),alt,false));
-        assertBank(service.lesen().bankverbindungAlternativ(),"Neuer Inhaber","Neue Bank","DE12500105170648489890","INGDDEFFXXX");
+        assertBank(service.lesen().bankverbindungAlternativ(),"Neuer Inhaber","Neue Bank","DE12 5001 0517 0648 4898 90","INGDDEFFXXX");
         var mapper=new ObjectMapper().findAndRegisterModules();String json=mapper.writeValueAsString(service.lesen());
         assertFalse(json.contains("vollstaendig"));assertEquals("Neuer Inhaber",mapper.readValue(json,VermietungBankverbindungenService.Ansicht.class).bankverbindungAlternativ().getKontoinhaber());
         assertFalse(mapper.writeValueAsString(new MietobjektDTO()).contains("bankverbindung"));

@@ -1,3 +1,4 @@
+import { formatIban } from "@/core/utils/iban";
 import { useEffect, useState } from "react";
 import { Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import { getBankverbindungen, saveBankverbindungen, type Bankverbindungen } from "@/vermietung/api/bankverbindungenApi";
@@ -23,9 +24,9 @@ export default function BankverbindungenVerwaltung(){
  <Typography variant="subtitle1">{label}</Typography>
  {daten[flag]&&<TextField select label="Bisheriges Konto übernehmen" value="" disabled={busy} onChange={e=>{const alt=daten.altbestand.find(o=>o.mietobjektId===Number(e.target.value));if(alt)bankAendern(key,alt[key]);}}>
  <MenuItem value="">Bisherige Konten prüfen …</MenuItem>
- {daten.altbestand.filter(o=>o[key]).map(o=><MenuItem key={o.mietobjektId} value={o.mietobjektId}>{o.bezeichnung} · {o[key]?.bankName} · {o[key]?.iban}</MenuItem>)}
+ {daten.altbestand.filter(o=>o[key]).map(o=><MenuItem key={o.mietobjektId} value={o.mietobjektId}>{o.bezeichnung} · {o[key]?.bankName} · {formatIban(o[key]?.iban)}</MenuItem>)}
  </TextField>}
- {([["kontoinhaber","Kontoinhaber",255],["bankName","Bankname",255],["iban","IBAN",64],["bic","BIC",11]] as const).map(([field,text,maxLength])=><TextField key={field} label={`${label}: ${text}`} value={daten[key]?.[field]??""} disabled={busy} fullWidth size="small" slotProps={{htmlInput:{maxLength}}} onChange={e=>bankAendern(key,{...daten[key],[field]:e.target.value})}/>)}
+ {([["kontoinhaber","Kontoinhaber",255],["bankName","Bankname",255],["iban","IBAN",64],["bic","BIC",11]] as const).map(([field,text,maxLength])=><TextField key={field} label={`${label}: ${text}`} value={field === "iban" ? formatIban(daten[key]?.[field]) : daten[key]?.[field]??""} disabled={busy} fullWidth size="small" slotProps={{htmlInput:{maxLength}}} onChange={e=>bankAendern(key,{...daten[key],[field]:e.target.value})}/>)}
  </Stack>)}
  {konflikt&&<FormControlLabel sx={{gridColumn:"1 / -1"}} label="Ich habe die abweichenden bisherigen Konten geprüft und bestätige die hier eingetragenen gemeinsamen Bankverbindungen für alle Mietobjekte." control={<Checkbox checked={bestaetigt} disabled={busy} onChange={(_,v)=>setBestaetigt(v)}/>}/>}
  <Button sx={{justifySelf:"start"}} type="submit" variant="contained" disabled={busy||(konflikt&&!bestaetigt)}>Für alle Mietobjekte speichern</Button>

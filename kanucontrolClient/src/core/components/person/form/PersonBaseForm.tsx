@@ -1,3 +1,4 @@
+import { formatIban } from "@/core/utils/iban";
 import React from "react";
 import { TextField, MenuItem, Checkbox, FormControlLabel } from "@mui/material";
 import FormFeld from "@/core/components/common/FormFeld";
@@ -180,7 +181,7 @@ export const PersonBaseForm: React.FC<Props> = ({
           <FormFeld
         name="iban"
             label="IBAN"
-            value={form.iban}
+            value={formatIban(form.iban)}
             onChange={(v) => onChange("iban", v || undefined)}
             disabled={!editMode}
             {...getStatus("iban")}

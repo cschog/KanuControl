@@ -83,7 +83,7 @@ class ReservierungsbestaetigungTest {
         var f=pdf.inhalt(b,LocalDate.now()).felder();
         assertEquals("Sekundärbank",f.get("bank_name"));
         assertFalse(f.containsKey("bank_kontoinhaber"));
-        assertEquals("IBAN: DE12500105170648489890",f.get("bank_iban"));
+        assertEquals("IBAN: DE12 5001 0517 0648 4898 90",f.get("bank_iban"));
         assertEquals("BIC: INGDDEFFXXX",f.get("bank_bic"));
         b.getMietobjekt().getBankverbindungAlternativ().setIban(null);
         assertTrue(assertThrows(ResponseStatusException.class,()->pdf.erstellen(b)).getReason().contains("Alternative Bankverbindung: IBAN"));

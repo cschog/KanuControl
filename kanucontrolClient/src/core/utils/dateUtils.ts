@@ -71,3 +71,22 @@ export function formatGermanDate(date: string | null | undefined): string {
 
   return d.toLocaleDateString("de-DE");
 }
+
+/** Verschiebt ein lokales Mietende um Kalendertage, unabhängig von Zeitzone und DST. */
+export function verschiebeMietende(anreiseAlt: string, anreiseNeu: string, abreise: string): string {
+  const kalendertag = (value: string): number | null => {
+    const datum = value.slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return null;
+    const [jahr, monat, tag] = datum.split("-");
+    if (buildIsoDate(tag, monat, jahr) !== datum) return null;
+    return Date.parse(`${datum}T00:00:00Z`);
+  };
+  const alt = kalendertag(anreiseAlt);
+  const neu = kalendertag(anreiseNeu);
+  const ende = kalendertag(abreise);
+  if (alt === null || neu === null || ende === null || alt === neu) return abreise;
+
+  const verschoben = new Date(ende + neu - alt).toISOString().slice(0, 10);
+  // Die separat editierbare Abreiseuhrzeit bleibt erhalten.
+  return verschoben + abreise.slice(10);
+}

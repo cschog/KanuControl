@@ -22,8 +22,8 @@ class ZentraleBankverbindungenTest {
   a.setBankverbindungPrimaer(bank("ALT"));
   assertSame(a.getBankverbindungPrimaer(),b.getBankverbindungPrimaer());assertSame(a.getBankverbindungAlternativ(),b.getBankverbindungAlternativ());
   var buchung=new Buchung();buchung.setMietobjekt(b);BuchungBankverbindung.waehlen(buchung,b,BankverbindungAuswahl.ALTERNATIV);
-  assertEquals("DE12500105170648489890",BuchungBankverbindung.konto(buchung).getIban());
-  zentral.setBankverbindungAlternativ(bank("DE89370400440532013000"));assertEquals("DE89370400440532013000",BuchungBankverbindung.konto(buchung).getIban());
+  assertEquals("DE12 5001 0517 0648 4898 90",BuchungBankverbindung.konto(buchung).getIban());
+  zentral.setBankverbindungAlternativ(bank("DE89 3704 0044 0532 0130 00"));assertEquals("DE89 3704 0044 0532 0130 00",BuchungBankverbindung.konto(buchung).getIban());
   assertEquals(BankverbindungAuswahl.ALTERNATIV,buchung.getBankverbindungAuswahl());assertEquals("ALT",a.getBankAltbestandPrimaer().getIban());
  }
  @Test void nurBetroffeneRolleIstBeiMigrationskonfliktGesperrt(){
@@ -39,7 +39,7 @@ class ZentraleBankverbindungenTest {
   assertThrows(ResponseStatusException.class,()->service.speichern(new VermietungBankverbindungenService.Aenderung(0L,null,null,true)));
   verify(repo,never()).saveAndFlush(any());assertTrue(zentral.isPrimaerKonflikt());
   var ergebnis=service.speichern(new VermietungBankverbindungenService.Aenderung(0L,bank("DE89370400440532013000"),null,true));
-  assertFalse(ergebnis.primaerKonflikt());assertTrue(ergebnis.altbestand().isEmpty());assertEquals("DE89370400440532013000",o.getBankAltbestandPrimaer().getIban());
+  assertFalse(ergebnis.primaerKonflikt());assertTrue(ergebnis.altbestand().isEmpty());assertEquals("DE89 3704 0044 0532 0130 00",o.getBankAltbestandPrimaer().getIban());
  }
  @Test void gleichzeitigeAenderungWirdNichtUeberschrieben(){
   zentral.setVersion(2);zentral.setBankverbindungPrimaer(bank("ALT"));
@@ -48,7 +48,7 @@ class ZentraleBankverbindungenTest {
  }
  @Test void speichernNormalisiertKontenUndErhaeltLeereOptionaleSekundaerbank(){
   var r=service.speichern(new VermietungBankverbindungenService.Aenderung(0L,new Bankverbindung(" Verein "," Bank ","de89 3704 0044 0532 0130 00"," cobadeffxxx "),new Bankverbindung(),false));
-  assertEquals("DE89370400440532013000",r.bankverbindungPrimaer().getIban());assertEquals("COBADEFFXXX",r.bankverbindungPrimaer().getBic());assertNull(r.bankverbindungAlternativ());
+  assertEquals("DE89 3704 0044 0532 0130 00",r.bankverbindungPrimaer().getIban());assertEquals("COBADEFFXXX",r.bankverbindungPrimaer().getBic());assertNull(r.bankverbindungAlternativ());
  }
  @Test void bankkonfliktVerhindertKeineKostenloseOderAirbnbBuchung(){
   zentral.setPrimaerKonflikt(true);var o=new Mietobjekt();o.setBankEinstellungen(zentral);var b=new Buchung();b.setMietobjekt(o);

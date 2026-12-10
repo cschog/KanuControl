@@ -30,7 +30,7 @@ class MieterControllerTest {
                         """))
                 .andExpect(status().isCreated());
         verify(service).create(argThat(dto->dto.getName().equals("Adler") && dto.getVorname().equals("Anna")
-                && dto.getEmail().equals("anna@example.org") && dto.getIban().equals("DE89370400440532013000")));
+                && dto.getEmail().equals("anna@example.org") && dto.getIban().equals("DE89 3704 0044 0532 0130 00")));
     }
     @Test void postalischeAdresseUndIbanSindMitGueltigerEmailOptional() throws Exception {
         mvc.perform(post("/api/vermietung/mieter").contentType(org.springframework.http.MediaType.APPLICATION_JSON)

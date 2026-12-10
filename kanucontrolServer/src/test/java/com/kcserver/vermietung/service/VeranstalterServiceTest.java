@@ -33,7 +33,7 @@ class VeranstalterServiceTest {
             """)).andExpect(status().isOk()).andExpect(jsonPath("$.data.id").value(7));
         assertNull(v.getTelefon());assertEquals(LocalDate.of(2024,1,1),v.getSchutzkonzept());
         assertEquals(LocalDate.of(2025,1,1),v.getKikZertifiziertSeit());assertEquals(LocalDate.of(2027,1,1),v.getKikZertifiziertBis());
-        assertTrue(v.isHausverein());assertTrue(v.isKjfpVerein());assertEquals("Neue Straße 9",v.getStrasse());assertEquals("DE123",v.getIban());
+        assertTrue(v.isHausverein());assertTrue(v.isKjfpVerein());assertEquals("Neue Straße 9",v.getStrasse());assertEquals("DE12 3",v.getIban());
         verify(repo).save(same(v));
         mvc.perform(put("/api/vermietung/veranstalter/7").contentType(MediaType.APPLICATION_JSON).content("""
             {"name":"Schule","abk":"S","countryCode":"DE","ort":"Anderer Ort"}

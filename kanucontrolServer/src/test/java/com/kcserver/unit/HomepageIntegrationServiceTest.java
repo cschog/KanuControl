@@ -104,7 +104,7 @@ class HomepageIntegrationServiceTest {
         service.anfrage(7L,"verein-homepage",organisationsAnfrage());
         var created=ArgumentCaptor.forClass(com.kcserver.core.entity.Verein.class);verify(vereine()).save(created.capture());
         assertNotSame(existing,created.getValue());assertFalse(created.getValue().isKjfpVerein());
-        assertEquals("Testverein",created.getValue().getName());assertEquals("DE89370400440532013000",created.getValue().getIban());
+        assertEquals("Testverein",created.getValue().getName());assertEquals("DE89 3704 0044 0532 0130 00",created.getValue().getIban());
         var booking=ArgumentCaptor.forClass(BuchungDTO.class);verify(buchungService).create(booking.capture());
         assertEquals(78L,booking.getValue().getVeranstalterVereinId());
         assertTrue(existing.isKjfpVerein());
@@ -224,7 +224,7 @@ class HomepageIntegrationServiceTest {
         when(buchungen.findById(99L)).thenReturn(Optional.of(new Buchung()));
         service.anfrage(7L,"verein-homepage",dto);
         var kontakt=ArgumentCaptor.forClass(com.kcserver.vermietung.dto.MieterSaveDTO.class);verify(mieterService).create(kontakt.capture());
-        assertEquals("Erika Musterfrau",kontakt.getValue().getBankName());assertEquals("DE89370400440532013000",kontakt.getValue().getIban());
+        assertEquals("Erika Musterfrau",kontakt.getValue().getBankName());assertEquals("DE89 3704 0044 0532 0130 00",kontakt.getValue().getIban());
         assertEquals("COBADEFFXXX",kontakt.getValue().getBic());
         assertEquals("Test Name",kontakt.getValue().getKontoinhaber());
     }

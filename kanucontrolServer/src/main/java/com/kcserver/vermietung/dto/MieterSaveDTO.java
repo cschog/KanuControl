@@ -36,7 +36,7 @@ public class MieterSaveDTO {
     public void setName(String value) { name=trim(value); }
     public void setVorname(String value) { vorname=trim(value); }
     public void setEmail(String value) { email=trim(value); }
-    public void setIban(String value) { iban=value==null?null:value.replaceAll("\\s+", "").toUpperCase(java.util.Locale.ROOT); }
+    public void setIban(String value) { iban=com.kcserver.core.util.IbanFormat.format(value); }
     private static String trim(String value) { return value==null?null:value.strip(); }
 
 }

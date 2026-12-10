@@ -1,3 +1,4 @@
+import { formatIban } from "@/core/utils/iban";
 import { useEffect, useState } from "react";
 import { Alert, Box, MenuItem, TextField, Typography } from "@mui/material";
 import { getBankverbindungen, type Bankverbindungen } from "@/vermietung/api/bankverbindungenApi";
@@ -44,7 +45,7 @@ export function BuchungBankverbindung({ value, disabled, onChange }: Props) {
     {bank?.iban && <Box>
       {bank.kontoinhaber && <Typography variant="body2">Kontoinhaber: {bank.kontoinhaber}</Typography>}
       {bank.bankName && <Typography variant="body2">Bank: {bank.bankName}</Typography>}
-      <Typography variant="body2">IBAN: {bank.iban}</Typography>
+      <Typography variant="body2">IBAN: {formatIban(bank.iban)}</Typography>
       {bank.bic && <Typography variant="body2">BIC: {bank.bic}</Typography>}
     </Box>}
   </Box>;

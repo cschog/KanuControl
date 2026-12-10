@@ -58,7 +58,7 @@ const BuchungenView = () => {
   const [filterMietobjektId, setFilterMietobjektId] = useState<number | "">("");
   const [filterInitialisiert, setFilterInitialisiert] = useState(mieterIdFilter !== null || veranstalterIdFilter !== null);
   const [filterJahr, setFilterJahr] = useState<number | "">("");
-  const [filterStatus, setFilterStatus] = useState<Buchungsstatus | "ALLE">(mieterIdFilter || veranstalterIdFilter ? "ALLE" : "ABRECHENBAR");
+  const [filterStatus, setFilterStatus] = useState<Buchungsstatus | "ALLE">("ALLE");
   const [ansicht, setAnsicht] = useState<"LISTE" | "KALENDER">("LISTE");
   const [kalenderStatus,setKalenderStatus] = useState<Buchungsstatus | "ALLE">("ALLE");
   const [kalenderZustand,setKalenderZustand] = useState<KalenderZustand>();
@@ -541,7 +541,7 @@ if (showForm) {
             onChange={(event) => (ansicht === "KALENDER" ? setKalenderStatus : setFilterStatus)(event.target.value as Buchungsstatus | "ALLE")}
             sx={{ width: { xs: "100%", sm: 230 } }}
           >
-            <MenuItem value="ALLE">Alle Status</MenuItem>
+            <MenuItem value="ALLE">Alle Buchungen</MenuItem>
             {Object.entries(BUCHUNGSSTATUS_LABELS).filter(([value])=>value!=="ANFRAGE").map(([value, label]) => (
               <MenuItem key={value} value={value}>{label}</MenuItem>
             ))}

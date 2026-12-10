@@ -18,6 +18,10 @@ public class Bankverbindung {
     private String bankName;
     @ValidIban @Size(max = 64)
     private String iban;
+
+    public String getIban() { return com.kcserver.core.util.IbanFormat.format(iban); }
+    public void setIban(String value) { iban = com.kcserver.core.util.IbanFormat.format(value); }
+
     @Size(max = 11)
     private String bic;
 
@@ -29,7 +33,7 @@ public class Bankverbindung {
 
     public static Bankverbindung normalisiert(Bankverbindung bank) {
         if (bank == null) return null;
-        String iban = compact(bank.iban);
+        String iban = com.kcserver.core.util.IbanFormat.format(trim(bank.iban));
         String bic = compact(bank.bic);
         String inhaber = trim(bank.kontoinhaber);
         String name = trim(bank.bankName);

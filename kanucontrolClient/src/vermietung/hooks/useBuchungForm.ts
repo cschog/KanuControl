@@ -1,3 +1,4 @@
+import { verschiebeMietende } from "@/core/utils/dateUtils";
 import { getBuchungspuffer } from "@/vermietung/api/buchungspufferApi";
 import { useEffect, useState } from "react";
 
@@ -310,11 +311,8 @@ export function useBuchungForm(
         updated.mietpreisStichtag = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
       }
 
-      if (key === "anreise" && updated.anreise && updated.abreise && !updated.unbefristet
-          && updated.abreise.slice(0, 10) < updated.anreise.slice(0, 10)) {
-        // Beim Verschieben des Beginns ein bereits gewähltes Ende mitziehen.
-        // Die Abreiseuhrzeit bleibt erhalten; Tagesbuchungen prüfen beide Uhrzeiten.
-        updated.abreise = updated.anreise.slice(0, 10) + updated.abreise.slice(10);
+      if (key === "anreise" && !current.unbefristet) {
+        updated.abreise = verschiebeMietende(current.anreise, updated.anreise, current.abreise);
       }
 
       if (key === "mietbereichIds") {

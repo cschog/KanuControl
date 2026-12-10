@@ -23,7 +23,7 @@ public final class HomepageIntegrationDTO {
             @Min(0) @Max(120) Integer jugendAlterBis, @Min(0) Integer anzahlErwachsene,
             Boolean hausregelnAkzeptiert, @NotNull @AssertTrue Boolean datenschutzGelesen,
             @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) @Size(max=255) String bankName,
-            @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) @Size(max=34) @com.kcserver.core.validation.ValidIban String iban,
+            @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) @Size(max=42) @com.kcserver.core.validation.ValidIban String iban,
             @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) @Pattern(regexp="[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?") String bic,
             @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) @Size(max=255) String kontoinhaber,
             @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL) @Valid VeranstalterDaten veranstalterDaten) {
@@ -46,7 +46,7 @@ public final class HomepageIntegrationDTO {
             @NotBlank @Size(max=200) String strasse, @NotBlank @Size(max=20) String plz,
             @NotBlank @Size(max=120) String ort, @NotBlank @Pattern(regexp="[A-Z]{2}") String countryCode,
             @NotBlank @Size(max=255) String bankName,
-            @NotBlank @Size(max=34) @com.kcserver.core.validation.ValidIban String iban,
+            @NotBlank @Size(max=42) @com.kcserver.core.validation.ValidIban String iban,
             @NotBlank @Pattern(regexp="[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?") String bic) {}
     public record Bereich(Long id, String bezeichnung, String beschreibung, int bestand,
             String mengeneinheit, String berechnungsart, BigDecimal einzelpreis, List<Long> erforderlicheIds) {}
