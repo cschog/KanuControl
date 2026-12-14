@@ -1,0 +1,26 @@
+{
+  "api": {
+    "response_code": 401,
+    "http_version": "2",
+    "remote_ip": "2606:4700:3030::6815:4e3c",
+    "ssl_verify_result": 0,
+    "time_total": 0.08436,
+    "time_starttransfer": 0.084331
+  },
+  "start": {
+    "response_code": 200,
+    "http_version": "2",
+    "remote_ip": "2606:4700:3030::6815:4e3c",
+    "ssl_verify_result": 0,
+    "time_total": 0.189136,
+    "time_starttransfer": 0.189034
+  },
+  "asset": {
+    "response_code": 200,
+    "http_version": "2",
+    "remote_ip": "2606:4700:3030::6815:4e3c",
+    "ssl_verify_result": 0,
+    "time_total": 0.072312,
+    "time_starttransfer": 0.072151
+  }
+}

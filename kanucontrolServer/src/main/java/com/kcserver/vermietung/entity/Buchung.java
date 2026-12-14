@@ -53,6 +53,7 @@ public class Buchung extends Auditable {
     @Column(name="mietjahr") private Integer mietjahr;
     @Column(name="mietverhaeltnis_id") private Long mietverhaeltnisId;
     @Column(name="verbrauchsarten", length=1000) private String verbrauchsarten;
+    @Column(name="verbrauchskosten_erlassen", nullable=false) private boolean verbrauchskostenErlassen;
     @Column(name="kaution_aktiv") private Boolean kautionAktiv;
     @Column(name="anzahlung_aktiv") private Boolean anzahlungAktiv;
 

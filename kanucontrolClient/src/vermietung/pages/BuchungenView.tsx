@@ -96,10 +96,6 @@ const BuchungenView = () => {
     try {
       const updated = await changeStatus(selectedBuchung.id, status, [], sendEmail, fingerprint);
       setSelectedBuchung(updated);
-      // Die Status-API liefert nicht in jedem Fall die berechnete
-      // Verbrauchskosten-Vorschau mit. Für die Detailansicht deshalb die
-      // vollständige Buchung nach dem Statuswechsel erneut laden.
-      await refreshSelectedBuchung(updated.id);
     } catch (err: unknown) {
       console.error("Fehler beim Ändern des Buchungsstatus:", err);
       await refreshSelectedBuchung(selectedBuchung.id);
@@ -116,11 +112,7 @@ const handleReopen = async (sendEmail = false, fingerprint?: string) => {
     // Buchung wieder auf ABRECHENBAR setzen
     const updated = await changeStatus(selectedBuchung.id, "ABRECHENBAR", [], sendEmail, fingerprint);
 
-    // Buchung erneut laden, damit auch die Verbrauchskosten-Vorschau
-    // vom Backend berechnet und mitgeliefert wird.
-    const aktuelleBuchung = await getBuchung(updated.id);
-
-    setSelectedBuchung(aktuelleBuchung);
+    setSelectedBuchung(updated);
     setEditMode(true);
   } catch (err: unknown) {
     console.error("Fehler beim Wiederöffnen der Buchung:", err);
@@ -149,7 +141,6 @@ const handleReopen = async (sendEmail = false, fingerprint?: string) => {
       })) : [];
     const updated = await changeStatus(buchung.id, "ABGESCHLOSSEN", ablesungen, sendEmail, fingerprint);
     setSelectedBuchung(updated);
-    await refreshSelectedBuchung(updated.id);
   };
 
   const handleComplete = async (sendEmail: boolean, fingerprint?: string) => {
@@ -245,9 +236,6 @@ const handleReopen = async (sendEmail = false, fingerprint?: string) => {
         const updated = await update(selectedBuchung.id, payload);
 
         setSelectedBuchung(updated);
-        // Die Update-Antwort enthält nicht immer die berechnete
-        // Verbrauchskosten-Vorschau. Nach dem Speichern die Detaildaten neu laden.
-        await refreshSelectedBuchung(updated.id);
         setEditMode(false);
         return;
       }

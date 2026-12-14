@@ -112,4 +112,13 @@ class BuchungBankauswahlTest {
         verify(counters,times(1)).findByJahr(anyInt());
     }
 
+ @Test void verbrauchskostenErlassBleibtGespeichertUndIstVorAbschlussUmkehrbar() {
+  var dto=eingabe();dto.setVerbrauchskostenErlassen(true);assertEquals(true,service.create(dto).getVerbrauchskostenErlassen());
+  var cap=org.mockito.ArgumentCaptor.forClass(Buchung.class);verify(buchungen).saveAndFlush(cap.capture());var b=cap.getValue();
+  when(buchungen.findLockedById(1L)).thenReturn(Optional.of(b));when(buchungen.findById(1L)).thenReturn(Optional.of(b));
+  dto.setVerbrauchskostenErlassen(null);assertEquals(true,service.update(1L,dto).getVerbrauchskostenErlassen());
+  dto.setVerbrauchskostenErlassen(false);dto.setAbrechnungRevision(b.getAbrechnungRevision());assertEquals(false,service.update(1L,dto).getVerbrauchskostenErlassen());
+  assertEquals(false,service.getById(1L).getVerbrauchskostenErlassen());
+  b.setStatus(Buchungsstatus.ABGESCHLOSSEN);dto.setVerbrauchskostenErlassen(true);dto.setAbrechnungRevision(b.getAbrechnungRevision());assertThrows(IllegalArgumentException.class,()->service.update(1L,dto));
+ }
 }

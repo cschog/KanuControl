@@ -1,0 +1,12 @@
+{
+  "test": {
+    "frontendMatches211": true,
+    "anonymousPingStatus": 401
+  },
+  "prod": {
+    "frontendMatches211": true,
+    "anonymousPingStatus": 401,
+    "backendSha256": "bab98bad939c63ee77286de372793fb9d3910d2fbff5d07e8a13ab3f9a493f9f",
+    "extendedApiPresent": true
+  }
+}

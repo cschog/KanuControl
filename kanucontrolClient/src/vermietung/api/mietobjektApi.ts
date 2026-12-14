@@ -1,3 +1,4 @@
+import { getStammdaten } from "./stammdatenCache";
 // src/vermietung/api/mietobjektApi.ts
 
 import apiClient from "@/core/api/client/apiClient";
@@ -7,8 +8,7 @@ import type { MietobjektSave } from "../types/MietobjektSave";
 const BASE_URL = "/vermietung/objekte";
 
 export async function getMietobjekte(): Promise<Mietobjekt[]> {
-  const response = await apiClient.get<Mietobjekt[]>(BASE_URL);
-  return response.data;
+  return getStammdaten<Mietobjekt[]>(BASE_URL);
 }
 
 export async function getMietobjekt(id: number): Promise<Mietobjekt> {

@@ -1,3 +1,4 @@
+import { startSaveMeasurement } from "@/core/diagnostics/saveMeasurement";
 import { confirmLeaveEditor } from "@/core/validation/unsavedChanges";
 import { useLocation } from "react-router-dom";
 import { useValidationFieldFocus } from "@/core/validation/useValidationFieldFocus";
@@ -236,11 +237,17 @@ export default function VeranstaltungenScreen() {
       return;
     }
 
+    const eventId = selectedVeranstaltung.id;
+    const measurement = startSaveMeasurement();
+    let saved = false;
     try {
       setError(null);
-      const response = await updateVeranstaltung(selectedVeranstaltung.id, payload);
+      const response = await measurement.phase("update", () => updateVeranstaltung(eventId, payload));
 
-      await Promise.all([fetchData(), reloadContext()]);
+      await measurement.phase("reloads", () => Promise.all([
+        measurement.phase("list-reload", fetchData),
+        measurement.phase("context-reload", reloadContext),
+      ]));
 
       setSelectedVeranstaltung(response.data);
 
@@ -254,10 +261,13 @@ export default function VeranstaltungenScreen() {
       setEditMode(false);
       setBtnEditDisabled(false);
       setBtnDeleteDisabled(false);
+      saved = true;
     } catch (err: unknown) {
       console.error("Fehler beim Speichern der Veranstaltung", err);
 
       setError(getApiErrorMessage(err));
+    } finally {
+      measurement.finish(saved);
     }
   };
 

@@ -26,6 +26,11 @@ public class BuchungMietbereichDTO {
     /** Bei der Anmeldung vereinbarter Einzelpreis */
     private BigDecimal vereinbarterPreis;
 
+    /** Explicit per-booking override; null preserves a saved price or uses the catalogue. */
+    @jakarta.validation.constraints.DecimalMin("0.00")
+    @jakarta.validation.constraints.Digits(integer=8, fraction=2)
+    private BigDecimal individuellerPreis;
+
     /** Bei der Anmeldung gültige Berechnungsart */
     private Berechnungsart berechnungsart;
 

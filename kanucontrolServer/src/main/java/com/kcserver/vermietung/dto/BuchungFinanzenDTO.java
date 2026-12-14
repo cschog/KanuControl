@@ -9,6 +9,22 @@ public record BuchungFinanzenDTO(Long buchungId, String buchungsnummer, String m
  public BuchungFinanzenDTO(Long buchungId, String buchungsnummer, String mieter, String mietobjekt, Buchungsquelle buchungsquelle, String buchungsstatus, LocalDate anreise, LocalDate abreise, boolean unbefristet, BigDecimal anzahlungSoll, BigDecimal kautionSoll, List<MietkostenPositionDTO> mietkosten, BigDecimal mietrabatt, BigDecimal mieteSoll, BigDecimal verbrauchSoll, boolean verbrauchVorschauVollstaendig, List<FinanzbewegungDTO> bewegungen,List<EntschaedigungPositionDTO> entschaedigungen,BigDecimal entschaedigungSoll,BigDecimal stornoEinbehalt,Long mietobjektId) {this(buchungId,buchungsnummer,mieter,mietobjekt,buchungsquelle,buchungsstatus,anreise,abreise,unbefristet,anzahlungSoll,kautionSoll,mietkosten,mietrabatt,mieteSoll,verbrauchSoll,verbrauchVorschauVollstaendig,bewegungen,entschaedigungen,entschaedigungSoll,stornoEinbehalt,mietobjektId,null,null);}
  public BuchungFinanzenDTO(Long buchungId, String buchungsnummer, String mieter, String mietobjekt, Buchungsquelle buchungsquelle, String buchungsstatus, LocalDate anreise, LocalDate abreise, boolean unbefristet, BigDecimal anzahlungSoll, BigDecimal kautionSoll, List<MietkostenPositionDTO> mietkosten, BigDecimal mietrabatt, BigDecimal mieteSoll, BigDecimal verbrauchSoll, boolean verbrauchVorschauVollstaendig, List<FinanzbewegungDTO> bewegungen,List<EntschaedigungPositionDTO> entschaedigungen,BigDecimal entschaedigungSoll,BigDecimal stornoEinbehalt) {this(buchungId,buchungsnummer,mieter,mietobjekt,buchungsquelle,buchungsstatus,anreise,abreise,unbefristet,anzahlungSoll,kautionSoll,mietkosten,mietrabatt,mieteSoll,verbrauchSoll,verbrauchVorschauVollstaendig,bewegungen,entschaedigungen,entschaedigungSoll,stornoEinbehalt,null);}
  public BuchungFinanzenDTO(Long buchungId, String buchungsnummer, String mieter, String mietobjekt, Buchungsquelle buchungsquelle, String buchungsstatus, LocalDate anreise, LocalDate abreise, boolean unbefristet, BigDecimal anzahlungSoll, BigDecimal kautionSoll, List<MietkostenPositionDTO> mietkosten, BigDecimal mietrabatt, BigDecimal mieteSoll, BigDecimal verbrauchSoll, boolean verbrauchVorschauVollstaendig, List<FinanzbewegungDTO> bewegungen,List<EntschaedigungPositionDTO> entschaedigungen,BigDecimal entschaedigungSoll){this(buchungId,buchungsnummer,mieter,mietobjekt,buchungsquelle,buchungsstatus,anreise,abreise,unbefristet,anzahlungSoll,kautionSoll,mietkosten,mietrabatt,mieteSoll,verbrauchSoll,verbrauchVorschauVollstaendig,bewegungen,entschaedigungen,entschaedigungSoll,BigDecimal.ZERO);}
+ public record Jahressaldo(int jahr, BigDecimal saldo) {}
+ @com.fasterxml.jackson.annotation.JsonProperty public List<Jahressaldo> offeneJahressalden(){
+  return offeneJahressalden(LocalDate.now(java.time.ZoneId.of("Europe/Berlin")));
+ }
+ /** Independent annual balances; no transfer, netting across years, or future rent demands. */
+ public List<Jahressaldo> offeneJahressalden(LocalDate stand){
+  if(abrechnungsjahr==null||anreise==null||buchungsstatus==null
+    ||java.util.Set.of("ANFRAGE","ABGELEHNT","STORNIERT").contains(buchungsstatus))return List.of();
+  if(!unbefristet)return saldo().signum()==0?List.of():List.of(new Jahressaldo(abrechnungsjahr,saldo()));
+  var result=new java.util.ArrayList<Jahressaldo>();
+  for(int jahr=Math.max(1900,anreise.getYear());jahr<=stand.getYear();jahr++){
+   var offen=mitJahresstand(jahr,true).saldo();
+   if(offen.signum()!=0)result.add(new Jahressaldo(jahr,offen));
+  }
+  return List.copyOf(result);
+ }
  public BuchungFinanzenDTO mitExtraReinigung(BigDecimal betrag){return new BuchungFinanzenDTO(buchungId,buchungsnummer,mieter,mietobjekt,buchungsquelle,buchungsstatus,anreise,abreise,unbefristet,anzahlungSoll,kautionSoll,mietkosten,mietrabatt,mieteSoll,verbrauchSoll,verbrauchVorschauVollstaendig,bewegungen,entschaedigungen,entschaedigungSoll,stornoEinbehalt,mietobjektId,abrechnungsjahr,zahlungshistorie,betrag,kautionsabrechnung);}
  public BuchungFinanzenDTO mitStatus(String status){return new BuchungFinanzenDTO(buchungId,buchungsnummer,mieter,mietobjekt,buchungsquelle,status,anreise,abreise,unbefristet,anzahlungSoll,kautionSoll,mietkosten,mietrabatt,mieteSoll,verbrauchSoll,verbrauchVorschauVollstaendig,bewegungen,entschaedigungen,entschaedigungSoll,stornoEinbehalt,mietobjektId,abrechnungsjahr,zahlungshistorie,extraReinigungBetrag,kautionsabrechnung);}
  public BuchungFinanzenDTO mitJahresstand(int jahr,boolean laufend){

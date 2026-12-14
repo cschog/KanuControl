@@ -7,6 +7,11 @@ import type { Mietobjekt } from "@/vermietung/types/Mietobjekt";
 export interface VermietungContextType {
   mietobjekt: Mietobjekt | null;
   loading: boolean;
+  mietobjekte?: Mietobjekt[];
+  error?: string | null;
+  switching?: boolean;
+  setSwitching?: (value: boolean) => void;
+  uebernehmen?: (saved: Mietobjekt) => void;
   reload: () => Promise<void>;
 }
 

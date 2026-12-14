@@ -1,3 +1,4 @@
+import { ActiveRentalSelector } from "./ActiveRentalSelector";
 import { ActiveEventSelector } from "./ActiveEventSelector";
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import packageJson from "../../../../package.json";
@@ -29,7 +30,6 @@ import { getBackendVersion } from "@/kjfp/api/services/systemApi";
 import apiClient from "@/core/api/client/apiClient";
 import { InfoPage } from "@/kjfp/api/enums/InfoPage";
 import { radius } from "@/core/theme/ui";
-import { useVermietungContext } from "@/vermietung/context/VermietungContext";
 
 const InfoDialog = lazy(() => import("@/kjfp/components/info/InfoDialog").then((module) => ({ default: module.InfoDialog })));
 
@@ -63,7 +63,6 @@ const Navigation = () => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const { schema, loading } = useAppContext();
-  const { mietobjekt, loading: vermietungLoading } = useVermietungContext();
   const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
   const [onlineAnchor, setOnlineAnchor] = useState<HTMLElement | null>(null);
   const [backendVersion, setBackendVersion] = useState("...");
@@ -284,47 +283,12 @@ const Navigation = () => {
 
           {showKjfpContext && <Typography variant="caption" sx={{ ml: isMobile ? 0 : "76px", overflowWrap: "anywhere" }}>{schema}</Typography>}
           {isFahrtenContext && <Box sx={{ mt: isMobile ? 0.5 : 0, ml: isMobile ? 0 : "74px" }}><Typography variant="subtitle1">{schema} · Fahrten</Typography></Box>}
-          {showVermietungContext && (
-            <Box
-              sx={{
-                mt: isMobile ? 0.5 : 0,
-                ml: isMobile ? 0 : "74px",
-              }}
-            >
-              {vermietungLoading ? (
-                <Box
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 1,
-                  }}
-                >
-                  <CircularProgress size={14} color="inherit" />
+          {showVermietungContext && <Typography variant="caption" sx={{ ml: isMobile ? 0 : "76px", overflowWrap: "anywhere" }}>{schema}</Typography>}
 
-                  <Typography variant="body2" sx={{ opacity: 0.8 }}>
-                    Lade Kontext…
-                  </Typography>
-                </Box>
-              ) : (
-                <Typography
-                  variant="subtitle1"
-                  fontWeight={400}
-                  sx={{
-                    opacity: 0.98,
-                    fontSize: isMobile ? "0.9rem" : "1.2rem",
-                    overflowWrap: "anywhere",
-                    letterSpacing: 0.2,
-                    lineHeight: 1.3,
-                  }}
-                >
-                  {mietobjekt ? `${schema} · ${mietobjekt.bezeichnung}` : schema}
-                </Typography>
-              )}
-            </Box>
-          )}
         </Box>
 
         {showKjfpContext && <Box sx={{ order: { xs: 2, md: 0 }, width: { xs: "100%", md: "clamp(300px, 36vw, 460px)" }, flexShrink: 0 }}><ActiveEventSelector /></Box>}
+        {showVermietungContext && <Box sx={{ order: { xs: 2, md: 0 }, width: { xs: "100%", md: "clamp(300px, 36vw, 460px)" }, flexShrink: 0 }}><ActiveRentalSelector /></Box>}
 
         {/* ================= ACTIONS ================= */}
 

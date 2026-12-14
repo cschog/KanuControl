@@ -52,7 +52,7 @@ public class JwtTenantFilter
         try {
             TenantSchemaName.requireValid(tenant);
             TenantContext.setCurrentTenant(tenant);
-            tenantSchemaService.initializeTenant(tenant);
+            com.kcserver.core.diagnostics.RequestTiming.measure("tenant-initialize", () -> {tenantSchemaService.initializeTenant(tenant);return null;});
             filterChain.doFilter(request, response);
         } finally {
             TenantContext.clear();

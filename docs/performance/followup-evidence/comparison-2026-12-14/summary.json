@@ -1,0 +1,146 @@
+{
+  "test": {
+    "runId": "f36363b7-82be-4259-a5a0-8779dcb35f10",
+    "timestamp": "2026-12-14T19:07:17.501232768Z",
+    "java": "21.0.13.1",
+    "staff": 7,
+    "cases": {
+      "READ": {
+        "actionMs": 43.19999999925494,
+        "httpMs": 43.19999999925494,
+        "reloadMs": 0.0,
+        "backendMs": 1.523176,
+        "databaseMs": 0.223469,
+        "httpOutsideServiceMs": 41.67682399925494,
+        "jdbc-execute": {
+          "count": null,
+          "ms": null
+        },
+        "jdbc-commit": {
+          "count": null,
+          "ms": null
+        }
+      },
+      "UNCHANGED": {
+        "actionMs": 174.30000000074506,
+        "httpMs": 74.69999999925494,
+        "reloadMs": 103.5,
+        "backendMs": 25.836471,
+        "databaseMs": 8.579683,
+        "httpOutsideServiceMs": 46.967677000745056,
+        "jdbc-execute": {
+          "count": 13.0,
+          "ms": 8.579683
+        },
+        "jdbc-commit": {
+          "count": 1.0,
+          "ms": 1.125701
+        }
+      },
+      "NAME": {
+        "actionMs": 180.0,
+        "httpMs": 74.89999999850988,
+        "reloadMs": 100.60000000149012,
+        "backendMs": 29.128479,
+        "databaseMs": 6.855979999999999,
+        "httpOutsideServiceMs": 45.771520998509885,
+        "jdbc-execute": {
+          "count": 14.0,
+          "ms": 6.855979999999999
+        },
+        "jdbc-commit": {
+          "count": 1.0,
+          "ms": 1.264371
+        }
+      },
+      "DRAFT": {
+        "actionMs": 166.5,
+        "httpMs": 70.0,
+        "reloadMs": 91.80000000074506,
+        "backendMs": 26.027347,
+        "databaseMs": 6.523947000000001,
+        "httpOutsideServiceMs": 46.422021,
+        "jdbc-execute": {
+          "count": 14.0,
+          "ms": 6.523947000000001
+        },
+        "jdbc-commit": {
+          "count": 1.0,
+          "ms": 1.153126
+        }
+      }
+    }
+  },
+  "prod": {
+    "runId": "b1900103-8b30-4d39-b573-ee3c77d9dd16",
+    "timestamp": "2026-12-14T19:04:38.000771916Z",
+    "java": "21.0.13.1",
+    "staff": 7,
+    "cases": {
+      "READ": {
+        "actionMs": 100.60000000149012,
+        "httpMs": 100.60000000149012,
+        "reloadMs": 0.0,
+        "backendMs": 2.992006,
+        "databaseMs": 0.406706,
+        "httpOutsideServiceMs": 97.14784800149012,
+        "jdbc-execute": {
+          "count": null,
+          "ms": null
+        },
+        "jdbc-commit": {
+          "count": null,
+          "ms": null
+        }
+      },
+      "UNCHANGED": {
+        "actionMs": 305.5999999977648,
+        "httpMs": 114.19999999925494,
+        "reloadMs": 187.0,
+        "backendMs": 28.971982,
+        "databaseMs": 9.979694999999998,
+        "httpOutsideServiceMs": 85.22801799925494,
+        "jdbc-execute": {
+          "count": 13.0,
+          "ms": 9.979694999999998
+        },
+        "jdbc-commit": {
+          "count": 1.0,
+          "ms": 1.916259
+        }
+      },
+      "NAME": {
+        "actionMs": 318.5,
+        "httpMs": 129.30000000074506,
+        "reloadMs": 189.19999999925494,
+        "backendMs": 40.949441,
+        "databaseMs": 14.624180999999998,
+        "httpOutsideServiceMs": 84.89574600074505,
+        "jdbc-execute": {
+          "count": 14.0,
+          "ms": 14.624180999999998
+        },
+        "jdbc-commit": {
+          "count": 1.0,
+          "ms": 1.873571
+        }
+      },
+      "DRAFT": {
+        "actionMs": 316.6000000014901,
+        "httpMs": 121.90000000223517,
+        "reloadMs": 194.39999999850988,
+        "backendMs": 35.698154,
+        "databaseMs": 12.929202,
+        "httpOutsideServiceMs": 86.20184600223517,
+        "jdbc-execute": {
+          "count": 14.0,
+          "ms": 12.929202
+        },
+        "jdbc-commit": {
+          "count": 1.0,
+          "ms": 1.818122
+        }
+      }
+    }
+  }
+}

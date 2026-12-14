@@ -20,6 +20,8 @@ public interface VeranstaltungRepository extends
     @Query("select v from Veranstaltung v where v.id = :id")
     Optional<Veranstaltung> findByIdForUpdate(@Param("id") Long id);
 
+    java.util.List<Veranstaltung> findByBeschreibungStartingWith(String prefix);
+
     Optional<Veranstaltung> findByAktivTrue();
 
     @Query(value="select * from veranstaltung order by beginn_datum desc,id desc limit 1",nativeQuery=true)

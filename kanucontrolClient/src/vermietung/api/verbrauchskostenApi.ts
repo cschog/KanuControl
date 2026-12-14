@@ -1,3 +1,4 @@
+import { getStammdaten } from "./stammdatenCache";
 import apiClient from "@/core/api/client/apiClient";
 
 import type { Verbrauchskosten } from "@/vermietung/types/Verbrauchskosten";
@@ -6,9 +7,7 @@ import type { VerbrauchskostenSave } from "@/vermietung/types/VerbrauchskostenSa
 const basePath = (mietobjektId: number) => `/vermietung/objekte/${mietobjektId}/verbrauchskosten`;
 
 export async function getVerbrauchskosten(mietobjektId: number): Promise<Verbrauchskosten[]> {
-  const response = await apiClient.get<Verbrauchskosten[]>(basePath(mietobjektId));
-
-  return response.data;
+  return getStammdaten<Verbrauchskosten[]>(basePath(mietobjektId));
 }
 
 export async function getVerbrauchskostenById(

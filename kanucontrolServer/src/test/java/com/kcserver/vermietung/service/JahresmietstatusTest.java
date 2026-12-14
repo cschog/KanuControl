@@ -75,4 +75,11 @@ class JahresmietstatusTest {
   doAnswer(x->{assertTrue(Set.of("ekc_test","abc_test").contains(TenantContext.getCurrentTenant()));return null;}).when(status).aktualisiere(1L);
   TenantContext.setCurrentTenant("vorher_test");try{new JahresmietstatusScheduler(jdbc,status,vertraege).aktualisieren();assertEquals("vorher_test",TenantContext.getCurrentTenant());verify(vertraege,times(2)).erzeuge(5L,LocalDate.now(ZoneId.of("Europe/Berlin")).getYear());verify(status,times(2)).aktualisiere(1L);}finally{TenantContext.clear();}
  }
+ @Test void eingangImNeuenJahrWirdNichtMitBezahltemVorjahrVerrechnet(){
+  eingang("300.00",tag.minusYears(1));
+  service.add(1L,new FinanzbewegungSaveDTO(Finanzkategorie.MIETE,Finanzbewegungsart.EINGANG,new BigDecimal("100.00"),tag,"Teilzahlung neues Jahr"));
+  assertEquals(Finanzkategorie.MIETE,ledger.getLast().getKategorie());
+  assertEquals(new BigDecimal("200.00"),stand(tag).saldo());
+  assertEquals(2,ledger.size());assertEquals(new BigDecimal("0.00"),stand(tag.minusYears(1)).saldo());
+ }
 }

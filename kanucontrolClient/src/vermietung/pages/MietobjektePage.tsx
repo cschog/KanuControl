@@ -11,7 +11,6 @@ import {
   getMietobjekt,
   updateMietobjekt,
   deleteMietobjekt,
-  setMietobjektAktiv,
 } from "@/vermietung/api/mietobjektApi";
 
 import { MietobjektTable } from "@/vermietung/components/mietobjekte/MietobjektTable";
@@ -31,7 +30,7 @@ export default function MietobjektePage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const { reload: reloadVermietung } = useVermietungContext();
+  const { reload: reloadVermietung, uebernehmen } = useVermietungContext();
   const { setDetailViewOpen } = useBackNavigation();
 
   const selectedMietobjekt = mietobjekte.find((m) => m.id === selectedId) ?? null;
@@ -46,7 +45,7 @@ export default function MietobjektePage() {
       setMietobjekte(data);
 
       if (selectFirst && data.length > 0) {
-        setSelectedId(data[0].id);
+        setSelectedId(data.find(o => o.aktiv)?.id ?? data[0].id);
       }
 
       if (data.length === 0) {
@@ -116,9 +115,8 @@ async function handleSave(payload: MietobjektSave) {
        aktiv: true,
      });
 
-     // Mietobjekte und zentralen Kontext aktualisieren
-     await loadMietobjekte(false);
-     await reloadVermietung();
+     setMietobjekte(current => [...current.map(o => ({ ...o, aktiv: false })), created]);
+     uebernehmen?.(created);
 
      setSelectedId(created.id);
      setNewMode(false);
@@ -133,14 +131,9 @@ async function handleSave(payload: MietobjektSave) {
 
     const updated = await updateMietobjekt(selectedId, payload);
 
-    await loadMietobjekte(false);
-    await reloadVermietung();
-
-    const refreshed = await getMietobjekt(updated.id);
-
-    setMietobjekte((current) => current.map((m) => (m.id === refreshed.id ? refreshed : m)));
-
-    setSelectedId(refreshed.id);
+    setMietobjekte(current => current.map(m => m.id === updated.id ? updated : m));
+    uebernehmen?.(updated);
+    setSelectedId(updated.id);
     setEditMode(false);
   } catch (err) {
     console.error("Fehler beim Speichern des Mietobjekts:", err);
@@ -177,32 +170,6 @@ async function handleSave(payload: MietobjektSave) {
      setError("Das Mietobjekt konnte nicht gelöscht werden.");
    }
  }
-
-  async function handleActivate() {
-    if (!selectedId) {
-      return;
-    }
-
-    try {
-      setError(null);
-
-      await setMietobjektAktiv(selectedId);
-
-      // Zentralen Vermietung-Kontext sofort aktualisieren
-      await reloadVermietung();
-
-      await loadMietobjekte(false);
-
-      const updated = await getMietobjekt(selectedId);
-
-      setMietobjekte((current) => current.map((m) => (m.id === updated.id ? updated : m)));
-
-      setSelectedId(updated.id);
-    } catch (err) {
-      console.error("Fehler beim Aktivieren des Mietobjekts:", err);
-      setError("Das Mietobjekt konnte nicht aktiviert werden.");
-    }
-  }
 
   if (loading) {
     return (
@@ -279,7 +246,6 @@ async function handleSave(payload: MietobjektSave) {
           onSave={handleSave}
           onDelete={() => {}}
           onBack={handleCancelEdit}
-          onActivate={() => {}}
           disableEdit={false}
           disableDelete={true}
         />
@@ -292,7 +258,6 @@ async function handleSave(payload: MietobjektSave) {
           onSave={handleSave}
           onDelete={handleDelete}
           onBack={() => setSelectedId(null)}
-          onActivate={handleActivate}
           disableEdit={false}
           disableDelete={false}
         />

@@ -81,6 +81,7 @@ public class VerbrauchsabrechnungService {
         return berechneSnapshots(buchung,bestaetigungen,true);
     }
     private List<BuchungVerbrauchskosten> berechneSnapshots(Buchung buchung,List<AblesungBestaetigungDTO> bestaetigungen,boolean simulation) {
+        if (buchung.isVerbrauchskostenErlassen()) return List.of();
         if (buchung.getStatus() == com.kcserver.vermietung.enumtype.Buchungsstatus.ABGESCHLOSSEN)
             return buchungVerbrauchskostenRepository.findByBuchungIdOrderByIdAsc(buchung.getId());
         if(buchung.getBuchungsquelle()==Buchungsquelle.AIRBNB)return List.of();
@@ -253,6 +254,7 @@ public class VerbrauchsabrechnungService {
     public List<VerbrauchskostenVorschauDTO> berechneVorschau(
             Buchung buchung
     ) {
+        if (buchung.isVerbrauchskostenErlassen()) return List.of();
         if (buchung.getStatus() == com.kcserver.vermietung.enumtype.Buchungsstatus.ABGESCHLOSSEN) {
             return buchungVerbrauchskostenRepository.findByBuchungIdOrderByIdAsc(buchung.getId()).stream()
                     .map(v -> new VerbrauchskostenVorschauDTO(v.getZaehlerId(), v.getZaehlerBezeichnung(),

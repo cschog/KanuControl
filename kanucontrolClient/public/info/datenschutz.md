@@ -1,6 +1,6 @@
 # Datenschutz
 
-**Dokumentationsstand: 2. Dezember 2026 · Version: KanuControl 2.8.0**
+**Dokumentationsstand: 10. Dezember 2026 · Version: KanuControl 2.9.9**
 
 ## Verantwortlichkeit und Kontakt
 

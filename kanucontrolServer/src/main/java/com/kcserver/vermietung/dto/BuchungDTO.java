@@ -41,6 +41,7 @@ public class BuchungDTO {
     private Integer mietjahr;
     private Long mietverhaeltnisId;
     private String verbrauchsarten;
+    private Boolean verbrauchskostenErlassen;
     private Boolean kautionAktiv;
     private Boolean anzahlungAktiv;
 

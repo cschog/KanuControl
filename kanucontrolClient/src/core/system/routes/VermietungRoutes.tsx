@@ -11,7 +11,10 @@ const AbrechnungPage = lazy(() => import("@/vermietung/pages/AbrechnungPage"));
 const FinanzDashboardPage = lazy(() => import("@/vermietung/pages/FinanzDashboardPage"));
 const VerbrauchDashboardPage = lazy(() => import("@/vermietung/pages/VerbrauchDashboardPage"));
 
+const UmsatzPage = lazy(() => import("@/vermietung/pages/UmsatzPage"));
+
 const VermietungRoutes: RouteObject[] = [
+  { path: "/vermietung/umsatz", element: <UmsatzPage /> },
   { path: "/vermietung/veranstalter", element: <VeranstalterPage /> },
   {
     path: "/vermietung",

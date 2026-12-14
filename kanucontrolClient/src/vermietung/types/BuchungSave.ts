@@ -8,12 +8,14 @@ import type { RabattwertTyp } from "@/vermietung/enums/RabattwertTyp";
 export interface BuchungPositionSave {
   mietbereichId: number;
   anzahl: number;
+  individuellerPreis?: number | null;
 }
 
 export interface BuchungSave {
   mietjahr?: number | null;
   mietverhaeltnisId?: number | null;
   verbrauchsarten?: string | null;
+  verbrauchskostenErlassen?: boolean;
   kautionAktiv?: boolean | null;
   anzahlungAktiv?: boolean | null;
 

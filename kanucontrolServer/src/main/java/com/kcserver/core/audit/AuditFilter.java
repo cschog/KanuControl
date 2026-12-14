@@ -71,7 +71,7 @@ public class AuditFilter extends OncePerRequestFilter {
             String userAgent =
                     request.getHeader("User-Agent");
 
-            auditService.registerOrUpdate(
+            com.kcserver.core.diagnostics.RequestTiming.measure("audit-register", () -> { auditService.registerOrUpdate(
                     username,
                     fullName,
                     email,
@@ -79,7 +79,7 @@ public class AuditFilter extends OncePerRequestFilter {
                     sessionId,
                     ip,
                     userAgent
-            );
+            ); return null; });
         }
 
         filterChain.doFilter(request, response);

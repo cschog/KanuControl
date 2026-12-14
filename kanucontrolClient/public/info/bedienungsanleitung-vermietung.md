@@ -1,6 +1,6 @@
 # Bedienungsanleitung Vermietung
 
-**Anwendung:** KanuControl 2.8.0 · **Dokumentationsstand:** 2. Dezember 2026
+**Anwendung:** KanuControl 2.9.9 · **Dokumentationsstand:** 11. Dezember 2026
 
 Diese Anleitung beschreibt die Vermietung von Objekten wie dem Bootshaus. Für Veranstaltungen, Förderung und Veranstaltungsfinanzen gibt es die [Bedienungsanleitung KJFP](/info/bedienungsanleitung-kjfp.md).
 
@@ -14,6 +14,7 @@ Diese Anleitung beschreibt die Vermietung von Objekten wie dem Bootshaus. Für V
 - [6. Buchungsliste und KC-Kalender](#6-buchungsliste-und-kc-kalender)
 - [7. Mietpreise und Rabatte](#7-mietpreise-und-rabatte)
 - [8. Abrechnung, Anzahlung und Kaution](#8-abrechnung-anzahlung-und-kaution)
+- [Umsatzampel und Zahlungsplanung](#umsatzampel-und-zahlungsplanung)
 - [Finanz-Dashboard: Jahresumsatz und Planungsgrenze](#finanz-dashboard-jahresumsatz-und-planungsgrenze)
 - [Verbrauch & Belegung](#verbrauch-belegung)
 - [9. Verbrauchskosten und Zähler](#9-verbrauchskosten-und-zahler)
@@ -33,7 +34,7 @@ Diese Anleitung beschreibt die Vermietung von Objekten wie dem Bootshaus. Für V
 
 Wähle nach der Anmeldung das Modul **Vermietung**. Dafür benötigst du die Rolle VERMIETUNG oder ADMIN. Ist nur dieses Modul freigeschaltet, wird es direkt geöffnet.
 
-Das Startmenü enthält **Veranstalter**, **Mieter**, **Mietobjekte**, **Buchung**, **Abrechnung**, **Finanz-Dashboard**, **Verbrauch & Belegung** und **Verwaltung**. Im Kopfbereich stehen Verein und aktives Mietobjekt. Prüfe diesen Kontext vor dem Anlegen einer Buchung.
+Das Startmenü enthält **Veranstalter**, **Mieter**, **Mietobjekte**, **Buchung**, **Abrechnung**, **Finanz-Dashboard**, **Verbrauch & Belegung** und **Verwaltung**. Im Kopfbereich stehen Verein und eine suchbare Auswahl „Aktives Mietobjekt“. Wähle das gewünschte Objekt dort und bestätige den Wechsel. Er gilt für alle Benutzer des Mandanten. Der Bestätigungsdialog weist auf ungespeicherte Eingaben hin; mit „Abbrechen“ bleiben sie erhalten. Prüfe diesen Kontext vor dem Anlegen einer Buchung.
 
 Die Verwaltung enthält mehrere Reiter. **Sperrzeiten** und **Airbnb-Export** stehen rechts hinter **Homepage-Anbindung**. Wenn nicht alle Reiter sichtbar sind, scrolle die Reiterleiste horizontal oder nutze den Pfeil am rechten Rand. Auf einem kleinen Bildschirm kannst du die Leiste verschieben.
 
@@ -328,7 +329,7 @@ Die **Buchungsplanung** addiert zum erfassten Jahresumsatz bekannte offene Betr�
 
 Der **lineare Trend** rechnet den bisherigen Jahresumsatz anhand der vergangenen Kalendertage auf das Jahresende hoch. Saisonale Schwankungen werden dabei nicht berücksichtigt. Die Jahresprognose verwendet vorsichtig den höheren Wert aus Buchungsplanung und linearem Trend. Für vergangene Jahre wird der tatsächliche erfasste Umsatz angezeigt; für künftige Jahre gibt es nur die Buchungsplanung.
 
-Monatsübersicht, Vorjahresverlauf, Direkt-/Airbnb-Summen und die Liste der Buchungen machen die Beträge nachvollziehbar. Über eine Buchungsnummer öffnest du ihre **Abrechnung**. Erfasse Zahlungen vollständig; bei Plattformbuchungen dürfen Gebühren nicht einfach als Umsatzminderung vom Mieterlös abgezogen werden.
+Monatsübersicht, Vorjahresverlauf, Direkt-/Airbnb-Summen und die Liste der Buchungen machen die Beträge nachvollziehbar. Über eine Buchungsnummer öffnest du ihre **Abrechnung**. Erfasse Zahlungen vollständig; die hinterlegten Airbnb-Beträge werden unverändert verwendet.
 
 Die Planungsgrenze ersetzt keine steuerliche Beurteilung: [§ 19 UStG](https://www.gesetze-im-internet.de/ustg_1980/__19.html) unterscheidet aktuell 25.000 Euro Gesamtumsatz im Vorjahr und 100.000 Euro im laufenden Jahr. Welche Umsätze im Einzelfall einzubeziehen sind, muss für den Verein gesondert beurteilt werden.
 
@@ -349,6 +350,10 @@ Der Zeitstrahl und die aufklappbare Intervalltabelle zeigen die zugehörigen Buc
 
 
 ## Jahresabrechnung bei unbefristeten Buchungen
+
+**Offene Mietjahre:** Beim Saldo werden alle noch nicht ausgeglichenen Jahre bis zum aktuellen Kalenderjahr mit ihrem jeweiligen Restbetrag angezeigt. Der hervorgehobene aktuelle Saldo nennt ausdrücklich sein Abrechnungsjahr. Zahlungen werden nach ihrem erfassten Zahlungsjahr berücksichtigt; ausgeglichene Jahre erscheinen nicht in der offenen Liste. Rückzahlungen werden als solche gekennzeichnet. Die Beträge bleiben je Jahr getrennt und werden nicht übertragen. Der Filter „Nur nicht ausgeglichener Saldo“ berücksichtigt auch offene Vorjahre, wenn das aktuelle Jahr bereits ausgeglichen ist.
+
+**Dauerhafte Jahresmiete oder einzelne Jahresperiode:** Für einen dauerhaft vermieteten Liegeplatz das tatsächliche Beginndatum eintragen, „Buchung ohne Enddatum“ aktivieren und das Mietjahr leer lassen. Das Feld **Mietjahr für eine einzelne Jahresperiode (optional)** bezeichnet ausschließlich eine begrenzte Periode vom 1. Januar bis zum 1. Januar des Folgejahrs. Es ist nicht das Startjahr einer dauerhaften Vermietung. Die beiden Varianten schließen sich direkt im Formular aus: Bei gesetztem Mietjahr ist „Buchung ohne Enddatum“ gesperrt; bei einer Buchung ohne Enddatum ist das Mietjahr gesperrt. Zum Wechsel zuerst die bisherige Auswahl aufheben.
 
 Bei einer gespeicherten Buchung ohne Enddatum steht im Anzeigemodus der Bereich **Jahresabrechnungen** zur Verfügung. „Jahresabrechnung [Jahr] prüfen und abschließen“ öffnet die Vorschau. Nach der Prüfung speichert „Jahr abschließen – ohne E-Mail“ den Jahresabschluss. Das geht jederzeit im laufenden Kalenderjahr, wenn die Buchung im Abrechnungsjahr beginnt oder bereits läuft. Stornierte und abgelehnte Buchungen werden nicht auf diesem Weg abgerechnet.
 
@@ -397,4 +402,41 @@ Unter **Verwaltung → Vorlagen & Anbindungen → Airbnb-Kalender** das Bootshau
 
 Übernommen werden Reservierungen mit Anreise ab 01.01.2027 ausschließlich für **Bootshaus komplett**. Dieser als Airbnb-Inserat gekennzeichnete Bereich muss EG mit Wiese und OG über seine Belegung sperren. Einzelne Etagen stehen auf Airbnb nicht zur Auswahl. Gastdaten und Preise müssen ergänzt werden; allgemeine Kalendersperren werden nicht als Buchungen angelegt.
 
-Beim Öffnen von Vermietung wird die erste importierte Buchung mit offenen Aufgaben direkt geöffnet. **Angaben ergänzen** startet die Bearbeitung. Nach dem Speichern Gastdaten, Personenzahl und Airbnb-Beträge prüfen und **Daten und Beträge geprüft** wählen. Über **Nächste offene Airbnb-Aufgabe** geht es weiter; **Zur Vermietungsübersicht** öffnet das normale Menü. Neue Kalenderänderungen und Stornierungshinweise werden erneut zur Prüfung vorgelegt. KC storniert oder löscht keine Buchung allein deshalb, weil ein Kalendereintrag fehlt.
+Beim Öffnen von Vermietung erscheint zuerst die Aufforderung, offene Airbnb-Aufgaben zu prüfen. **Jetzt bearbeiten** öffnet die erste Buchung mit Handlungsbedarf. Mit **Später bearbeiten** kannst du andere Aktivitäten durchführen. Der Aufschub gilt für die aktuelle KC-Sitzung und wird nicht dauerhaft gespeichert: Beim nächsten vollständigen Start oder Neuladen von KC erscheint die Aufforderung erneut. Die offenen Aufgaben bleiben in der Übersicht sichtbar und gelten weiterhin als ungeprüft. Auch in der Buchungsansicht führt **Später bearbeiten** zur freien Vermietungsübersicht. **Angaben ergänzen** startet die Bearbeitung. Nach dem Speichern Gastdaten, Personenzahl und Airbnb-Beträge prüfen und **Daten und Beträge geprüft** wählen. Über **Nächste offene Airbnb-Aufgabe** geht es weiter; **Zur Vermietungsübersicht** öffnet das normale Menü. Neue Kalenderänderungen und Stornierungshinweise werden erneut zur Prüfung vorgelegt. KC storniert oder löscht keine Buchung allein deshalb, weil ein Kalendereintrag fehlt.
+
+
+## Umsatzampel und Zahlungsplanung
+
+Die **Umsatzampel** erscheint auf der Vermietungsstartseite zunächst als kompakte Zeile mit Jahr, Ampelstatus und Jahresprognose. Ein Klick auf die Zeile oder den Pfeil klappt die Kennzahlen, den Fortschrittsbalken und die Hinweise auf bzw. wieder zu. Grenzwarnungen und Datenlücken bleiben als Warnsymbol auch eingeklappt erkennbar. Die Jahresauswahl bleibt jederzeit erreichbar. Die Umsatzampel gilt für alle Objekte und Buchungsquellen des aktuellen Mandanten. Standard ist das aktuelle Kalenderjahr; auch frühere und künftige Jahre sind wählbar. Entscheidend ist das Zahlungsjahr, unabhängig vom Mietbeginn. Die Kennzahlen lauten **Tatsächlich vereinnahmt**, **Zusätzlich erwartet**, **Jahresprognose**, **Maximale Jahresumsatzgrenze**, **Verbleibender Spielraum** und prozentuale Ausschöpfung.
+
+Die Ampel ist standardmäßig unter 19.000 € GRÜN, ab 19.000 € GELB und ab 22.000 € ROT. Ab 25.000 € erscheint zusätzlich die Grenzwarnung; bei Überschreitung wird der Spielraum negativ. Die Prognose ist die Summe tatsächlicher Zahlungen und zusätzlich erwarteter Einnahmen. Bereits bezahlte Beträge werden nicht erneut als offen gezählt. Abgerechnete, noch unbezahlte Beträge bleiben in der Erwartung enthalten. Rückzahlungen mindern den Umsatz; rückzahlbare Kautionen zählen nicht. Einbehaltene Kautionen müssen nach tatsächlicher Verwendung eingeordnet werden. Die eingegebenen Airbnb-Beträge werden unverändert als umsatzrelevante Beträge verwendet.
+
+**Berechnung und Einnahmen im Detail** zeigt jede berücksichtigte Position, tatsächlichen oder erwarteten Zahlungszeitpunkt und Hinweise auf Datenlücken. Über die Buchungsnummer öffnest du die Buchung. Aufschlüsselungen stehen für Mietobjekt, Mietbereich, Quelle, Status und Monat bereit. Zahlungen für mehrere Mietbereiche werden rechnerisch nach vereinbarten Nettomieten verteilt; Centreste werden genau einmal zugeordnet. Die Einzelposition bleibt als gemeinsame Buchungszahlung erkennbar.
+
+**Automatische Verbrauchsschätzung:** Für fehlende Zählerwerte verwendet KC abgeschlossene Vorjahresbuchungen desselben Mietobjekts mit denselben Mietbereichen, Mengen und Zählern sowie derselben Verbrauchseinheit. Der Gesamtverbrauch der Vergleichsbuchungen wird durch ihre gesamten Miettage geteilt. Dieser durchschnittliche Tagesverbrauch wird mit der Aufenthaltsdauer und dem Tarif bei Mietbeginn multipliziert. Pauschalen und Tagespreise werden direkt nach Tarif angesetzt. Die geschätzte Einzelposition zeigt Durchschnitt, Miettage, Preis, Anzahl der Vergleichsbuchungen und Jahre. Ohne passende Daten bleibt der fehlende Anteil sichtbar. Manuelle Gesamtverbrauchsschätzungen und endgültige Verbrauchskosten haben Vorrang. Bei Airbnb werden keine zusätzlichen Verbrauchskosten auf den eingegebenen Buchungsbetrag aufgeschlagen.
+
+Unter **Zahlungsplanung und Verbrauchsschätzung** wählst du eine Buchung und pflegst erwartete Termine für Anzahlung, Miete und Nebenkosten sowie eine Verbrauchsschätzung als Gesamtbetrag. Bei unbefristeter Jahresmiete gilt die Planung für das ausgewählte Jahr. Leere Termine verwenden nachvollziehbare Standardannahmen: Anzahlung bei Reservierung, Direktmiete sieben Tage vor Anreise, Airbnb bei Anreise, Abrechnung und Nebenkosten 14 Tage nach Mietende. Überfällige offene Beträge bleiben ihrem ursprünglichen Zahlungsjahr zugeordnet. Es gibt keinen automatischen Übertrag in ein Folgejahr. Nicht belegte Termine und geschätzte Beträge sind ausdrücklich gekennzeichnet. Die Planung ändert keine vertraglichen Fristen und keine Buchungs- oder Abrechnungsdaten. Endgültige Verbrauchskosten ersetzen eine Schätzung automatisch.
+
+**Sonstige Vermietungseinnahmen** erfasst zusätzliche, bisher nicht im Zahlungsbuch enthaltene Einnahmen, Rückzahlungen und fachlich begründete Korrekturen. Negative Beträge sind für Rückzahlungen und Korrekturen möglich. Tatsächliche Zahlungen benötigen ein vergangenes oder heutiges Datum und dürfen nicht geschätzt sein. Bereits im Zahlungsbuch enthaltene Beträge dürfen hier nicht erneut erfasst werden.
+
+**Administration → Umsatzüberwachung Vermietung** konfiguriert die drei Grenzwerte, automatische Warnmails sowie Empfänger und optionale CC-Adressen. Es gilt `0 < GELB < ROT < maximale Jahresumsatzgrenze`. Produktive automatische Warnmails sind ausschließlich aus PROD erlaubt. Der SMTP-Testmodus ersetzt alle Empfänger durch die konfigurierte Testadresse und entfernt CC. Gleiche Warnstände werden nicht wiederholt gemeldet; nach einer Rückstufung ist eine neue Warnung möglich.
+
+Die Ampel berechnet sich nach relevanten gespeicherten Änderungen neu. Sie sperrt in dieser Ausbaustufe keine Airbnb-, Homepage- oder manuellen Buchungen. Fehlende Angaben sind keine Nullumsätze; beachte die Hinweise zur Vollständigkeit. Die Umsatzampel ersetzt keine steuerliche Gesamtumsatzermittlung des Vereins. Das vorhandene **Finanz-Dashboard** nach Mietbeginn hat einen anderen Auswertungszweck und kann deshalb andere Jahreswerte zeigen.
+
+### Verbrauchskosten für eine Buchung erlassen
+
+Wähle beim Bearbeiten der Buchung unter **Verbrauch und Zählerstände** die Option **Verbrauchskosten werden nicht in Rechnung gestellt**. Die Kosten werden weder zum Saldo und zur Umsatzprognose addiert noch als Rechnungspositionen ausgegeben. Miete und andere Zusatzkosten bleiben erhalten. Vor dem Abschluss lässt sich die Option wieder ausschalten; dann gilt die normale Verbrauchsabrechnung. Bereits erfasste Zählerstände werden nicht gelöscht. Bei abgeschlossenen Buchungen ist diese Option gesperrt.
+
+Klicke in der Umsatzampel oder Umsatzüberwachung auf **Zusätzlich erwartet**, um genau die noch erwarteten Einzelpositionen des ausgewählten Zahlungsjahres zu sehen. Bereits vereinnahmte Zahlungen sind ausgeblendet. Über die Buchungsnummer öffnest du die jeweilige Buchung. **Alle Einnahmen** hebt den Filter wieder auf. Weitere erwartete Einnahmen ohne Buchung bleiben in der Liste enthalten, damit sie den Gesamtbetrag vollständig erklärt.
+
+Bei einem **Zahlungseingang** über Miete oder Nebenkosten genügt der Gesamtbetrag: KC deckt zuerst offene Miete (unter Anrechnung vorhandener Anzahlungen), dann offene Nebenkosten. Es entstehen bei Bedarf zwei Positionen mit demselben Datum und derselben Bemerkung. Ein Überschuss bleibt Mietguthaben. Kaution und Anzahlung werden weiterhin separat erfasst. Unvollständige Nebenkosten müssen vor der Aufteilung des darüber hinausgehenden Betrags geprüft werden. Jahresmieten bleiben nach Kalenderjahr getrennt.
+
+**Anzahlungen für Folgejahresbuchungen:** Offene Anzahlungen werden grundsätzlich frühestens im Mietjahr erwartet. Nur tatsächlich erfasste Zahlungseingänge mit bereits erreichtem Zahlungsdatum zählen im früheren Zahlungsjahr. Ein früheres Reservierungs- oder Planungsdatum genügt nicht. Bereits bezahlte Anteile werden im Folgejahr nicht nochmals erwartet.
+
+### Individuellen Mietpreis vereinbaren
+
+Unter **Mietbereiche / Positionen** kann der **Einzelpreis [Mietbereich] (€)** geändert werden. Er gilt vor Rabatt und je hinterlegter Berechnungseinheit (z. B. Übernachtung oder Jahr); Menge und Dauer werden weiterhin berücksichtigt. Der Preis gilt nur für diese Buchung. **Preisänderung verwerfen** nimmt eine noch nicht gespeicherte Änderung zurück. Bereits gespeicherte Vereinbarungen bleiben bei späteren normalen Änderungen erhalten. **Mietpreise neu berechnen** übernimmt bewusst wieder den Katalog und entfernt noch nicht gespeicherte Preisüberschreibungen.
+
+### Mieter-Mail vor Versand anpassen
+
+Öffne die jeweilige **Nachrichtenvorschau** für Reservierung, Bestätigung, Ablehnung, Stornierung oder Abschluss. **Betreff** und **Mailtext für diesen Versand** sind bearbeitbar. Klicke nach einer Änderung auf **Änderungen übernehmen und neu prüfen**, prüfe die aktualisierte Nachricht und setze die Prüfbestätigung erneut. Erst der anschließende Versandknopf sendet die Mail. Vorlagen bleiben unverändert. Auch vor einer fehlgeschlagenen Versandwiederholung kannst du den Text anpassen; dafür ist weiterhin die Prüfung des Postausgangs und die ausdrückliche Wiederholungsbestätigung erforderlich. Frühere Archivversuche bleiben erhalten. Bereits bestätigte SMTP-Übergaben werden nicht nachträglich geändert.

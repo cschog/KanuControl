@@ -101,4 +101,21 @@ class BuchungKatalogpreisTest {
   clearInvocations(prices);preis.setPreis(new BigDecimal("320.00"));dto.setMietpreiseNeuBerechnen(false);service.update(24L,dto);
   assertEquals(new BigDecimal("300.00"),position.getVereinbarterPreis());verifyNoInteractions(prices);
  }
+ @Test void individuellerPreisWirdGespeichertUndOhneErneuteEingabeBeibehalten(){
+  dto.getPositionen().getFirst().setIndividuellerPreis(new BigDecimal("10.00"));dto.setAbrechnungRevision(b.getAbrechnungRevision());
+  service.update(24L,dto);assertEquals(new BigDecimal("10.00"),position.getVereinbarterPreis());assertEquals(Berechnungsart.BUCHUNG,position.getBerechnungsart());verifyNoInteractions(prices);
+  dto.getPositionen().getFirst().setIndividuellerPreis(null);dto.getPositionen().getFirst().setAnzahl(2);service.update(24L,dto);assertEquals(new BigDecimal("10.00"),position.getVereinbarterPreis());
+ }
+ @Test void neuePositionMitIndividuellemPreisBrauchtKeinenKatalogeintrag(){
+  b.getMietbereiche().clear();dto.getPositionen().getFirst().setIndividuellerPreis(new BigDecimal("10.00"));dto.setAbrechnungRevision(b.getAbrechnungRevision());
+  service.update(24L,dto);assertEquals(new BigDecimal("10.00"),b.getMietbereiche().getFirst().getVereinbarterPreis());assertEquals(Berechnungsart.TAG,b.getMietbereiche().getFirst().getBerechnungsart());verifyNoInteractions(prices);
+ }
+ @Test void individuellePreisePruefenWerteUndRevision(){
+  var p=dto.getPositionen().getFirst();p.setIndividuellerPreis(BigDecimal.TEN);assertThrows(IllegalArgumentException.class,()->service.update(24L,dto));
+  for(var wert:List.of("-1","0.001","100000000")){dto.setAbrechnungRevision(b.getAbrechnungRevision());p.setIndividuellerPreis(new BigDecimal(wert));assertThrows(IllegalArgumentException.class,()->service.update(24L,dto));}
+ }
+ @Test void nullEuroIstZulaessigUndStorniertePreiseSindGesperrt(){
+  dto.getPositionen().getFirst().setIndividuellerPreis(BigDecimal.ZERO);dto.setAbrechnungRevision(b.getAbrechnungRevision());service.update(24L,dto);assertEquals(new BigDecimal("0.00"),position.getVereinbarterPreis());
+  b.setStatus(Buchungsstatus.STORNIERT);dto.setAbrechnungRevision(b.getAbrechnungRevision());dto.getPositionen().getFirst().setIndividuellerPreis(BigDecimal.TEN);assertThrows(IllegalArgumentException.class,()->service.update(24L,dto));
+ }
 }

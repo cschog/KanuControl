@@ -1,8 +1,8 @@
 # Hilfe und Bedienungsanleitungen
 
-**Dokumentationsstand: 2. Dezember 2026 · Version: KanuControl 2.8.0**
+**Dokumentationsstand: 14. Dezember 2026 · Version: KanuControl 2.11.1**
 
-Die Hilfe beschreibt die Funktionen und Bedienverbesserungen von Release 2.8.0. Welche Fassung in DEV, TEST oder PROD läuft, hängt von der jeweiligen Bereitstellung ab.
+Die Hilfe beschreibt die Funktionen und Bedienverbesserungen von Release 2.11.1. Welche Fassung in DEV, TEST oder PROD läuft, hängt von der jeweiligen Bereitstellung ab.
 
 Wähle die Anleitung für den Bereich, in dem du arbeiten möchtest. Die Module haben eigene Abläufe und einen eigenen Arbeitskontext.
 
@@ -50,8 +50,16 @@ Eine Warnung über ungespeicherte Änderungen bedeutet, dass diese vor dem Verla
 
 Unter **Dokumente** öffnet **Fehler beheben** die passende Eingabestelle. Nach dem Speichern oder Abbruch führt **Zurück zur Validierung** wieder zur Dokumentprüfung. Einzelheiten stehen in der [KJFP-Anleitung](/info/bedienungsanleitung-kjfp.md#fehler-beheben-und-zuruckkehren).
 
+## Performance-Vergleich für Administratoren
+
+Unter **ADMIN → Performance-Vergleich** lässt sich ein wiederholbarer Kurztest starten. Ohne Schreibfreigabe wird nur lesend gemessen. Für echte Speichertests wird im EKC-Mandanten einmalig eine inaktive Testkopie aus Ardeche 2026 eingerichtet. Nach Bestätigung laufen Transportprobe ohne Anmeldung, authentifizierter Basisaufruf, Lesetest, unverändertes Speichern, Namensänderung und Programmentwurfänderung automatisch mit Aufwärmung und sieben Messungen je Fall. Name und Programmentwurf der Testkopie werden dabei verändert.
+
+Die Ergebnisse werden automatisch gespeichert. Frühere Messläufe sind in der Historie auswählbar; für Vergleiche über Umgebungen hinweg dienen Export und Import. „Nach diesem Vorgang beenden“ speichert Teilmessungen. Die tatsächliche Laufzeit hängt auch von Version, Testdaten, Netzwerk und aktueller Systemlast ab. Die Testkopie wird nicht zur aktiven Veranstaltung.
+
 ## Datenschutz, Anbieter und Rückmeldungen
 
 [Datenschutz](/info/datenschutz.md) · [Impressum](/info/impressum.md)
 
 Rückmeldungen gibst du an die zuständige Vereinsadministration oder den im Impressum genannten Kontakt. Nenne den Bereich, den Arbeitsschritt und die angezeigten Frontend-/Backend-Versionen. Screenshots vor der Weitergabe auf personenbezogene Daten prüfen. Der frühere externe Feedback-/Roadmap-Knopf wurde entfernt.
+
+Die aufklappbaren **HTTP- und Serverphasen** zeigen jeden Folge-GET sowie JWT-, Tenant-, Audit-, MVC- und Datenbankzeiten getrennt. Für Vergleiche von Umgebungen neue Läufe derselben Version verwenden; ältere Läufe enthalten diese zusätzlichen Phasen noch nicht.

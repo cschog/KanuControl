@@ -40,6 +40,7 @@ export interface BuchungFinanzen {
   verbrauchVorschauVollstaendig: boolean;
   bewegungen: Finanzbewegung[];
   abrechnungsjahr?: number | null;
+  offeneJahressalden?: { jahr: number; saldo: number }[];
   zahlungshistorie?: Finanzbewegung[] | null;
 }
 

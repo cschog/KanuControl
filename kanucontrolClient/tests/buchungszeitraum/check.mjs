@@ -56,6 +56,8 @@ try {
   await update('anreise','2027-07-12T18:00:00');assert.equal((await state()).abreise,'2027-07-20T12:30:00');
   const payload=await page.evaluate(()=>window.model.buildSavePayload());assert.equal(payload.abreise,'2027-07-20T12:30:00');
   await page.evaluate(()=>window.model.resetForm());await page.waitForFunction(()=>window.model.form.anreise==='2027-07-10T16:00:00');assert.equal((await state()).abreise,'2027-07-15T14:00:00');
+  await update('verbrauchskostenErlassen',true);assert.equal((await page.evaluate(()=>window.model.buildSavePayload())).verbrauchskostenErlassen,true);
+  await page.evaluate(()=>window.model.resetForm());await page.waitForFunction(()=>window.model.form.verbrauchskostenErlassen===false);
   await update('unbefristet',true);await update('anreise','2027-07-17T16:00:00');assert.equal((await state()).abreise,'2027-07-15T14:00:00');
   for(const [alt,neu,ende,expected] of [
    ['2027-03-27','2027-03-29','2027-03-30T14:00:00','2027-04-01T14:00:00'],

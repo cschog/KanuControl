@@ -41,7 +41,7 @@ public record Abrechnungsbereich(List<Zeile> zeilen) {
    gruppen.computeIfAbsent(label,k->new ArrayList<>()).add(nr);betraege.merge(label,rabatt,BigDecimal::add);
   }
   var rows=new ArrayList<Rabattzeile>();gruppen.forEach((label,nummern)->rows.add(new Rabattzeile(label+" auf "+bezug(nummern),betraege.get(label))));
-  return aus(f,verbrauch,revision,new Rabattdarstellung(rows));
+  return aus(f,b.isVerbrauchskostenErlassen()?List.of():verbrauch,revision,new Rabattdarstellung(rows));
  }
  private static Abrechnungsbereich aus(BuchungFinanzenDTO f,List<BuchungVerbrauchskosten> verbrauch,int revision,Rabattdarstellung rabatt) {
   var z=new ArrayList<Zeile>();int nr=0;

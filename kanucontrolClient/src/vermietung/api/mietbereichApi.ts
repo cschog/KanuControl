@@ -1,3 +1,4 @@
+import { getStammdaten } from "./stammdatenCache";
 import apiClient from "@/core/api/client/apiClient";
 import type { Mietbereich } from "@/vermietung/types/Mietbereich";
 import type { MietbereichSave } from "@/vermietung/types/MietbereichSave";
@@ -7,9 +8,7 @@ function baseUrl(mietobjektId: number) {
 }
 
 export async function getMietbereiche(mietobjektId: number): Promise<Mietbereich[]> {
-  const response = await apiClient.get<Mietbereich[]>(baseUrl(mietobjektId));
-
-  return response.data;
+  return getStammdaten<Mietbereich[]>(baseUrl(mietobjektId));
 }
 
 export async function getMietbereich(mietobjektId: number, id: number): Promise<Mietbereich> {

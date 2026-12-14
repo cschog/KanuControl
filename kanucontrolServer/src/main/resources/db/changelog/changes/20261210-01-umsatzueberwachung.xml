@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+ <changeSet id="20261210-01-umsatzueberwachung" author="codex">
+  <createTable tableName="umsatz_einstellung">
+   <column name="id" type="INT"><constraints primaryKey="true" nullable="false"/></column>
+   <column name="gelb" type="DECIMAL(12,2)" defaultValueNumeric="19000"><constraints nullable="false"/></column>
+   <column name="rot" type="DECIMAL(12,2)" defaultValueNumeric="22000"><constraints nullable="false"/></column>
+   <column name="maximum" type="DECIMAL(12,2)" defaultValueNumeric="25000"><constraints nullable="false"/></column>
+   <column name="warnmails" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+   <column name="empfaenger" type="VARCHAR(2000)" defaultValue=""><constraints nullable="false"/></column>
+   <column name="cc" type="VARCHAR(2000)" defaultValue=""><constraints nullable="false"/></column>
+   <column name="version" type="BIGINT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+  </createTable>
+  <insert tableName="umsatz_einstellung"><column name="id" valueNumeric="1"/></insert>
+  <createTable tableName="umsatz_warnstand">
+   <column name="jahr" type="INT"><constraints primaryKey="true" nullable="false"/></column>
+   <column name="stufe" type="INT"><constraints nullable="false"/></column>
+  </createTable>
+  <createTable tableName="umsatz_planung">
+   <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+   <column name="buchung_id" type="BIGINT"><constraints nullable="false" referencedTableName="buchung" referencedColumnNames="id" foreignKeyName="fk_umsatz_planung_buchung" deleteCascade="true"/></column>
+   <column name="jahr" type="INT"><constraints nullable="false"/></column>
+   <column name="anzahlung" type="DATE"/><column name="miete" type="DATE"/><column name="nebenkosten" type="DATE"/>
+   <column name="verbrauch_schaetzung" type="DECIMAL(12,2)"/><column name="hinweis" type="VARCHAR(2000)"/>
+   <column name="created_at" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+   <column name="created_by" type="VARCHAR(255)"/><column name="last_modified_at" type="TIMESTAMP WITH TIME ZONE"/><column name="last_modified_by" type="VARCHAR(255)"/>
+  </createTable>
+  <addUniqueConstraint tableName="umsatz_planung" columnNames="buchung_id,jahr" constraintName="uk_umsatz_planung_buchung_jahr"/>
+  <createTable tableName="umsatz_zusatz">
+   <column name="id" type="BIGINT" autoIncrement="true"><constraints primaryKey="true" nullable="false"/></column>
+   <column name="bezeichnung" type="VARCHAR(500)"><constraints nullable="false"/></column>
+   <column name="datum" type="DATE"><constraints nullable="false"/></column>
+   <column name="betrag" type="DECIMAL(12,2)"><constraints nullable="false"/></column>
+   <column name="vereinnahmt" type="BOOLEAN"><constraints nullable="false"/></column>
+   <column name="geschaetzt" type="BOOLEAN"><constraints nullable="false"/></column>
+   <column name="quelle" type="VARCHAR(100)"><constraints nullable="false"/></column>
+   <column name="mietobjekt" type="VARCHAR(200)"/><column name="mietbereich" type="VARCHAR(200)"/>
+   <column name="created_at" type="TIMESTAMP WITH TIME ZONE"><constraints nullable="false"/></column>
+   <column name="created_by" type="VARCHAR(255)"/><column name="last_modified_at" type="TIMESTAMP WITH TIME ZONE"/><column name="last_modified_by" type="VARCHAR(255)"/>
+  </createTable>
+  <rollback><dropTable tableName="umsatz_zusatz"/><dropTable tableName="umsatz_planung"/><dropTable tableName="umsatz_warnstand"/><dropTable tableName="umsatz_einstellung"/></rollback>
+ </changeSet>
+</databaseChangeLog>

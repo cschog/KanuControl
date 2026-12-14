@@ -9,6 +9,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 class AbrechnungAbschlussLayoutTest {
+ @org.junit.jupiter.api.io.TempDir java.nio.file.Path output;
  byte[] render(int count)throws Exception{
   var rows=new ArrayList<Abrechnungsbereich.Zeile>();
   for(int i=1;i<=count;i++)rows.add(new Abrechnungsbereich.Zeile("Position "+i,"2 Tage","10,00 €","20,00 €"));
@@ -20,8 +21,8 @@ class AbrechnungAbschlussLayoutTest {
  @Test void ueblicheAbrechnungMitUnterschriftBleibtEinseitig()throws Exception{
   byte[] pdf=render(12);try(var doc=Loader.loadPDF(pdf)){
    assertEquals(1,doc.getNumberOfPages());assertTrue(new PDFTextStripper().getText(doc).contains("Hildegard Schog"));
-   java.nio.file.Files.write(java.nio.file.Path.of("/private/tmp/kc-closing/beispiel.pdf"),pdf);
-   ImageIO.write(new PDFRenderer(doc).renderImageWithDPI(0,100),"png",new java.io.File("/private/tmp/kc-closing/beispiel.png"));
+   java.nio.file.Files.write(output.resolve("beispiel.pdf"),pdf);
+   ImageIO.write(new PDFRenderer(doc).renderImageWithDPI(0,100),"png",output.resolve("beispiel.png").toFile());
   }
  }
  @Test void langeAbrechnungBehaeltAbschlussUndUnterschriftGemeinsam()throws Exception{

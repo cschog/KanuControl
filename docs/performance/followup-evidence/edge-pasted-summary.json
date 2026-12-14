@@ -1,0 +1,18 @@
+{
+  "source": "User-pasted edge-prod access.log, 14 Dec 2026",
+  "sha256": "485de98e0288f69501eabf5ddca29e4051cc206040d50c33ffd3e5a096bf44d4",
+  "parsedLines": 3547,
+  "first": "14/Dec/2026:00:53:28 +0100",
+  "last": "14/Dec/2026:12:05:53 +0100",
+  "timingsPresent": false,
+  "completeFile": false,
+  "routes": [],
+  "events": [],
+  "vpnPingMs": {
+    "samples": 8,
+    "min": 24.742,
+    "avg": 104.69,
+    "max": 321.619,
+    "packetLossPercent": 0
+  }
+}

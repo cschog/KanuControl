@@ -9,6 +9,8 @@ export default function AdminPage() {
   return (
     <Box>
       <Grid container spacing={2}>
+        <Grid size={{ xs: 12, md: 4 }}><Button fullWidth variant="outlined" sx={{ height: 80 }} onClick={() => navigate("/admin/performance")}>Performance-Vergleich</Button></Grid>
+        <Grid size={{ xs: 12, md: 4 }}><Button fullWidth variant="outlined" sx={{ height: 80 }} onClick={() => navigate("/admin/umsatz-vermietung")}>Umsatzüberwachung Vermietung</Button></Grid>
         <Grid size={{ xs: 12, md: 4 }}>
           <Button
             fullWidth

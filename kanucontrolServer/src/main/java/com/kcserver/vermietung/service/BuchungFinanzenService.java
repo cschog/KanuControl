@@ -105,7 +105,28 @@ public class BuchungFinanzenService {
    var history=bewegungen.findByBuchungIdOrderByDatumAscIdAsc(buchungId).stream().map(Stornoberechnung::dto).toList();
    b.setStornoEinbehalt(Stornoberechnung.aktuellerEinbehalt(b,history));
   }
-  saveMove(b,dto.kategorie(),dto.art(),dto.betrag(),dto.datum(),dto.bemerkung());
+  if(dto.art()==Finanzbewegungsart.EINGANG && Set.of(Finanzkategorie.MIETE,Finanzkategorie.VERBRAUCHSKOSTEN).contains(dto.kategorie())
+    && !Set.of(Buchungsstatus.STORNIERT,Buchungsstatus.ABGELEHNT).contains(b.getStatus())) {
+   var f=toDto(b);
+   if(b.isUnbefristet() && Jahresmietlogik.automatisch(b))f=f.mitJahresstand(dto.datum().getYear(),true);
+   var rentCategories=Set.of(Finanzkategorie.MIETE,Finanzkategorie.ANZAHLUNG);
+   var rentIn=f.bewegungen().stream().filter(m->rentCategories.contains(m.kategorie()) && m.art()==Finanzbewegungsart.EINGANG).map(FinanzbewegungDTO::betrag).reduce(BigDecimal.ZERO,BigDecimal::add);
+   var rentBack=f.bewegungen().stream().filter(m->rentCategories.contains(m.kategorie()) && m.art()==Finanzbewegungsart.RUECKZAHLUNG).map(FinanzbewegungDTO::betrag).reduce(BigDecimal.ZERO,BigDecimal::add);
+   // Regular bookings can return deposits through the rent category. Match the existing balance rules.
+   var countedRefund=f.abrechnungsjahr()!=null?rentBack:rentBack.min(rentIn.subtract(f.mieteSoll()).max(BigDecimal.ZERO));
+   var rentPaid=rentIn.subtract(countedRefund).max(BigDecimal.ZERO);
+   var openRent=f.mieteSoll().subtract(rentPaid).max(BigDecimal.ZERO);
+   var amount=dto.betrag().setScale(2,RoundingMode.UNNECESSARY);
+   var rentPart=amount.min(openRent);
+   var remaining=amount.subtract(rentPart);
+   if(remaining.signum()>0 && !f.verbrauchVorschauVollstaendig())
+    throw new IllegalArgumentException("Die Nebenkosten sind noch unvollständig. Bitte zuerst die Verbrauchswerte prüfen, damit der Eingang korrekt aufgeteilt werden kann.");
+   var openUtilities=f.nebenkostenSoll().subtract(saldo(f,Finanzkategorie.VERBRAUCHSKOSTEN)).max(BigDecimal.ZERO);
+   var utilitiesPart=remaining.min(openUtilities);
+   rentPart=rentPart.add(remaining.subtract(utilitiesPart));
+   if(rentPart.signum()>0)saveMove(b,Finanzkategorie.MIETE,Finanzbewegungsart.EINGANG,rentPart,dto.datum(),dto.bemerkung());
+   if(utilitiesPart.signum()>0)saveMove(b,Finanzkategorie.VERBRAUCHSKOSTEN,Finanzbewegungsart.EINGANG,utilitiesPart,dto.datum(),dto.bemerkung());
+  } else saveMove(b,dto.kategorie(),dto.art(),dto.betrag(),dto.datum(),dto.bemerkung());
   if(dto.art()==Finanzbewegungsart.VERRECHNUNG && dto.kategorie()==Finanzkategorie.KAUTION)
    saveMove(b,Finanzkategorie.VERBRAUCHSKOSTEN,Finanzbewegungsart.VERRECHNUNG,dto.betrag(),dto.datum(),"Verrechnung aus Kaution"+(dto.bemerkung()==null||dto.bemerkung().isBlank()?"":": "+dto.bemerkung()));
   bewegungen.flush();
@@ -157,7 +178,7 @@ public class BuchungFinanzenService {
   List<BuchungVerbrauchskosten> snapshots=berechneteSnapshots!=null?berechneteSnapshots:verbrauch.findByBuchungIdOrderByIdAsc(b.getId());
   BigDecimal utilities;
   boolean verbrauchVorschauVollstaendig=true;
-  if(Zahlungsplan.ohneAbrechnung(b)){
+  if(Zahlungsplan.ohneAbrechnung(b) || b.isVerbrauchskostenErlassen()){
    utilities=BigDecimal.ZERO;
   } else if(berechneteSnapshots!=null || !snapshots.isEmpty()){
    utilities=snapshots.stream().map(BuchungVerbrauchskosten::getKosten).reduce(BigDecimal.ZERO,BigDecimal::add);

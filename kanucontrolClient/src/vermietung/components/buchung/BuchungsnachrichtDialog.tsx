@@ -65,7 +65,7 @@ export default function BuchungsnachrichtDialog({buchung,ziel,entwurfId,onClose,
  const abschlussBereit=!!pruefbuchung&&!!finanzen&&!readingsLoading&&incompleteReadings.length===0&&(readings.length===0||confirmReadings);
  async function createDraft(){accept((await apiClient.post<Entwurf>(base,{ziel:zielstatus,ablesungen:bestaetigteAblesungen(),sendEmail:completion||zielstatus==="BESTAETIGT"?sendEmail:undefined})).data);}
  async function texteUebernehmen(){
-  if(!draft||draft.ausgefuehrt||!dirty)return;
+  if(!draft||succeeded||!dirty)return;
   await run(async()=>accept((await apiClient.put<Entwurf>(`${base}/${draft.id}`,{version:draft.version,betreff,mailtext:text,originalWiederherstellen:false})).data));
  }
  async function erstellen(){
@@ -132,8 +132,9 @@ export default function BuchungsnachrichtDialog({buchung,ziel,entwurfId,onClose,
      {draft.routing?.testmodus&&<Alert severity="warning">Testumleitung aktiv. Angezeigt werden die tatsächlichen Versandempfänger.</Alert>}
      <Typography>Von: {draft.routing?.absender} · An: {draft.routing?.empfaenger}{draft.routing?.cc?` · Kopie: ${draft.routing.cc}`:""}{draft.routing?.replyTo?` · Antwort an: ${draft.routing.replyTo}`:""}</Typography>
      {draft.routing?.testmodus && <Typography>Versandbetreff: {draft.routing.betreff}</Typography>}
-     <TextField label="Betreff" value={betreff} disabled={busy||draft.ausgefuehrt} onChange={e=>{setBetreff(e.target.value);setReviewed(false);}} slotProps={{htmlInput:{maxLength:240}}}/>
-     <TextField label="Mailtext für diesen Versand" value={text} multiline minRows={5} disabled={busy||draft.ausgefuehrt} onChange={e=>{setText(e.target.value);setReviewed(false);}}/>
+     <TextField label="Betreff" value={betreff} disabled={busy||succeeded} onChange={e=>{setBetreff(e.target.value);setReviewed(false);}} slotProps={{htmlInput:{maxLength:240}}}/>
+     <Typography variant="body2" color="text.secondary">Betreff und Mailtext kannst du für diesen Versand anpassen. Die Vorlage und frühere Versandnachrichten bleiben unverändert.</Typography>
+     <TextField label="Mailtext für diesen Versand" value={text} multiline minRows={5} disabled={busy||succeeded} onChange={e=>{setText(e.target.value);setReviewed(false);}}/>
     </>}
     {draft.pdf&&<>
      {draft.storno&&<Alert severity="info">Stornodatum {draft.storno.datum}: {draft.storno.volleErstattung?"mindestens 56 Tage – vollständige Erstattung":"weniger als 56 Tage – keine Erstattung"}. Noch zu erstatten: {draft.storno.erstattung.toLocaleString("de-DE",{style:"currency",currency:"EUR"})}. Die Ankündigung bucht keine Überweisung.</Alert>}
@@ -156,7 +157,7 @@ export default function BuchungsnachrichtDialog({buchung,ziel,entwurfId,onClose,
    {dirty&&<Typography color="warning.main">Bitte „Änderungen übernehmen und neu prüfen“ wählen. Anschließend die aktualisierte Nachricht prüfen und die Prüfbestätigung erneut setzen.</Typography>}
    <Stack direction="row" useFlexGap flexWrap="wrap" justifyContent="flex-end" gap={1}>
     <Button disabled={busy} onClick={onClose}>{draft?.ausgefuehrt?"Schließen":"Abbrechen"}</Button>
-    {draft&&!draft.ausgefuehrt&&dirty&&<Button variant="contained" disabled={busy} onClick={()=>void texteUebernehmen()}>Änderungen übernehmen und neu prüfen</Button>}
+    {draft&&!succeeded&&dirty&&<Button variant="contained" disabled={busy} onClick={()=>void texteUebernehmen()}>Änderungen übernehmen und neu prüfen</Button>}
     {draft&&!succeeded&&<Button variant="contained" disabled={busy||dirty||!reviewed||(draft.ausgefuehrt&&!retry)} onClick={()=>void run(async()=>{const next=(await apiClient.post<Entwurf>(`${base}/${draft.id}/ausfuehren`,{fingerprint:draft.fingerprint,wiederholung:retry})).data;accept(next);await applied.current();})}>{draft.ausgefuehrt?"Gespeicherte Nachricht erneut senden":action}</Button>}
    </Stack>
   </DialogActions>

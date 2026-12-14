@@ -90,7 +90,7 @@ public class FinanzDashboardService {
             if (mietjahr != jahr && mietjahr != jahr-1) continue;
             BigDecimal rent=booking.getMietbereiche().stream().map(BuchungPreiskalkulation::preis).reduce(BigDecimal.ZERO,BigDecimal::add)
                     .subtract(BuchungPreiskalkulation.rabatt(booking)).max(BigDecimal.ZERO);
-            BigDecimal finalAmount=rent.add(Zahlungsplan.ohneAbrechnung(booking)?BigDecimal.ZERO:snapshots.getOrDefault(booking.getId(),BigDecimal.ZERO)).add(EntschaedigungPositionService.sum(booking)).add(Zahlungsplan.ohneAbrechnung(booking)||booking.getExtraReinigungBetrag()==null?BigDecimal.ZERO:booking.getExtraReinigungBetrag());
+            BigDecimal finalAmount=rent.add(Zahlungsplan.ohneAbrechnung(booking)||booking.isVerbrauchskostenErlassen()?BigDecimal.ZERO:snapshots.getOrDefault(booking.getId(),BigDecimal.ZERO)).add(EntschaedigungPositionService.sum(booking)).add(Zahlungsplan.ohneAbrechnung(booking)||booking.getExtraReinigungBetrag()==null?BigDecimal.ZERO:booking.getExtraReinigungBetrag());
             int month=booking.getAnreise().getMonthValue()-1;
             if (mietjahr == jahr-1) {
                 vorher[month]=vorher[month].add(finalAmount);
@@ -116,7 +116,7 @@ public class FinanzDashboardService {
             BigDecimal rent=booking.getMietbereiche().stream().map(BuchungPreiskalkulation::preis).reduce(BigDecimal.ZERO,BigDecimal::add)
                     .subtract(BuchungPreiskalkulation.rabatt(booking)).max(BigDecimal.ZERO);
             BigDecimal due=rent.subtract(bezahlt.getOrDefault(booking.getId(),BigDecimal.ZERO)).max(BigDecimal.ZERO)
-                    .add((Zahlungsplan.ohneAbrechnung(booking)?BigDecimal.ZERO:snapshots.getOrDefault(booking.getId(),BigDecimal.ZERO))
+                    .add((Zahlungsplan.ohneAbrechnung(booking)||booking.isVerbrauchskostenErlassen()?BigDecimal.ZERO:snapshots.getOrDefault(booking.getId(),BigDecimal.ZERO))
                         .add(EntschaedigungPositionService.sum(booking)).add(Zahlungsplan.ohneAbrechnung(booking)||booking.getExtraReinigungBetrag()==null?BigDecimal.ZERO:booking.getExtraReinigungBetrag()).subtract(verbrauchBezahlt.getOrDefault(booking.getId(),BigDecimal.ZERO)).max(BigDecimal.ZERO));
             if(due.signum()>0) {
                 offen.put(booking.getId(),due);

@@ -103,6 +103,7 @@ function offeneSumme(row: BuchungFinanzen, category: Finanzkategorie) {
 }
 function statusText(row: BuchungFinanzen) {
   if (row.buchungsstatus === "STORNIERT") return "Storniert";
+  if ((row.offeneJahressalden?.length ?? 0) > 0 && Math.abs(row.saldo) < 0.005) return "Mietjahre offen";
   if (row.buchungsstatus === "ABRECHENBAR") return "Abrechenbar";
   if (row.buchungsstatus === "ABGESCHLOSSEN") return row.saldo > 0.005 ? "Abgerechnet · Betrag offen" : row.saldo < -0.005 ? "Abgerechnet · Erstattung offen" : "Abgerechnet · Ausgeglichen";
   const targets = kategorien.map((k) => soll(row, k.key)).filter((x) => x > 0);
@@ -164,7 +165,7 @@ const AbrechnungPage = () => {
   const sortiert = useMemo(() => rows.filter(row =>
     (jahr === "ALLE" || buchungsjahr(row) === jahr) &&
     (!suche || `${row.buchungsnummer} ${row.mieter} ${row.mietobjekt}`.toLocaleLowerCase("de-DE").includes(suche.toLocaleLowerCase("de-DE"))) &&
-    (!nurOffenerSaldo || Math.round(Math.abs(offeneZahlungen ? zahlungssaldo(row) : row.saldo) * 100) > 0) &&
+    (!nurOffenerSaldo || Math.round(Math.abs(offeneZahlungen ? zahlungssaldo(row) : row.saldo) * 100) > 0 || (row.offeneJahressalden?.length ?? 0) > 0) &&
     (mietobjektId === null || row.mietobjektId === mietobjektId) &&
     (status === "ALLE" || row.buchungsstatus === status)
   ).sort((a,b) => sortierung === "betragAuf" ? Math.abs(zahlungssaldo(a))-Math.abs(zahlungssaldo(b)) : sortierung === "betragAb" ? Math.abs(zahlungssaldo(b))-Math.abs(zahlungssaldo(a)) : sortierung === "abreiseAuf" ? (a.abreise ?? "").localeCompare(b.abreise ?? "") : sortierung === "abreiseAb" ? (b.abreise ?? "").localeCompare(a.abreise ?? "") : (b.anreise ?? "").localeCompare(a.anreise ?? "")), [rows, jahr, nurOffenerSaldo, mietobjektId, status, suche, sortierung, offeneZahlungen]);
@@ -186,8 +187,9 @@ const AbrechnungPage = () => {
     if (!dialog) return;
     setSaving(true); setSaveError(null);
     try {
-      await erfasseFinanzbewegung(dialog.row.buchungId, { kategorie: dialog.category, art, betrag: Number(betrag), datum, bemerkung });
-      await laden(); setDialog(null);
+      const saved = await erfasseFinanzbewegung(dialog.row.buchungId, { kategorie: dialog.category, art, betrag: Number(betrag), datum, bemerkung });
+      setRows(current => current.flatMap(row => row.buchungId !== saved.buchungId ? [row] : offeneZahlungen && zahlungssaldo(saved) === 0 ? [] : [saved]));
+      setDialog(null);
     } catch (e: unknown) { setSaveError(getApiErrorMessage(e)); }
     finally { setSaving(false); }
   };
@@ -256,11 +258,12 @@ const AbrechnungPage = () => {
           <Stack direction={{xs:"column",md:"row"}} justifyContent="space-between" alignItems={{xs:"flex-start",md:"center"}} spacing={1} sx={{width:"100%",pr:1,minWidth:0,overflowWrap:"anywhere"}}>
             <Box>
               <Typography variant="h6">{row.buchungsnummer} · {datumLabel(row.anreise)} bis {row.unbefristet ? "unbegrenzt" : datumLabel(row.abreise)}</Typography>
+              {(row.offeneJahressalden?.length ?? 0) > 0 && <Typography variant="body2" color="warning.main">Nicht ausgeglichene Mietjahre: {row.offeneJahressalden!.map(j => j.jahr).join(", ")}</Typography>}
               <Typography color="text.secondary">{row.mieter || "ohne Mieter"} · {row.mietobjekt} · {row.buchungsquelle === "AIRBNB" ? "Airbnb" : "Direkt"}</Typography>
             </Box>
             <Stack direction={{xs:"column",sm:"row"}} alignItems={{xs:"flex-start",sm:"center"}} spacing={1} sx={{minWidth:0,maxWidth:"100%"}}>
               <Box sx={{textAlign:{xs:"left",md:"right"}}}>
-                <Typography variant="caption" color="text.secondary">{row.buchungsstatus === "STORNIERT" ? "Einbehalt" : "Umsatz"}</Typography>
+                <Typography variant="caption" color="text.secondary">{row.buchungsstatus === "STORNIERT" ? "Einbehalt" : `Umsatz${row.abrechnungsjahr ? ` ${row.abrechnungsjahr}` : ""}`}</Typography>
                 <Typography fontWeight={700}>{betragLabel(row.buchungsstatus === "STORNIERT" ? row.stornoEinbehalt ?? 0 : row.abrechnungGesamt)}</Typography>
               </Box>
               {offeneZahlungen && <Box><Typography fontWeight={700}>{zahlungssaldo(row)<0?"Rückzahlung":"Restzahlung"}: {betragLabel(Math.abs(zahlungssaldo(row)))}</Typography><Typography variant="body2">{row.zahlungsstatus ?? "Offen"}</Typography></Box>}
@@ -287,12 +290,17 @@ const AbrechnungPage = () => {
               : "Ausgeglichen.";
           return (
             <Alert severity={saldo > 0 ? "warning" : "success"} sx={{mb:2}}>
-              <Typography fontWeight={700}>{row.buchungsstatus === "STORNIERT" ? "Stornosaldo" : abgerechnet ? "Endsaldo" : "Vorläufiger Saldo"}</Typography>
+              <Typography fontWeight={700}>{row.buchungsstatus === "STORNIERT" ? "Stornosaldo" : abgerechnet ? "Endsaldo" : "Vorläufiger Saldo"}{row.abrechnungsjahr ? ` · ${row.abrechnungsjahr}` : ""}</Typography>
               <Typography>{saldoText}</Typography>
               {!abgerechnet && row.buchungsstatus !== "STORNIERT" && <Typography variant="body2" color="text.secondary">Der Betrag kann sich bis zum Abschluss der Buchung noch ändern.</Typography>}
             </Alert>
           );
         })()}
+        {(row.offeneJahressalden?.length ?? 0) > 0 && <Alert severity="warning" sx={{ mb: 2 }}>
+          <Typography fontWeight={700}>Nicht ausgeglichene Mietjahre</Typography>
+          {row.offeneJahressalden!.map(j => <Typography key={j.jahr}>{j.jahr}: {betragLabel(Math.abs(j.saldo))} {j.saldo > 0 ? "offen" : "zurückzuzahlen"}</Typography>)}
+          <Typography variant="body2" color="text.secondary">Jedes Jahr wird separat verrechnet. Die Beträge werden nicht in den aktuellen Jahressaldo übertragen.</Typography>
+        </Alert>}
         {row.buchungsstatus === "STORNIERT" ? <Stack spacing={1}>
           <Alert severity="info">Einbehalt ohne erstattbare Kaution: {betragLabel(row.stornoEinbehalt ?? 0)}. Eine gezahlte Kaution wird auch bei kurzfristiger Stornierung erstattet. Die Stornierungsnachricht bucht keine Überweisung. Tatsächlich ausgeführte Erstattungen hier erfassen.</Alert>
           {kategorien.map(category => { const verfuegbar = category.key === "KAUTION" ? stornoKautionVerfuegbar(row) : paidFor(row, category.key); return verfuegbar > 0 ? <Stack key={category.key} direction="row" spacing={1} alignItems="center"><Typography>{category.label}: {betragLabel(verfuegbar)} verbleibend</Typography>{(!(row.stornoEinbehalt ?? 0) || category.key === "KAUTION") && <Button onClick={() => openDialog(row, category.key, "RUECKZAHLUNG")}>Ausgeführte Rückzahlung erfassen</Button>}</Stack> : null; })}
@@ -358,6 +366,8 @@ const AbrechnungPage = () => {
         <Typography>{dialog?.row.buchungsnummer} · {dialog?.row.mieter} · {kategorien.find(k=>k.key===dialog?.category)?.label}</Typography>
         <TextField select label="Zahlungsposition" value={dialog?.category??"MIETE"} disabled={saving} onChange={e=>setDialog(current=>current?{...current,category:e.target.value as Finanzkategorie}:null)}>{kategorien.filter(k=>k.key!=="KAUTION" || !!dialog && hatKautionsdaten(dialog.row)).map(k=><MenuItem key={k.key} value={k.key}>{k.label}</MenuItem>)}</TextField>
         <TextField select label="Bewegung" value={art} disabled={saving} onChange={e=>setArt(e.target.value as Finanzbewegungsart)}><MenuItem value="EINGANG">Zahlungseingang</MenuItem><MenuItem value="RUECKZAHLUNG">Ausgeführte Rückzahlung</MenuItem><MenuItem value="VERRECHNUNG">Kautionsverrechnung</MenuItem></TextField>
+        {art === "EINGANG" && dialog && ["MIETE", "VERBRAUCHSKOSTEN"].includes(dialog.category) && !["STORNIERT", "ABGELEHNT"].includes(dialog.row.buchungsstatus) &&
+          <Alert severity="info">Der Eingang deckt zuerst die offene Miete, danach offene Nebenkosten. Der Betrag wird bei Bedarf in zwei Zahlungspositionen aufgeteilt. Ein Überschuss bleibt als Mietguthaben erhalten.</Alert>}
         <TextField
           label="Betrag (€)"
           type="number"

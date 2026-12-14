@@ -72,7 +72,7 @@ public class JahresabrechnungService {
   var datum=heute();pruefe(b,jahr,datum);
   // An empty snapshot list avoids calculating a fictitious end-of-tenancy consumption.
   boolean eigenePeriode=b.getMietjahr()!=null;
-  if(eigenePeriode && b.getVerbrauchsarten()!=null && !b.getVerbrauchsarten().isBlank() && b.getStatus()!=Buchungsstatus.ABGESCHLOSSEN)
+  if(eigenePeriode && !b.isVerbrauchskostenErlassen() && b.getVerbrauchsarten()!=null && !b.getVerbrauchsarten().isBlank() && b.getStatus()!=Buchungsstatus.ABGESCHLOSSEN)
    throw new IllegalArgumentException("Die Jahresperiode enthält Verbrauchskosten. Bitte zuerst die reguläre Schlussabrechnung mit den relevanten Ablesungen abschließen.");
   var f=eigenePeriode ? finanzen.toDto(b) : jahresfinanzen(finanzen.toDto(b,List.of()),jahr);
   var alt=dokumente.findByBuchungIdAndAbrechnungsJahr(b.getId(),jahr);

@@ -1,6 +1,6 @@
 # Homepage-Anbindung: Anfrageformular und Bootshauskalender
 
-**Anwendung: KanuControl 2.8.0 · Dokumentationsstand: 2. Dezember 2026 · WordPress-ZIP-Paket 0.1.20**
+**Anwendung: KanuControl 2.9.9 · Dokumentationsstand: 10. Dezember 2026 · WordPress-ZIP-Paket 0.1.20**
 
 Diese Anleitung beschreibt die Einrichtung durch die KC- und WordPress-Administration. Die tägliche Bearbeitung von Anfragen steht in der [Bedienungsanleitung Vermietung](/info/bedienungsanleitung-vermietung.md).
 

@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from "@/core/validation/unsavedChanges";
 import Mietverhaeltnisse from "./Mietverhaeltnisse";
 import React, { useEffect, useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
@@ -22,7 +23,6 @@ interface Props {
 
   onDelete: () => void;
   onBack: () => void;
-  onActivate: () => void;
 
   disableEdit: boolean;
   disableDelete: boolean;
@@ -36,10 +36,10 @@ export const MietobjektFormView: React.FC<Props> = ({
   onSave,
   onDelete,
   onBack,
-  onActivate,
   disableEdit,
   disableDelete,
 }) => {
+  useUnsavedChanges(editMode);
   const { form, update, buildSavePayload } = useMietobjektForm(mietobjekt);
   const [view, setView] = useState<"details" | "mietbereiche" | "mietverhaeltnisse">(mietobjekt?.id ? "mietbereiche" : "details");
 
@@ -110,7 +110,6 @@ export const MietobjektFormView: React.FC<Props> = ({
 
       {view === "details" && (
         <MietobjektActionBar
-          aktiv={mietobjekt.aktiv}
           editMode={editMode}
           onEdit={onEdit}
           onCancelEdit={onCancelEdit}
@@ -123,7 +122,6 @@ export const MietobjektFormView: React.FC<Props> = ({
           }}
           onDelete={onDelete}
           onBack={onBack}
-          onActivate={onActivate}
           disableEdit={disableEdit}
           disableDelete={disableDelete}
         />

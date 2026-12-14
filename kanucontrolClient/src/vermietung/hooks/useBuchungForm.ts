@@ -91,6 +91,7 @@ export function useBuchungForm(
         mietjahr: buchung.mietjahr,
         mietverhaeltnisId: buchung.mietverhaeltnisId,
         verbrauchsarten: buchung.verbrauchsarten,
+        verbrauchskostenErlassen: buchung.verbrauchskostenErlassen ?? false,
         kautionAktiv: buchung.kautionAktiv,
         anzahlungAktiv: buchung.anzahlungAktiv,
         anreise: buchung.anreise,
@@ -129,6 +130,7 @@ export function useBuchungForm(
       mietobjektId: mietobjekt?.id ?? current.mietobjektId,
       ...(mietobjekt?.id && mietobjekt.id !== current.mietobjektId ? {pufferVorStunden:undefined,pufferNachStunden:undefined}:{}),
       verbrauchsarten: mietobjekt?.verbrauchsarten,
+      verbrauchskostenErlassen: false,
       kautionAktiv: mietobjekt?.kautionAktiv,
       anzahlungAktiv: mietobjekt?.anzahlungAktiv,
       ...(mietobjekt?.kautionAktiv===false ? {kautionBetrag:0}:{}),
@@ -173,6 +175,7 @@ export function useBuchungForm(
         mietjahr: buchung.mietjahr,
         mietverhaeltnisId: buchung.mietverhaeltnisId,
         verbrauchsarten: buchung.verbrauchsarten,
+        verbrauchskostenErlassen: buchung.verbrauchskostenErlassen ?? false,
         kautionAktiv: buchung.kautionAktiv,
         anzahlungAktiv: buchung.anzahlungAktiv,
         anreise: buchung.anreise,
@@ -210,6 +213,7 @@ export function useBuchungForm(
       ...createInitialForm(neueBuchungsquelle),
       mietobjektId: mietobjekt?.id ?? 0,
       verbrauchsarten: mietobjekt?.verbrauchsarten,
+      verbrauchskostenErlassen: false,
       kautionAktiv: mietobjekt?.kautionAktiv,
       anzahlungAktiv: mietobjekt?.anzahlungAktiv,
       ...(mietobjekt?.kautionAktiv===false ? {kautionBetrag:0}:{}),
@@ -298,6 +302,9 @@ export function useBuchungForm(
   const update = <K extends keyof BuchungSave>(key: K, value: BuchungSave[K]) => {
     if (key === "zahlungsvariante") setZahlungsvarianteManuell(true);
     setForm((current) => {
+      // A single rental year and a continuing booking are mutually exclusive.
+      if (key === "unbefristet" && value === true && current.mietjahr != null) return current;
+      if (key === "mietjahr" && value != null && current.unbefristet) return current;
       const updated = {
         ...current,
         [key]: value,
@@ -307,6 +314,7 @@ export function useBuchungForm(
 
       if (updated.zahlungsvariante === "OHNE_ABRECHNUNG") { updated.kautionBetrag = 0; updated.anzahlungBetrag = 0; }
 
+      if (key === "mietpreiseNeuBerechnen" && value === true) updated.positionen = updated.positionen.map(p => ({ ...p, individuellerPreis: null }));
       if (key === "mietpreiseNeuBerechnen" && value === true && !updated.mietpreisStichtag) {
         updated.mietpreisStichtag = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date());
       }
@@ -345,6 +353,7 @@ export function useBuchungForm(
   };
 
   const buildSavePayload = (): BuchungSave | null => {
+    if (form.positionen.some(p => p.individuellerPreis != null && (!Number.isFinite(p.individuellerPreis) || p.individuellerPreis < 0 || p.individuellerPreis > 99999999.99 || Math.abs(p.individuellerPreis * 100 - Math.round(p.individuellerPreis * 100)) > 0.0001))) return null;
     if (!form.anreise || (form.mietpreiseNeuBerechnen && !form.mietpreisStichtag)) return null;
 
     if (!form.unbefristet) {

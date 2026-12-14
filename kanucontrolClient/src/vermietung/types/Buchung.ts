@@ -23,6 +23,7 @@ export interface Buchung {
   mietjahr?: number | null;
   mietverhaeltnisId?: number | null;
   verbrauchsarten?: string | null;
+  verbrauchskostenErlassen?: boolean;
   kautionAktiv?: boolean | null;
   anzahlungAktiv?: boolean | null;
 

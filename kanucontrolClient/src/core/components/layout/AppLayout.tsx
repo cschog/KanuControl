@@ -1,3 +1,5 @@
+import { useVermietungContext } from "@/vermietung/context/VermietungContext";
+import type { ReactNode } from "react";
 import { useUnsavedChanges } from "@/core/validation/unsavedChanges";
 import { ValidationReturn } from "@/core/validation/ValidationReturn";
 import { Alert, Box, CircularProgress } from "@mui/material";
@@ -10,6 +12,17 @@ import { VermietungProvider } from "@/vermietung/context/VermietungProvider";
 
 import { BackNavigationProvider } from "@/core/context/BackNavigationProvider";
 import { useBackNavigation } from "@/core/context/BackNavigationContext";
+
+function ModuleContent({ children }: { children: ReactNode }) {
+  const { active } = useAppContext();
+  const { mietobjekt, loading } = useVermietungContext();
+  const { pathname } = useLocation();
+  const rental = pathname.startsWith("/vermietung");
+  if (rental && loading && !mietobjekt) return <CircularProgress aria-label="Mietobjekt wird geladen" />;
+  const key = rental ? `vermietung-${mietobjekt?.id ?? "none"}`
+    : /^(\/admin|\/fahrten|\/$)/.test(pathname) ? "independent" : active?.id ?? "no-active-event";
+  return <Box key={key}>{children}</Box>;
+}
 
 function AppLayoutContent() {
   const { active, switching, loading } = useAppContext();
@@ -95,11 +108,11 @@ function AppLayoutContent() {
               <CircularProgress aria-label="Seite wird geladen" />
             </Box>
           }>
-            <Box key={/^(\/vermietung|\/admin|\/fahrten|\/$)/.test(location.pathname) ? "independent" : active?.id ?? "no-active-event"}>
+            <ModuleContent>
               {requiresEvent && !active
                 ? loading ? <CircularProgress aria-label="Veranstaltung wird geladen" /> : <Alert severity="info">Keine aktive Veranstaltung ausgewählt. Wählen Sie eine Veranstaltung im Kopfbereich.</Alert>
                 : <Outlet />}
-            </Box>
+            </ModuleContent>
           </Suspense>
           </>}
         </Box>

@@ -193,7 +193,15 @@ public class BuchungsnachrichtService {
             .filter(e->gesehen.add(e.getZiel()))
             .map(e->new Kurz(e.getId(),e.getZiel(),e.isAusgefuehrt(),e.getVersuchId()==null?null:archiv.findById(e.getVersuchId()).map(VorlagenVersand::getErgebnis).orElse(null),e.getAblauf())).toList();
     });}
-    public Ansicht aendern(Long b,String id,Aenderung a){user();return tx.execute(status->{var e=entwurf(b,id);offen(e);aktuell(buchung(b),e,snapshots(buchung(b),e));
+    public Ansicht aendern(Long b,String id,Aenderung a){user();return tx.execute(status->{var e=entwurf(b,id);
+        if(e.isAusgefuehrt()){
+            if(e.isOhneMail() || e.getPdf()==null)throw konflikt("Diese Nachricht kann nicht erneut bearbeitet werden.");
+            var previous=archiv.findById(e.getVersuchId()).orElseThrow();
+            if("SMTP_BESTAETIGT".equals(previous.getErgebnis()))throw konflikt("Diese Nachricht wurde bereits an SMTP übergeben. Der archivierte Versand bleibt unverändert.");
+            if("VORBEREITET".equals(previous.getErgebnis()) && previous.getErstelltAm().isAfter(Instant.now().minusSeconds(300)))throw konflikt("Der Versand läuft möglicherweise noch. Bitte zuerst warten und den Postausgang prüfen.");
+            if(a!=null && a.originalWiederherstellen())throw konflikt("Bei einer Versandwiederholung kann nur der Mailtext geändert werden; die gespeicherte PDF bleibt erhalten.");
+        }else offen(e);
+        aktuell(buchung(b),e,snapshots(buchung(b),e));
         if(a==null || !Objects.equals(a.version(),e.getVersion()))throw konflikt("Entwurf wurde geändert. Bitte neu laden.");
         if(!e.isOhneMail())pruefeMail(a.betreff(),a.mailtext());if(!e.isOhneMail()){e.setBetreff(a.betreff().strip());e.setMailtext(normalisieren(a.mailtext()));}
         if(a.originalWiederherstellen() && e.getOriginalPdf()!=null){e.setPdf(e.getOriginalPdf().clone());e.setExternAm(null);e.setDateiname("Buchung_"+b+"_"+BuchungsnachrichtDaten.vorgang(e.getZiel())+".pdf");}

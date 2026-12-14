@@ -411,3 +411,13 @@ databaseChangeLog:
   - include:
       file: changes/20261206-01-iban-viererblocks.xml
       relativeToChangelogFile: true
+
+  - include:
+      file: changes/20261210-01-umsatzueberwachung.xml
+      relativeToChangelogFile: true
+
+  - include:
+      file: db/changelog/changes/20261210-02-verbrauchskosten-erlassen.xml
+
+  - include:
+      file: db/changelog/changes/20261214-01-performance-comparison.xml

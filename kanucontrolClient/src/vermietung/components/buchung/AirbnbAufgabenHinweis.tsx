@@ -1,3 +1,4 @@
+import { verschiebeAirbnbAufgaben } from "@/vermietung/utils/airbnbAufgabenAufschub";
 import { useEffect, useState } from "react";
 import { Alert, Box, Button, Stack, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
@@ -37,6 +38,7 @@ export default function AirbnbAufgabenHinweis({ buchung, editMode, onEdit }: { b
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
         <Button variant="contained" disabled={editMode || busy} onClick={onEdit}>Angaben ergänzen</Button>
         <Button variant="outlined" disabled={editMode || busy} onClick={() => void review()}>Daten und Beträge geprüft</Button>
+        <Button disabled={editMode || busy} onClick={() => { verschiebeAirbnbAufgaben(); navigate("/vermietung?uebersicht=1"); }}>Später bearbeiten</Button>
       </Stack>
       {editMode && <Typography variant="body2">Änderungen zuerst speichern, danach die Prüfung bestätigen.</Typography>}
     </Stack></Alert>}

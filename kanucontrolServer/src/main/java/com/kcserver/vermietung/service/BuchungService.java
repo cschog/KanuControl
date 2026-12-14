@@ -187,6 +187,7 @@ public class BuchungService {
         Buchung buchung = new Buchung();
         buchung.setMietjahr(dto.getMietjahr());
         buchung.setVerbrauchsarten(mietobjekt.getVerbrauchsarten());
+        buchung.setVerbrauchskostenErlassen(Boolean.TRUE.equals(dto.getVerbrauchskostenErlassen()));
         buchung.setKautionAktiv(mietobjekt.isKautionAktiv());
         buchung.setAnzahlungAktiv(mietobjekt.isAnzahlungAktiv());
 
@@ -291,6 +292,13 @@ public class BuchungService {
                         )
                 );
 
+        if (dto.getPositionen()!=null && dto.getPositionen().stream().anyMatch(p->p.getIndividuellerPreis()!=null)) {
+            if (Set.of(Buchungsstatus.STORNIERT,Buchungsstatus.ABGELEHNT).contains(buchung.getStatus()))
+                throw new IllegalArgumentException("Bei stornierten oder abgelehnten Buchungen können Mietpreise nicht geändert werden.");
+            if (dto.getAbrechnungRevision()==null || dto.getAbrechnungRevision()!=buchung.getAbrechnungRevision())
+                throw new IllegalArgumentException("Die Buchung wurde geändert. Bitte neu laden, bevor du den Mietpreis änderst.");
+        }
+
         if ((dto.getPufferVorStunden()!=null && dto.getPufferVorStunden()!=buchung.getPufferVorStunden())
                 || (dto.getPufferNachStunden()!=null && dto.getPufferNachStunden()!=buchung.getPufferNachStunden())) {
             if(dto.getAbrechnungRevision()==null || dto.getAbrechnungRevision()!=buchung.getAbrechnungRevision())
@@ -330,6 +338,13 @@ public class BuchungService {
             if(dto.getAbrechnungRevision()==null || dto.getAbrechnungRevision()!=buchung.getAbrechnungRevision())
                 throw new IllegalArgumentException("Buchung wurde geändert. Bitte neu laden.");
             entschaedigungPositionService.sync(buchung,dto.getEntschaedigungen());
+        }
+        if (dto.getVerbrauchskostenErlassen() != null && dto.getVerbrauchskostenErlassen() != buchung.isVerbrauchskostenErlassen()) {
+            if (Set.of(Buchungsstatus.ABGESCHLOSSEN, Buchungsstatus.STORNIERT, Buchungsstatus.ABGELEHNT).contains(buchung.getStatus()))
+                throw new IllegalArgumentException("Die Verbrauchskosten können bei abgeschlossenen, stornierten oder abgelehnten Buchungen nicht geändert werden.");
+            if (dto.getAbrechnungRevision() == null || dto.getAbrechnungRevision() != buchung.getAbrechnungRevision())
+                throw new IllegalArgumentException("Buchung wurde geändert. Bitte neu laden.");
+            buchung.setVerbrauchskostenErlassen(dto.getVerbrauchskostenErlassen());
         }
         buchung.setAbrechnungRevision(buchung.getAbrechnungRevision()+1);
 
@@ -803,6 +818,7 @@ public class BuchungService {
         dto.setMietjahr(buchung.getMietjahr());
         dto.setMietverhaeltnisId(buchung.getMietverhaeltnisId());
         dto.setVerbrauchsarten(buchung.getVerbrauchsarten());
+        dto.setVerbrauchskostenErlassen(buchung.isVerbrauchskostenErlassen());
         dto.setKautionAktiv(buchung.getKautionAktiv());
         dto.setAnzahlungAktiv(buchung.getAnzahlungAktiv());
         dto.setReservierungMailGesendetAm(buchung.getReservierungMailGesendetAm());
@@ -924,7 +940,7 @@ public class BuchungService {
 
 
         dto.setVerbrauchskosten(
-                (Zahlungsplan.ohneAbrechnung(buchung) ? java.util.stream.Stream.<BuchungVerbrauchskosten>empty() : buchungVerbrauchskostenRepository
+                (Zahlungsplan.ohneAbrechnung(buchung) || buchung.isVerbrauchskostenErlassen() ? java.util.stream.Stream.<BuchungVerbrauchskosten>empty() : buchungVerbrauchskostenRepository
                         .findByBuchungIdOrderByIdAsc(buchung.getId())
                         .stream())
                         .map(kosten -> new BuchungVerbrauchskostenDTO(
@@ -1350,6 +1366,10 @@ public class BuchungService {
                 );
             }
 
+            var individuell=position.getIndividuellerPreis();
+            if (individuell!=null && (individuell.signum()<0 || individuell.scale()>2 || individuell.precision()-individuell.scale()>8))
+                throw new IllegalArgumentException("Der individuelle Einzelpreis muss zwischen 0 und 99999999,99 Euro liegen und darf höchstens zwei Nachkommastellen haben.");
+
             Long mietbereichId = position.getMietbereichId();
 
             if (!gewuenschteMietbereichIds.add(mietbereichId)) {
@@ -1378,7 +1398,9 @@ public class BuchungService {
             if (zuordnung != null) {
                 zuordnung.setAnzahl(position.getAnzahl());
                 // Importierte/vereinbarte Preise bleiben standardmäßig erhalten.
-                if (dto.isMietpreiseNeuBerechnen()) {
+                if (individuell!=null) {
+                    zuordnung.setVereinbarterPreis(individuell.setScale(2));
+                } else if (dto.isMietpreiseNeuBerechnen()) {
                     Mietpreis katalogpreis = ermittleMietpreis(mietbereich, buchungsquelle, buchung.getMietjahr()==null ? dto.getMietpreisStichtag() : LocalDate.of(buchung.getMietjahr(),1,1));
                     zuordnung.setVereinbarterPreis(katalogpreis.getPreis());
                     zuordnung.setBerechnungsart(mietbereich.getBerechnungsart());
@@ -1387,7 +1409,7 @@ public class BuchungService {
             }
 
             // Neue Position: gültigen Preis ermitteln.
-            Mietpreis mietpreis = dto.isMietpreiseNeuBerechnen()
+            Mietpreis mietpreis = individuell!=null ? null : dto.isMietpreiseNeuBerechnen()
                     ? ermittleMietpreis(mietbereich, buchungsquelle, buchung.getMietjahr()==null ? dto.getMietpreisStichtag() : LocalDate.of(buchung.getMietjahr(),1,1))
                     : ermittleMietpreis(buchung, mietbereich, buchungsquelle);
 
@@ -1397,7 +1419,7 @@ public class BuchungService {
             zuordnung.setMietbereich(mietbereich);
             zuordnung.setAnzahl(position.getAnzahl());
 
-            zuordnung.setVereinbarterPreis(mietpreis.getPreis());
+            zuordnung.setVereinbarterPreis(individuell!=null ? individuell.setScale(2) : mietpreis.getPreis());
             zuordnung.setBerechnungsart(mietbereich.getBerechnungsart());
 
             buchung.getMietbereiche().add(zuordnung);

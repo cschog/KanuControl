@@ -1,0 +1,12 @@
+{
+  "TEST": {
+    "indexMatches": true,
+    "adminButtonAssetMatches": true,
+    "anonymousStatus": 401
+  },
+  "PROD": {
+    "indexMatches": true,
+    "adminButtonAssetMatches": true,
+    "anonymousStatus": 401
+  }
+}

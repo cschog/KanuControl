@@ -1,0 +1,774 @@
+{
+  "test": {
+    "createdAt": "2026-12-14T22:31:51.781972403Z",
+    "runId": "85987b35-2da5-4540-8cca-63dd01f53eba",
+    "cases": {
+      "TRANSPORT": {
+        "actionMs": 29.7,
+        "httpMs": 29.7,
+        "reloadMs": 0.0,
+        "responseJsonBytes": 0,
+        "backendMs": null,
+        "databaseMs": null
+      },
+      "AUTH": {
+        "actionMs": 34.1,
+        "httpMs": 34.1,
+        "reloadMs": 0.0,
+        "responseJsonBytes": 226,
+        "backendMs": 0.032,
+        "databaseMs": null
+      },
+      "READ": {
+        "actionMs": 35.6,
+        "httpMs": 35.6,
+        "reloadMs": 0.0,
+        "responseJsonBytes": 237,
+        "backendMs": 0.948,
+        "databaseMs": 0.211
+      },
+      "UNCHANGED": {
+        "actionMs": 143.4,
+        "httpMs": 54.3,
+        "reloadMs": 86.6,
+        "responseJsonBytes": 1550,
+        "backendMs": 13.755,
+        "databaseMs": 4.804
+      },
+      "NAME": {
+        "actionMs": 233.0,
+        "httpMs": 92.0,
+        "reloadMs": 145.9,
+        "responseJsonBytes": 1608,
+        "backendMs": 16.204,
+        "databaseMs": 5.463
+      },
+      "DRAFT": {
+        "actionMs": 133.2,
+        "httpMs": 53.0,
+        "reloadMs": 80.9,
+        "responseJsonBytes": 1598,
+        "backendMs": 14.658,
+        "databaseMs": 5.168
+      }
+    },
+    "requests": {
+      "TRANSPORT/TRANSPORT": {
+        "totalMs": 29.7,
+        "tokenMs": 0.0,
+        "ttfbMs": 28.1,
+        "server-total": null,
+        "jwt-decode": null,
+        "tenant-initialize": null,
+        "audit-register": null,
+        "mvc": null,
+        "connection-acquire": null,
+        "jdbc-execute": null,
+        "jdbc-commit": null,
+        "outside": null,
+        "statuses": {
+          "401": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "AUTH/AUTH": {
+        "totalMs": 34.0,
+        "tokenMs": 0.0,
+        "ttfbMs": 32.0,
+        "server-total": 4.401,
+        "jwt-decode": 0.346,
+        "tenant-initialize": 0.003,
+        "audit-register": 2.607,
+        "mvc": 0.483,
+        "connection-acquire": 0.008,
+        "jdbc-execute": 0.353,
+        "jdbc-commit": 1.114,
+        "outside": 29.752,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "READ/READ": {
+        "totalMs": 35.4,
+        "tokenMs": 0.0,
+        "ttfbMs": 33.5,
+        "server-total": 5.224,
+        "jwt-decode": 0.31,
+        "tenant-initialize": 0.003,
+        "audit-register": 2.602,
+        "mvc": 1.534,
+        "connection-acquire": 0.014,
+        "jdbc-execute": 0.477,
+        "jdbc-commit": 1.208,
+        "outside": 29.892,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "UNCHANGED/SAVE": {
+        "totalMs": 54.2,
+        "tokenMs": 0.0,
+        "ttfbMs": 50.6,
+        "server-total": 19.442,
+        "jwt-decode": 0.35,
+        "tenant-initialize": 0.004,
+        "audit-register": 2.647,
+        "mvc": 15.11,
+        "connection-acquire": 0.015,
+        "jdbc-execute": 5.158,
+        "jdbc-commit": 2.307,
+        "outside": 34.916,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "UNCHANGED/SCHEMA": {
+        "totalMs": 42.3,
+        "tokenMs": 0.0,
+        "ttfbMs": 37.8,
+        "server-total": 4.307,
+        "jwt-decode": 0.407,
+        "tenant-initialize": 0.003,
+        "audit-register": 2.616,
+        "mvc": 0.237,
+        "connection-acquire": 0.008,
+        "jdbc-execute": 0.418,
+        "jdbc-commit": 1.037,
+        "outside": 38.408,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "UNCHANGED/LIST": {
+        "totalMs": 44.2,
+        "tokenMs": 0.0,
+        "ttfbMs": 41.4,
+        "server-total": 10.839,
+        "jwt-decode": 0.355,
+        "tenant-initialize": 0.003,
+        "audit-register": 2.791,
+        "mvc": 6.321,
+        "connection-acquire": 0.015,
+        "jdbc-execute": 2.941,
+        "jdbc-commit": 1.185,
+        "outside": 32.427,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "UNCHANGED/ACTIVE": {
+        "totalMs": 44.3,
+        "tokenMs": 0.0,
+        "ttfbMs": 38.0,
+        "server-total": 7.95,
+        "jwt-decode": 0.338,
+        "tenant-initialize": 0.003,
+        "audit-register": 2.428,
+        "mvc": 4.201,
+        "connection-acquire": 0.014,
+        "jdbc-execute": 1.958,
+        "jdbc-commit": 1.158,
+        "outside": 36.145,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "NAME/SAVE": {
+        "totalMs": 91.8,
+        "tokenMs": 0.0,
+        "ttfbMs": 89.0,
+        "server-total": 26.296,
+        "jwt-decode": 0.313,
+        "tenant-initialize": 0.003,
+        "audit-register": 7.699,
+        "mvc": 17.231,
+        "connection-acquire": 0.014,
+        "jdbc-execute": 5.805,
+        "jdbc-commit": 7.306,
+        "outside": 65.404,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "NAME/SCHEMA": {
+        "totalMs": 70.1,
+        "tokenMs": 0.0,
+        "ttfbMs": 64.7,
+        "server-total": 9.122,
+        "jwt-decode": 0.316,
+        "tenant-initialize": 0.003,
+        "audit-register": 6.379,
+        "mvc": 0.246,
+        "connection-acquire": 0.007,
+        "jdbc-execute": 3.429,
+        "jdbc-commit": 1.057,
+        "outside": 60.978,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "NAME/LIST": {
+        "totalMs": 73.1,
+        "tokenMs": 0.0,
+        "ttfbMs": 69.0,
+        "server-total": 15.14,
+        "jwt-decode": 0.342,
+        "tenant-initialize": 0.003,
+        "audit-register": 7.56,
+        "mvc": 5.684,
+        "connection-acquire": 0.016,
+        "jdbc-execute": 2.443,
+        "jdbc-commit": 5.899,
+        "outside": 57.96,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "NAME/ACTIVE": {
+        "totalMs": 75.4,
+        "tokenMs": 0.0,
+        "ttfbMs": 71.5,
+        "server-total": 8.833,
+        "jwt-decode": 0.325,
+        "tenant-initialize": 0.003,
+        "audit-register": 3.134,
+        "mvc": 4.534,
+        "connection-acquire": 0.014,
+        "jdbc-execute": 2.134,
+        "jdbc-commit": 1.523,
+        "outside": 61.414,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "DRAFT/SAVE": {
+        "totalMs": 52.9,
+        "tokenMs": 0.0,
+        "ttfbMs": 49.1,
+        "server-total": 19.772,
+        "jwt-decode": 0.33,
+        "tenant-initialize": 0.003,
+        "audit-register": 2.362,
+        "mvc": 15.749,
+        "connection-acquire": 0.014,
+        "jdbc-execute": 5.462,
+        "jdbc-commit": 2.315,
+        "outside": 33.4,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "DRAFT/SCHEMA": {
+        "totalMs": 38.5,
+        "tokenMs": 0.0,
+        "ttfbMs": 34.3,
+        "server-total": 4.224,
+        "jwt-decode": 0.304,
+        "tenant-initialize": 0.003,
+        "audit-register": 3.06,
+        "mvc": 0.237,
+        "connection-acquire": 0.006,
+        "jdbc-execute": 1.141,
+        "jdbc-commit": 0.975,
+        "outside": 34.761,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "DRAFT/LIST": {
+        "totalMs": 41.8,
+        "tokenMs": 0.0,
+        "ttfbMs": 38.6,
+        "server-total": 10.178,
+        "jwt-decode": 0.409,
+        "tenant-initialize": 0.003,
+        "audit-register": 2.688,
+        "mvc": 5.524,
+        "connection-acquire": 0.016,
+        "jdbc-execute": 2.467,
+        "jdbc-commit": 1.162,
+        "outside": 31.788,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "DRAFT/ACTIVE": {
+        "totalMs": 41.7,
+        "tokenMs": 0.0,
+        "ttfbMs": 37.8,
+        "server-total": 7.982,
+        "jwt-decode": 0.29,
+        "tenant-initialize": 0.003,
+        "audit-register": 2.554,
+        "mvc": 4.216,
+        "connection-acquire": 0.014,
+        "jdbc-execute": 2.028,
+        "jdbc-commit": 1.238,
+        "outside": 33.614,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      }
+    }
+  },
+  "prod": {
+    "createdAt": "2026-12-14T22:31:26.910605105Z",
+    "runId": "e2b9ab99-5996-46e9-832d-b6fb6dbbcb5d",
+    "cases": {
+      "TRANSPORT": {
+        "actionMs": 36.2,
+        "httpMs": 36.2,
+        "reloadMs": 0.0,
+        "responseJsonBytes": 0,
+        "backendMs": null,
+        "databaseMs": null
+      },
+      "AUTH": {
+        "actionMs": 41.0,
+        "httpMs": 41.0,
+        "reloadMs": 0.0,
+        "responseJsonBytes": 226,
+        "backendMs": 0.031,
+        "databaseMs": null
+      },
+      "READ": {
+        "actionMs": 42.6,
+        "httpMs": 42.6,
+        "reloadMs": 0.0,
+        "responseJsonBytes": 237,
+        "backendMs": 1.784,
+        "databaseMs": 0.341
+      },
+      "UNCHANGED": {
+        "actionMs": 158.5,
+        "httpMs": 65.1,
+        "reloadMs": 93.1,
+        "responseJsonBytes": 1559,
+        "backendMs": 21.706,
+        "databaseMs": 9.114
+      },
+      "NAME": {
+        "actionMs": 172.1,
+        "httpMs": 76.1,
+        "reloadMs": 96.8,
+        "responseJsonBytes": 1604,
+        "backendMs": 20.59,
+        "databaseMs": 8.726
+      },
+      "DRAFT": {
+        "actionMs": 156.9,
+        "httpMs": 67.4,
+        "reloadMs": 90.3,
+        "responseJsonBytes": 1594,
+        "backendMs": 19.996,
+        "databaseMs": 8.424
+      }
+    },
+    "requests": {
+      "TRANSPORT/TRANSPORT": {
+        "totalMs": 36.2,
+        "tokenMs": 0.0,
+        "ttfbMs": 34.4,
+        "server-total": null,
+        "jwt-decode": null,
+        "tenant-initialize": null,
+        "audit-register": null,
+        "mvc": null,
+        "connection-acquire": null,
+        "jdbc-execute": null,
+        "jdbc-commit": null,
+        "outside": null,
+        "statuses": {
+          "401": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "AUTH/AUTH": {
+        "totalMs": 40.9,
+        "tokenMs": 0.0,
+        "ttfbMs": 37.7,
+        "server-total": 5.73,
+        "jwt-decode": 0.288,
+        "tenant-initialize": 0.004,
+        "audit-register": 4.129,
+        "mvc": 0.473,
+        "connection-acquire": 0.007,
+        "jdbc-execute": 0.55,
+        "jdbc-commit": 1.756,
+        "outside": 35.196,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "READ/READ": {
+        "totalMs": 42.5,
+        "tokenMs": 0.0,
+        "ttfbMs": 40.8,
+        "server-total": 8.396,
+        "jwt-decode": 0.324,
+        "tenant-initialize": 0.004,
+        "audit-register": 4.71,
+        "mvc": 2.473,
+        "connection-acquire": 0.013,
+        "jdbc-execute": 0.932,
+        "jdbc-commit": 2.012,
+        "outside": 33.942,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "UNCHANGED/SAVE": {
+        "totalMs": 64.9,
+        "tokenMs": 0.0,
+        "ttfbMs": 62.4,
+        "server-total": 28.908,
+        "jwt-decode": 0.284,
+        "tenant-initialize": 0.003,
+        "audit-register": 4.091,
+        "mvc": 23.451,
+        "connection-acquire": 0.015,
+        "jdbc-execute": 9.695,
+        "jdbc-commit": 3.48,
+        "outside": 34.733,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "UNCHANGED/SCHEMA": {
+        "totalMs": 42.8,
+        "tokenMs": 0.0,
+        "ttfbMs": 39.3,
+        "server-total": 5.649,
+        "jwt-decode": 0.41,
+        "tenant-initialize": 0.004,
+        "audit-register": 3.868,
+        "mvc": 0.215,
+        "connection-acquire": 0.007,
+        "jdbc-execute": 0.586,
+        "jdbc-commit": 1.567,
+        "outside": 36.33,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "UNCHANGED/LIST": {
+        "totalMs": 51.8,
+        "tokenMs": 0.0,
+        "ttfbMs": 47.8,
+        "server-total": 14.516,
+        "jwt-decode": 0.331,
+        "tenant-initialize": 0.003,
+        "audit-register": 4.116,
+        "mvc": 9.283,
+        "connection-acquire": 0.015,
+        "jdbc-execute": 4.681,
+        "jdbc-commit": 1.948,
+        "outside": 37.284,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "UNCHANGED/ACTIVE": {
+        "totalMs": 50.2,
+        "tokenMs": 0.0,
+        "ttfbMs": 47.3,
+        "server-total": 11.154,
+        "jwt-decode": 0.281,
+        "tenant-initialize": 0.003,
+        "audit-register": 4.577,
+        "mvc": 5.512,
+        "connection-acquire": 0.014,
+        "jdbc-execute": 2.935,
+        "jdbc-commit": 2.031,
+        "outside": 37.446,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "NAME/SAVE": {
+        "totalMs": 76.0,
+        "tokenMs": 0.0,
+        "ttfbMs": 72.8,
+        "server-total": 28.289,
+        "jwt-decode": 0.268,
+        "tenant-initialize": 0.003,
+        "audit-register": 4.534,
+        "mvc": 21.928,
+        "connection-acquire": 0.014,
+        "jdbc-execute": 9.437,
+        "jdbc-commit": 3.61,
+        "outside": 47.711,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "NAME/SCHEMA": {
+        "totalMs": 49.4,
+        "tokenMs": 0.0,
+        "ttfbMs": 43.0,
+        "server-total": 5.925,
+        "jwt-decode": 0.314,
+        "tenant-initialize": 0.003,
+        "audit-register": 4.394,
+        "mvc": 0.224,
+        "connection-acquire": 0.007,
+        "jdbc-execute": 1.336,
+        "jdbc-commit": 1.655,
+        "outside": 43.543,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "NAME/LIST": {
+        "totalMs": 58.2,
+        "tokenMs": 0.0,
+        "ttfbMs": 54.1,
+        "server-total": 14.318,
+        "jwt-decode": 0.279,
+        "tenant-initialize": 0.003,
+        "audit-register": 4.386,
+        "mvc": 8.556,
+        "connection-acquire": 0.014,
+        "jdbc-execute": 4.785,
+        "jdbc-commit": 2.114,
+        "outside": 38.441,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "NAME/ACTIVE": {
+        "totalMs": 52.6,
+        "tokenMs": 0.0,
+        "ttfbMs": 47.5,
+        "server-total": 11.069,
+        "jwt-decode": 0.26,
+        "tenant-initialize": 0.003,
+        "audit-register": 4.132,
+        "mvc": 5.624,
+        "connection-acquire": 0.012,
+        "jdbc-execute": 2.904,
+        "jdbc-commit": 1.968,
+        "outside": 39.551,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "DRAFT/SAVE": {
+        "totalMs": 67.2,
+        "tokenMs": 0.0,
+        "ttfbMs": 61.5,
+        "server-total": 26.452,
+        "jwt-decode": 0.282,
+        "tenant-initialize": 0.003,
+        "audit-register": 4.396,
+        "mvc": 20.997,
+        "connection-acquire": 0.013,
+        "jdbc-execute": 9.151,
+        "jdbc-commit": 3.483,
+        "outside": 39.086,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "DRAFT/SCHEMA": {
+        "totalMs": 42.2,
+        "tokenMs": 0.0,
+        "ttfbMs": 38.3,
+        "server-total": 6.018,
+        "jwt-decode": 0.267,
+        "tenant-initialize": 0.003,
+        "audit-register": 4.698,
+        "mvc": 0.259,
+        "connection-acquire": 0.007,
+        "jdbc-execute": 0.853,
+        "jdbc-commit": 1.564,
+        "outside": 35.182,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "DRAFT/LIST": {
+        "totalMs": 50.4,
+        "tokenMs": 0.0,
+        "ttfbMs": 47.5,
+        "server-total": 14.539,
+        "jwt-decode": 0.345,
+        "tenant-initialize": 0.003,
+        "audit-register": 4.173,
+        "mvc": 8.627,
+        "connection-acquire": 0.014,
+        "jdbc-execute": 4.346,
+        "jdbc-commit": 1.968,
+        "outside": 35.861,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      },
+      "DRAFT/ACTIVE": {
+        "totalMs": 47.1,
+        "tokenMs": 0.0,
+        "ttfbMs": 43.2,
+        "server-total": 11.195,
+        "jwt-decode": 0.261,
+        "tenant-initialize": 0.003,
+        "audit-register": 4.264,
+        "mvc": 5.619,
+        "connection-acquire": 0.013,
+        "jdbc-execute": 2.95,
+        "jdbc-commit": 2.171,
+        "outside": 36.228,
+        "statuses": {
+          "200": 7
+        },
+        "protocols": [
+          "h3"
+        ],
+        "cloudflare": 7,
+        "maxAttempts": 1
+      }
+    }
+  }
+}

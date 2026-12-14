@@ -1,5 +1,6 @@
 package com.kcserver.core.service.veranstaltung;
 
+import com.kcserver.core.diagnostics.SaveTrace;
 import com.kcserver.core.dto.veranstaltung.VeranstaltungCreateDTO;
 import com.kcserver.core.dto.veranstaltung.VeranstaltungDetailDTO;
 import com.kcserver.core.dto.veranstaltung.VeranstaltungFilterDTO;
@@ -502,7 +503,7 @@ public class VeranstaltungServiceImpl implements VeranstaltungService {
             Long id,
             VeranstaltungUpdateDTO dto) {
 
-        Veranstaltung v = veranstaltungRepository.findByIdWithRelations(id)
+        Veranstaltung v = SaveTrace.measure("event-load", () -> veranstaltungRepository.findByIdWithRelations(id))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, ErrorMessages.VERANSTALTUNG_NOT_FOUND
                 ));
@@ -517,7 +518,7 @@ public class VeranstaltungServiceImpl implements VeranstaltungService {
 
         // Null/ausgelassen lässt den gespeicherten Entwurf unverändert; Leerstring löscht.
         if (dto.getProgrammentwurfTitel() != null) v.setProgrammentwurfTitel(com.kcserver.kjfp.service.veranstaltung.Programmentwurf.titel(dto.getProgrammentwurfTitel()));
-        if (dto.getProgrammentwurfInhalt() != null) v.setProgrammentwurfInhalt(com.kcserver.kjfp.service.veranstaltung.Programmentwurf.inhalt(dto.getProgrammentwurfInhalt()));
+        if (dto.getProgrammentwurfInhalt() != null) v.setProgrammentwurfInhalt(SaveTrace.measure("draft-normalize", () -> com.kcserver.kjfp.service.veranstaltung.Programmentwurf.inhalt(dto.getProgrammentwurfInhalt())));
 
         if (dto.getTyp() != null) {
             v.setTyp(dto.getTyp());
@@ -548,7 +549,7 @@ public class VeranstaltungServiceImpl implements VeranstaltungService {
 
         if (dto.getVereinId() != null) {
 
-            Verein verein = vereinRepository.findById(dto.getVereinId()).filter(Verein::isKjfpVerein)
+            Verein verein = SaveTrace.measure("verein-load", () -> vereinRepository.findById(dto.getVereinId())).filter(Verein::isKjfpVerein)
                     .orElseThrow(() -> new ResponseStatusException(
                             HttpStatus.NOT_FOUND, ErrorMessages.VEREIN_NOT_FOUND
                     ));
@@ -561,52 +562,54 @@ public class VeranstaltungServiceImpl implements VeranstaltungService {
    ========================= */
 
         if (dto.getLeiterId() != null) {
+            try (var timing = SaveTrace.span("leiter-processing")) {
 
-            Person leiter = personRepository.findById(dto.getLeiterId())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
-                            ErrorMessages.PERSON_NOT_FOUND
-                    ));
+                Person leiter = SaveTrace.measure("leiter-person-load", () -> personRepository.findById(dto.getLeiterId()))
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                ErrorMessages.PERSON_NOT_FOUND
+                        ));
 
-            if (!leiter.isAktiv()) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST,
-                        ErrorMessages.VERANSTALTUNGSLEITER_INAKTIV
-                );
+                if (!leiter.isAktiv()) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            ErrorMessages.VERANSTALTUNGSLEITER_INAKTIV
+                    );
+                }
+
+                if (v.isKjfpAktiv()) kjfpRegeln.validateLeiterAge(leiter);
+
+                // Alten Leiter entfernen
+                teilnehmerRepository
+                        .findByVeranstaltungAndRolle(v, TeilnehmerRolle.LEITER)
+                        .ifPresent(alterLeiter -> {
+
+                            if (!alterLeiter.getPerson().getId().equals(leiter.getId())) {
+                                alterLeiter.setRolle(null);
+                                teilnehmerRepository.save(alterLeiter);
+                            }
+                        });
+
+                // Neuen Leiter als Teilnehmer suchen oder anlegen
+                Teilnehmer neuerLeiter =
+                        teilnehmerRepository
+                                .findByVeranstaltungAndPerson(v, leiter)
+                                .orElseGet(() -> {
+
+                                    Teilnehmer t = new Teilnehmer();
+                                    t.setVeranstaltung(v);
+                                    t.setPerson(leiter);
+                                    return t;
+                                });
+
+                neuerLeiter.setRolle(TeilnehmerRolle.LEITER);
+                neuerLeiter.setKjfpZugeordnet(v.isKjfpAktiv());
+
+                teilnehmerRepository.save(neuerLeiter);
+
+                // Veranstaltung ebenfalls aktualisieren
+                v.setLeiter(leiter);
             }
-
-            if (v.isKjfpAktiv()) kjfpRegeln.validateLeiterAge(leiter);
-
-            // Alten Leiter entfernen
-            teilnehmerRepository
-                    .findByVeranstaltungAndRolle(v, TeilnehmerRolle.LEITER)
-                    .ifPresent(alterLeiter -> {
-
-                        if (!alterLeiter.getPerson().getId().equals(leiter.getId())) {
-                            alterLeiter.setRolle(null);
-                            teilnehmerRepository.save(alterLeiter);
-                        }
-                    });
-
-            // Neuen Leiter als Teilnehmer suchen oder anlegen
-            Teilnehmer neuerLeiter =
-                    teilnehmerRepository
-                            .findByVeranstaltungAndPerson(v, leiter)
-                            .orElseGet(() -> {
-
-                                Teilnehmer t = new Teilnehmer();
-                                t.setVeranstaltung(v);
-                                t.setPerson(leiter);
-                                return t;
-                            });
-
-            neuerLeiter.setRolle(TeilnehmerRolle.LEITER);
-            neuerLeiter.setKjfpZugeordnet(v.isKjfpAktiv());
-
-            teilnehmerRepository.save(neuerLeiter);
-
-            // Veranstaltung ebenfalls aktualisieren
-            v.setLeiter(leiter);
         }
 
         /* =========================
@@ -618,10 +621,10 @@ public class VeranstaltungServiceImpl implements VeranstaltungService {
         v.setOrt(dto.getOrt());
 
         v.setUnterkunftsart(
-                getUnterkunftsart(dto.getUnterkunftsartId()));
+                SaveTrace.measure("unterkunft-load", () -> getUnterkunftsart(dto.getUnterkunftsartId())));
 
         v.setVerpflegungsmodell(
-                getVerpflegungsmodell(dto.getVerpflegungsmodellId()));
+                SaveTrace.measure("verpflegung-load", () -> getVerpflegungsmodell(dto.getVerpflegungsmodellId())));
 
 /* =========================
    GEBÜHREN
@@ -638,8 +641,7 @@ public class VeranstaltungServiceImpl implements VeranstaltungService {
         if (dto.getBeitragsstrukturId() != null) {
 
             Beitragsstruktur struktur =
-                    beitragsstrukturRepository
-                            .findLockedById(dto.getBeitragsstrukturId())
+                    SaveTrace.measure("beitragsstruktur-load", () -> beitragsstrukturRepository.findLockedById(dto.getBeitragsstrukturId()))
                             .orElseThrow(() ->
                                     new EntityNotFoundException(
                                             "Beitragsstruktur nicht gefunden"
@@ -679,7 +681,7 @@ public class VeranstaltungServiceImpl implements VeranstaltungService {
             v.setScope(dto.getScope());
         }
 
-        List<String> warnings = kjfpRegeln.savedKjfpWarnings(v);
+        List<String> warnings = SaveTrace.measure("kjfp-warnings", () -> kjfpRegeln.savedKjfpWarnings(v));
 
         if (v.isKjfpAktiv()) {
             if (v.getTyp() == null || v.getLeiter() == null || v.getBeginnZeit() == null || v.getEndeZeit() == null) {
@@ -688,12 +690,12 @@ public class VeranstaltungServiceImpl implements VeranstaltungService {
             kjfpRegeln.validateLeiterAge(v.getLeiter());
         }
 
-        Veranstaltung saved = veranstaltungRepository.save(v);
+        Veranstaltung saved = SaveTrace.measure("event-save-before-commit", () -> veranstaltungRepository.save(v));
 
-        if (saved.isKjfpAktiv()) finanzGruppeService.getOrCreateVereinsFinanzGruppe(saved);
+        if (saved.isKjfpAktiv()) SaveTrace.measure("finanzgruppe", () -> finanzGruppeService.getOrCreateVereinsFinanzGruppe(saved));
 
         VeranstaltungDetailDTO dtoResult =
-                veranstaltungMapper.toDetailDTO(saved);
+                SaveTrace.measure("dto-map", () -> veranstaltungMapper.toDetailDTO(saved));
 
         return new ApiResponse<>(dtoResult, warnings);
     }

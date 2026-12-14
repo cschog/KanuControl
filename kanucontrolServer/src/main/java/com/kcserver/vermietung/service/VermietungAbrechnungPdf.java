@@ -19,7 +19,7 @@ public final class VermietungAbrechnungPdf {
     l.line(r.mietobjekt()+" | "+r.mieter(),12);l.line((r.anreise()==null?"":r.anreise().format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")))+" bis "+(r.unbefristet()?"unbefristet":r.abreise()==null?"":r.abreise().format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy")))+" | "+r.buchungsquelle(),10);
     l.line("Mietkosten",14);for(var p:r.mietkosten())l.line(p.bezeichnung()+": "+p.anzahl()+" x "+p.abrechnungseinheiten()+" Einheit(en) x "+money(p.einzelpreis())+" = "+money(p.gesamtbetrag()),10);
     if(r.mietrabatt().signum()>0)l.line("Mietrabatt: -"+money(r.mietrabatt()),11);
-    l.line("Miete gesamt: "+money(r.mieteSoll()),12);l.line("Verbrauchskosten: "+money(r.verbrauchSoll()),12);
+    l.line("Miete gesamt: "+money(r.mieteSoll()),12);if(r.verbrauchSoll().signum()!=0)l.line("Verbrauchskosten: "+money(r.verbrauchSoll()),12);
     if(!r.entschaedigungen().isEmpty()){
      l.line("Entschädigung",14);l.header();
      for(var p:r.entschaedigungen())l.row(new String[]{p.anzahl().toPlainString(),p.bezeichnung(),p.anlass().name().equals("VERLUST")?"Verlust":"Beschädigung",money(p.einzelpreis()),money(p.gesamtbetrag())},true);

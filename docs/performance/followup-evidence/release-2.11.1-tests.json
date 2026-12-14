@@ -1,0 +1,80 @@
+{
+  "version": "2.11.1",
+  "suites": 259,
+  "backend": {
+    "tests": 1879,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 33
+  },
+  "passed": 1846,
+  "initialRunError": "AbrechnungAbschlussLayoutTest used a missing hardcoded temporary directory. Replaced with JUnit TempDir; both affected tests rerun successfully. Remaining results retained from complete suite.",
+  "backendJarSha256": "8dca975a19dbc1feee562f34b8080a7463a4b66f15801163e35f9cda4967bc27",
+  "frontendBuilds": [
+    "test",
+    "production"
+  ],
+  "browserSuites": {
+    "kjfpAdmin": 12,
+    "rental": 7
+  },
+  "verbrauchspreiseTests": 6,
+  "workerCases": 41,
+  "skippedReasons": [
+    {
+      "suite": "com.kcserver.vermietung.service.WorkflowMigrationPostgresTest",
+      "skipped": 1,
+      "reason": "Environment variable [KC_WORKFLOW_TEST_PG] does not exist"
+    },
+    {
+      "suite": "com.kcserver.vermietung.service.ZentraleBankverbindungenMigrationPostgresTest",
+      "skipped": 1,
+      "reason": "Environment variable [KC_FLEXIBLE_TEST_PG] does not exist"
+    },
+    {
+      "suite": "com.kcserver.vermietung.service.VorlagenPaketPostgresTest",
+      "skipped": 4,
+      "reason": "Environment variable [KC_PAKET_TEST_PG] does not exist"
+    },
+    {
+      "suite": "com.kcserver.core.tenancy.TenantBoundaryPostgresTest",
+      "skipped": 8,
+      "reason": "Environment variable [KC_TENANT_TEST_JDBC] does not exist"
+    },
+    {
+      "suite": "com.kcserver.vermietung.service.FlexibleVermietungMigrationPostgresTest",
+      "skipped": 1,
+      "reason": "Environment variable [KC_FLEXIBLE_TEST_PG] does not exist"
+    },
+    {
+      "suite": "com.kcserver.kjfp.usecase.VeranstaltungSaveMeasurementTest",
+      "skipped": 1,
+      "reason": "System property [kc.perf.local] does not exist"
+    },
+    {
+      "suite": "com.kcserver.vermietung.service.BuchungsdokumentMigrationTest",
+      "skipped": 2,
+      "reason": "Environment variable [KC_DOCUMENT_TEST_JDBC] does not exist"
+    },
+    {
+      "suite": "com.kcserver.vermietung.zaehlerimport.MeterImportPostgresTest",
+      "skipped": 6,
+      "reason": "Environment variable [KC_IMPORT_TEST_JDBC] does not exist"
+    },
+    {
+      "suite": "com.kcserver.belegnummer.BelegnummerIntegrationTest",
+      "skipped": 5,
+      "reason": "Environment variable [KC_BELEG_TEST_URL] does not exist"
+    },
+    {
+      "suite": "com.kcserver.vermietung.service.JahresabrechnungMigrationPostgresTest",
+      "skipped": 1,
+      "reason": "Environment variable [KC_WORKFLOW_TEST_PG] does not exist"
+    },
+    {
+      "suite": "com.kcserver.vermietung.service.WorkflowTransaktionPostgresTest",
+      "skipped": 3,
+      "reason": "Environment variable [KC_WORKFLOW_TEST_PG] does not exist"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "TEST": {
+    "addresses": [
+      "192.168.100.34",
+      "2606:4700:3030::6815:4e3c",
+      "2606:4700:3037::ac43:d939"
+    ],
+    "samples": [
+      {
+        "warmup": true,
+        "status": 401,
+        "totalMs": 40.918,
+        "server": "nginx",
+        "cloudflareHeader": false
+      },
+      {
+        "warmup": false,
+        "status": 401,
+        "totalMs": 6.394,
+        "server": "nginx",
+        "cloudflareHeader": false
+      },
+      {
+        "warmup": false,
+        "status": 401,
+        "totalMs": 7.696,
+        "server": "nginx",
+        "cloudflareHeader": false
+      },
+      {
+        "warmup": false,
+        "status": 401,
+        "totalMs": 7.089,
+        "server": "nginx",
+        "cloudflareHeader": false
+      },
+      {
+        "warmup": false,
+        "status": 401,
+        "totalMs": 6.879,
+        "server": "nginx",
+        "cloudflareHeader": false
+      },
+      {
+        "warmup": false,
+        "status": 401,
+        "totalMs": 13.416,
+        "server": "nginx",
+        "cloudflareHeader": false
+      }
+    ],
+    "persistentMedianMs": 7.089
+  },
+  "PROD": {
+    "addresses": [
+      "192.168.100.34",
+      "2606:4700:3030::6815:4e3c",
+      "2606:4700:3037::ac43:d939"
+    ],
+    "samples": [
+      {
+        "warmup": true,
+        "status": 401,
+        "totalMs": 27.184,
+        "server": "nginx",
+        "cloudflareHeader": false
+      },
+      {
+        "warmup": false,
+        "status": 401,
+        "totalMs": 7.074,
+        "server": "nginx",
+        "cloudflareHeader": false
+      },
+      {
+        "warmup": false,
+        "status": 401,
+        "totalMs": 5.767,
+        "server": "nginx",
+        "cloudflareHeader": false
+      },
+      {
+        "warmup": false,
+        "status": 401,
+        "totalMs": 8.916,
+        "server": "nginx",
+        "cloudflareHeader": false
+      },
+      {
+        "warmup": false,
+        "status": 401,
+        "totalMs": 7.973,
+        "server": "nginx",
+        "cloudflareHeader": false
+      },
+      {
+        "warmup": false,
+        "status": 401,
+        "totalMs": 5.613,
+        "server": "nginx",
+        "cloudflareHeader": false
+      }
+    ],
+    "persistentMedianMs": 7.074
+  }
+}

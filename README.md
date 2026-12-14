@@ -2,9 +2,9 @@
 
 Webbasierte Vereins-, Veranstaltungs- und Vermietungsverwaltung für Kanuvereine und Kanuverbände.
 
-**Client und Server:** 2.8.0 · **Versionsstand:** 2. Dezember 2026
+**Client und Server:** 2.11.1 · **Versionsstand:** 14. Dezember 2026
 
-Release 2.8.0 ergänzt Airbnb-Import, offene Buchungsaufgaben und Mieter-Schnellanlage sowie den JSON-Mitgliederimport und die überarbeiteten Backup- und Deployment-Werkzeuge. Ein Push oder Git-Tag aktualisiert keine laufende Installation.
+Release 2.11.1 bündelt den vollständigen Arbeitsstand einschließlich des auf PROD veröffentlichten Wartungsworkers: Der Wartungsstatus wird nur beim vollständigen HTML-Seitenaufruf geprüft; API-Aufrufe und nachgeladene Dateien werden sofort weitergeleitet. Die gemessenen PROD-Speichervorgänge waren danach in den Vergleichsläufen 36–50 % schneller. Der Stand erweitert den automatischen Performancevergleich um Transport-, Anmelde-, Filter- und einzelne Reloadphasen mit sieben Messungen je Fall. Historische Detailanzeigen und unabhängige Vergleichsauswahl sind enthalten. Der ADMIN-Performancevergleich, die dedizierte EKC-Testkopie und der Schutz des Programmentwurfs bei Teiländerungen sind enthalten. Die bisherigen Versionen ergänzen individuelle Einzelpreise je Buchung und bearbeitbare Mailtexte auch vor fehlgeschlagenen Versandwiederholungen. Der Funktionsumfang umfasst die mandantenweite Umsatzampel nach Zahlungsjahr, nachvollziehbare Einnahmenplanung und konfigurierbare Warnmails. Offene Airbnb-Aufgaben lassen sich bis zum nächsten KC-Start verschieben. Ein Push oder Git-Tag aktualisiert keine laufende Installation.
 
 Versionsschema und gemeinsames Hochzählen: [docs/Versionierung.md](docs/Versionierung.md).
 
@@ -191,7 +191,7 @@ Die Datenschutzseite enthält auch die im Code erkennbaren Verbindungen zum Anme
 
 KanuControl wird unter der [Apache License 2.0](LICENSE) bereitgestellt. Copyright-, Herkunfts- und Drittanbieterhinweise stehen in [NOTICE.md](NOTICE.md).
 
-Die Lizenzversion **2.0** ist unabhängig von der Softwareversion **2.8.0**. Für Produktname, Logo und Icon gelten die [Markenhinweise](TRADEMARK.md), einschließlich der dort erläuterten Herkunftsnennung. Drittanbieterkomponenten behalten ihre jeweiligen Lizenzen.
+Die Lizenzversion **2.0** ist unabhängig von der Softwareversion **2.11.1**. Für Produktname, Logo und Icon gelten die [Markenhinweise](TRADEMARK.md), einschließlich der dort erläuterten Herkunftsnennung. Drittanbieterkomponenten behalten ihre jeweiligen Lizenzen.
 
 Copyright © 2026 Chris Schog.
 

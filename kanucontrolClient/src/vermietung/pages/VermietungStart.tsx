@@ -1,6 +1,8 @@
+import { airbnbAufgabenVerschoben, verschiebeAirbnbAufgaben } from "@/vermietung/utils/airbnbAufgabenAufschub";
+import UmsatzAmpel from "@/vermietung/components/UmsatzAmpel";
 // src/vermietung/pages/VermietungStart.tsx
-import { Alert, Box, Button, CircularProgress, Grid } from "@mui/material";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Typography } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getAirbnbAufgaben, airbnbAufgabeUrl, type AirbnbAufgabe } from "@/vermietung/api/airbnbImportApi";
 
@@ -9,34 +11,47 @@ import { moduleTypeMap } from "@/core/theme/moduleMap";
 
 const VermietungStart = () => {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const overview = params.get("uebersicht") === "1";
-  const [checking, setChecking] = useState(!overview);
+  const [checking, setChecking] = useState(true);
+  const [aufforderung, setAufforderung] = useState(false);
   const [tasks, setTasks] = useState<AirbnbAufgabe[]>([]);
   const [error, setError] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    setChecking(!overview); setError(false);
+    setChecking(true); setError(false);
     getAirbnbAufgaben().then(items => {
       if (cancelled) return;
       setTasks(items);
-      // Bei einem nicht importierbaren Ereignis gibt es noch keine Buchung zum Öffnen.
-      const firstBooking = items.find(task => task.buchungId !== null);
-      if (!overview && firstBooking) navigate(airbnbAufgabeUrl(firstBooking), { replace: true });
+      setAufforderung(items.length > 0 && !airbnbAufgabenVerschoben());
     }).catch(() => { if (!cancelled) setError(true); })
       .finally(() => { if (!cancelled) setChecking(false); });
     return () => { cancelled = true; };
-  }, [navigate, overview]);
+  }, []);
+
+  const verschieben = () => { verschiebeAirbnbAufgaben(); setAufforderung(false); };
+  const zuerstBearbeiten = tasks.find(task => task.buchungId !== null) ?? tasks[0];
 
   if (checking) return <Box sx={{ p: 3 }}><CircularProgress aria-label="Offene Airbnb-Buchungen werden geprüft" /></Box>;
 
   return (
     <Box sx={{ p: 3 }}>
+      <Dialog open={aufforderung} onClose={verschieben} fullWidth maxWidth="sm" aria-labelledby="airbnb-aufforderung">
+        <DialogTitle id="airbnb-aufforderung">Offene Airbnb-Buchungen prüfen</DialogTitle>
+        <DialogContent>
+          <Typography sx={{ mb: 2 }}>Bei {tasks.length === 1 ? "einer Airbnb-Buchung fehlen noch Angaben oder die Prüfung der Beträge" : `${tasks.length} Airbnb-Buchungen sind noch Angaben oder Beträge zu prüfen`}.</Typography>
+          {zuerstBearbeiten && <Alert severity="warning">{zuerstBearbeiten.gast}: {zuerstBearbeiten.gruende.join(" ")}</Alert>}
+          <Typography sx={{ mt: 2 }}>Du kannst die Bearbeitung verschieben und die Vermietung weiter nutzen. Die Aufgaben bleiben offen. Beim nächsten Start von KC erscheint diese Aufforderung erneut.</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={verschieben}>Später bearbeiten</Button>
+          <Button variant="contained" onClick={() => { if (zuerstBearbeiten) { setAufforderung(false); navigate(airbnbAufgabeUrl(zuerstBearbeiten)); } }}>Jetzt bearbeiten</Button>
+        </DialogActions>
+      </Dialog>
       {error && <Alert severity="warning" sx={{ mb: 2 }}>Offene Airbnb-Aufgaben konnten nicht geladen werden. Die Vermietung bleibt verfügbar.</Alert>}
       {tasks.map(task => <Alert key={`${task.objektId}-${task.uid}`} severity="warning" sx={{ mb: 2 }}
         action={<Button onClick={() => navigate(airbnbAufgabeUrl(task))}>{task.buchungId ? "Buchung öffnen" : "Import prüfen"}</Button>}>
         {task.gast}: {task.gruende.join(" ")}
       </Alert>)}
+      <UmsatzAmpel />
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <ModuleButton label="Veranstalter" moduleType={moduleTypeMap.mieter} onClick={() => navigate("/vermietung/veranstalter")} />

@@ -10,7 +10,13 @@ const ActiveSessionsPage = lazy(() => import("@/core/components/admin/audit/Acti
 const AuditHistoryPage = lazy(() => import("@/core/components/admin/audit/AuditHistoryPage"));
 const AuditPage = lazy(() => import("@/core/components/admin/audit/AuditPage"));
 
+const UmsatzEinstellungenPage = lazy(() => import("@/vermietung/pages/UmsatzEinstellungenPage"));
+
+const PerformanceComparisonPage = lazy(() => import("@/core/components/admin/performance/PerformanceComparisonPage"));
+
 const AdminRoutes: RouteObject[] = [
+  { path: "/admin/performance", element: <PerformanceComparisonPage /> },
+  { path: "/admin/umsatz-vermietung", element: <UmsatzEinstellungenPage /> },
   {
     path: "/admin",
     element: <AdminPage />,

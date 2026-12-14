@@ -1,3 +1,181 @@
+# Was ist neu? – KanuControl 2.11.1
+
+**Release: 14. Dezember 2026 · Client und Server: 2.11.1**
+
+- **Schnellerer PROD-Zugriff:** Der Cloudflare-Wartungsworker prüft den Status beim vollständigen Öffnen oder Neuladen einer KC-Seite. Speichern, API-Aufrufe, interne Navigation und nachgeladene Dateien warten nicht mehr auf die externe Statusdatei. Offene Sitzungen erkennen neu eingeschaltete Wartung erst beim nächsten vollständigen Dokumentladen. Die Wartungsseite bleibt erhalten.
+- **Gemessene Verbesserung:** In den dokumentierten PROD-Vergleichsläufen sank die gesamte Speicherdauer je Fall um 36–50 %. Dies sind konkrete Messwerte dieser Läufe, keine garantierte Dauereinsparung.
+- **Programmentwurf erhalten:** Änderungen anderer Veranstaltungsfelder löschen den KJFP-Programmentwurf nicht. Ausgelassen/null lässt jedes Entwurfsfeld unverändert; Leerstring löscht ausdrücklich; Text ersetzt das Feld.
+- **ADMIN-Performancevergleich:** Reproduzierbare gespeicherte Messläufe mit sieben Messungen pro Fall, historischen Detailspalten und Vergleich zwischen Umgebungen. Optional echte Schreibfälle ausschließlich an der markierten, inaktiven EKC-Testkopie. HTTP-, Anmelde-, Tenant-, Audit-, SQL-, Commit- und einzelne Reloadphasen werden getrennt erfasst.
+- **Gesamter offener Arbeitsstand enthalten:** Umsatzüberwachung und Jahresprognose, Einnahmenplanung und Warnungen, flexible Vermietungsauswahl und Stammdaten-Nachladen, individuelle Mietpreise, bearbeitbare Versandtexte und die dokumentierten Korrekturen aus 2.9.x–2.11.0.
+
+Die Worker-Version **88e9bf7b** ist separat auf PROD veröffentlicht; Backend und Frontend laufen dort derzeit weiterhin mit **2.11.0**. Dieses Git-Release stellt keine laufende Installation neu bereit. Der Gesamtstand gegenüber dem letzten Git-Release 2.8.0 enthält auch die bereits dokumentierten additiven Tenant-Migrationen für Umsatzüberwachung, erlassene Verbrauchskosten und die Performancehistorie; 2.11.1 selbst fügt keine weitere Migration hinzu. Client und Server bei einer späteren Bereitstellung gemeinsam aktualisieren.
+
+---
+
+# Was ist neu? – KanuControl 2.11.0
+
+**Entwicklungsstand: 14. Dezember 2026 · Client und Server: 2.11.0**
+
+- **Erweiterter Performancevergleich:** Transport ohne Anmeldung (erwartete HTTP 401), authentifizierter Basisaufruf und Datenbank-Lesetest werden getrennt geprüft. Optional folgen die drei echten Schreibfälle an der markierten Testkopie. Je Fall werden ein Aufwärmlauf und sieben Messungen ausgeführt.
+- **Vollständiger Anfrageweg:** Unter „HTTP- und Serverphasen“ stehen Tokenwartezeit, gesamte Serverzeit, JWT-Prüfung, Tenant-Initialisierung, Audit, MVC, JDBC/Commit und jeder einzelne Folge-GET. Protokoll und Cloudflare-Antwortheader helfen beim Vergleich des tatsächlichen Browserzugriffs.
+- **Gespeicherte Einzelphasen:** Neue Läufe speichern die zusätzlichen Werte im Format V2. Bestehende V1-Läufe bleiben lesbar und vollständig in ihren vorhandenen Detailspalten sichtbar. Nicht gemessene Werte bleiben leer.
+
+Keine neue Datenbankmigration. Die Berechtigungsprüfung bleibt unverändert; die Transportprobe umgeht keine Anmeldung. Schreibtests bleiben auf die markierte, inaktive EKC-Testkopie begrenzt.
+
+---
+
+# Was ist neu? – KanuControl 2.10.1
+
+**Entwicklungsstand: 14. Dezember 2026 · Client und Server: 2.10.1**
+
+- **Historische Performancewerte vollständig anzeigen:** „Messlauf anzeigen“ füllt alle vorhandenen Detailspalten einschließlich HTTP, Backend, Reloads, Datenbank, SQL-Anzahl und Commit. Gespeicherte Messungen müssen nicht wiederholt werden.
+- **Getrennte Vergleichsauswahl:** Mit „Mit Messlauf vergleichen“ lässt sich unabhängig ein zweiter gespeicherter Lauf wählen. Importierte Dateien bleiben als Vergleich verfügbar. Auch historische Ergebnisse lassen sich direkt wieder herunterladen.
+- **Messgrenzen sichtbar:** Die Oberfläche erläutert, dass die Backend-Spalte den Test-Service misst; vorgeschaltete Filter gehören nicht zu diesem Abschnitt. HTTP minus Backend ist keine reine Netzwerkzeit.
+
+Keine neue Datenbankmigration und keine Änderung des Speicherablaufs. Freischaltungen für die markierte Testkopie bleiben in DEV, TEST und PROD erhalten.
+
+---
+
+# Was ist neu? – KanuControl 2.10.0
+
+**Entwicklungsstand: 14. Dezember 2026 · Client und Server: 2.10.0**
+
+- **Performance-Vergleich im ADMIN-Modul:** Wiederholbarer Kurztest mit Lesetest und optional echten KJFP-Speicherfällen. Der Ablauf startet nach ausdrücklicher Auswahl selbständig mit festen Ausgangswerten, Aufwärmung und drei Messungen je Fall.
+- **Gespeicherte Messhistorie:** Ergebnisse und Teilmessungen werden je Mandant und Umgebung gespeichert. Frühere Läufe lassen sich vergleichen; Export und Import ermöglichen Vergleiche zwischen DEV, TEST und PROD.
+- **Eigene EKC-Testkopie:** Eine inaktive, markierte Kopie von Ardeche 2026 kann für Schreibtests eingerichtet werden. Die bisher aktive Veranstaltung bleibt aktiv. Zahlungen und Abrechnungen werden nicht kopiert.
+- **Programmentwurf erhalten:** Änderungen am Namen oder anderen Feldern löschen einen ausgelassenen Programmentwurf nicht mehr. Ausgelassen/null erhält den Wert; ausdrückliches Leeren entfernt ihn.
+- **Gezielte Messlogs:** Optional aktivierbare, begrenzte Backend-Messung mit SQL-Fingerabdrücken und Commitzeiten, ohne SQL-Texte oder Bindwerte. DEV, TEST und PROD aktivieren die Diagnose und die auf die Testkopie begrenzten ADMIN-Schreibtests. Die PROD-Freischaltung wurde ausdrücklich freigegeben.
+
+Eine Tenant-Migration legt ausschließlich die neue Ergebnistabelle an. Die Testkopie entsteht erst durch den Einrichtungsaufruf. Der tatsächliche Bereitstellungsstand wird getrennt dokumentiert.
+
+---
+
+# Was ist neu? – KanuControl 2.9.9
+
+**Entwicklungsstand: 11. Dezember 2026 · Client und Server: 2.9.9**
+
+- **Individuelle Mietpreise:** Bei jeder Mietposition lässt sich der Einzelpreis vor Rabatt direkt in der Buchung ändern. Menge und Berechnungsart (z. B. Tag/Übernachtung, Buchung oder Jahr) bleiben maßgeblich. Der vereinbarte Preis wird als Buchungspreis gespeichert und beim normalen Speichern beibehalten; Katalogpreise und andere Buchungen bleiben unverändert. Neue Positionen können mit individuellem Preis auch ohne Katalogpreis angelegt werden. Die bewusste Katalog-Neuberechnung verwirft nicht gespeicherte Preisüberschreibungen.
+- **Mailtext vor jedem Mieter-Versand:** Betreff und Mailtext lassen sich im Nachrichtendialog für Reservierung, Bestätigung, Ablehnung, Stornierung und Abschluss bearbeiten. Änderungen gelten nur für diesen Versand und müssen vor dem Senden übernommen und neu geprüft werden. Auch vor der Wiederholung eines fehlgeschlagenen Versands ist die Textbearbeitung möglich; alte Archivnachrichten und der gespeicherte PDF-Anhang bleiben unverändert. Bereits von SMTP bestätigte Nachrichten bleiben unveränderlich.
+
+Keine neue Datenbankmigration. Kein Deployment ausgeführt.
+
+---
+
+# Was ist neu? – KanuControl 2.9.8
+
+**Entwicklungsstand: 11. Dezember 2026 · Client und Server: 2.9.8**
+
+- **Anzahlungen für Folgejahre richtig zuordnen:** Offene Anzahlungen werden frühestens im Mietjahr erwartet. Ein früheres Erfassungs-, Reservierungs- oder Planungsdatum erhöht die Prognose des Vorjahrs nicht. Nur tatsächlich verbuchte Eingänge mit erreichtem Zahlungsdatum zählen dort; der bezahlte Anteil wird im Folgejahr nicht erneut erwartet.
+- **Vordatierte Anzahlungen:** Liegt das Zahlungsdatum noch in der Zukunft und vor dem Mietjahr, bleibt der Betrag bis zum Zahlungsdatum in der Prognose des Mietjahrs.
+
+Keine neue Datenbankmigration. Kein Deployment ausgeführt.
+
+---
+
+# Was ist neu? – KanuControl 2.9.7
+
+**Entwicklungsstand: 10. Dezember 2026 · Client und Server: 2.9.7**
+
+- **Erwartete Einnahmen direkt öffnen:** Ein Klick auf „Zusätzlich erwartet“ in der Umsatzampel oder Umsatzüberwachung öffnet die zugehörigen Einzelpositionen des gewählten Zahlungsjahres. Bereits vereinnahmte Zahlungen werden ausgeblendet; Buchungen lassen sich direkt öffnen. Weitere erwartete Einnahmen bleiben enthalten, damit die Positionen zum angezeigten Gesamtbetrag passen.
+- **Filter wechseln:** „Alle Einnahmen“ zeigt wieder sämtliche Positionen. Der Filter bleibt beim Jahreswechsel erhalten und ist über die URL teilbar.
+
+- **Zahlungseingang aufteilen:** Eingänge bei Miete oder Nebenkosten decken zuerst offene Miete, danach offene Nebenkosten einschließlich Extra-Reinigung und Entschädigungen. Vorhandene Anzahlungen werden angerechnet; Kautionen bleiben getrennt. Ein Überschuss bleibt Mietguthaben. Die Teilbeträge werden atomar mit gleichem Datum und gleicher Bemerkung gespeichert.
+
+Keine neue Datenbankmigration. Kein Deployment ausgeführt.
+
+---
+
+# Was ist neu? – KanuControl 2.9.6
+
+**Entwicklungsstand: 10. Dezember 2026 · Client und Server: 2.9.6**
+
+- **Schneller speichern:** Die Umsatzwarnprüfung läuft nach erfolgreichem Commit in einem eigenen Hintergrund-Thread. Änderungen desselben Mandanten werden zusammengefasst; Änderungen während einer laufenden Prüfung lösen einen weiteren Durchlauf aus. Fehler der Prüfung ändern den Speichererfolg nicht und werden protokolliert.
+- **Gespeicherte Daten direkt anzeigen:** Bei Buchungen entfällt das erneute Laden der bereits vollständigen Speicherantwort. Mietobjekte werden aus der Speicherantwort direkt in Liste und Header übernommen; zusätzliche Listen- und Detailabfragen entfallen.
+- **Buchungsnummern sortiert:** Einzelpositionen, buchungsbezogene Hinweise und die Buchungsauswahl sind aufsteigend nach Buchungsnummer sortiert. Innerhalb einer Buchung stehen die Positionen nach Zahlungsdatum; sonstige Einnahmen folgen am Ende.
+- **Gezielter Stammdaten-Cache:** Mietobjektlisten, Mietbereiche, Rabatte und Verbrauchskonfigurationen bleiben für bis zu 30 Sekunden im Arbeitsspeicher. Gleichzeitige identische Anfragen werden zusammengefasst. Änderungen an Mietobjekt-Stammdaten leeren den Cache. Mandanten und Anmeldesitzungen sind getrennt. Buchungen, Salden, Zahlungen und Verfügbarkeitsprüfungen werden weiterhin frisch abgefragt.
+
+Keine neue Datenbankmigration. Kein Deployment ausgeführt.
+
+---
+
+# Was ist neu? – KanuControl 2.9.5
+
+**Entwicklungsstand: 10. Dezember 2026 · Client und Server: 2.9.5**
+
+- **Mietobjekt im Header:** Wie bei der KJFP-Veranstaltung wird das aktive Mietobjekt in einer suchbaren Auswahl im Kopfbereich angezeigt. Der bestätigte Wechsel gilt für alle Benutzer des Mandanten und lädt die Vermietungsansicht neu. Auf ungespeicherte Eingaben wird hingewiesen. Der bisherige „Aktiv“-Knopf in der Mietobjektverwaltung entfällt.
+- **Verbrauchskosten je Buchung erlassen:** Unter „Verbrauch und Zählerstände“ kann „Verbrauchskosten werden nicht in Rechnung gestellt“ gewählt werden. Die Verbrauchskosten entfallen aus Saldo, erwarteten Umsätzen und Rechnungspositionen. Miete, Extra-Reinigung und Entschädigungen werden weiterhin berechnet. Die Option kann vor dem Abschluss wieder aufgehoben werden; abgeschlossene Rechnungen bleiben unverändert.
+
+Datenbankmigration ergänzt die Buchungsoption; bestehende Buchungen behalten ihre bisherige Berechnung. Kein Deployment ausgeführt.
+
+---
+
+# Was ist neu? – KanuControl 2.9.4
+
+**Entwicklungsstand: 10. Dezember 2026 · Client und Server: 2.9.4**
+
+- **Kompakte Umsatzampel:** Die Vermietungsstartseite zeigt zunächst eine einzelne Zeile mit Jahr, Status und Jahresprognose. Ein Klick klappt die Kennzahlen, den Fortschrittsbalken, Hinweise und den Link zur Detailansicht auf bzw. wieder zu.
+- **Warnungen bleiben erkennbar:** Grenzwarnungen und Datenlücken erscheinen auch eingeklappt als Warnsymbol. Die Jahresauswahl ist unabhängig vom Aufklappen bedienbar.
+
+- **Verbrauchsschätzung aus Vorjahren:** Fehlende Zählerverbräuche werden aus abgeschlossenen Vorjahresbuchungen desselben Mietobjekts mit identischen Mietbereichen und Zählern geschätzt. Der Durchschnitt je Miettag wird auf die Aufenthaltsdauer und den Tarif bei Mietbeginn angewendet. Die Berechnung steht bei der geschätzten Einzelposition. Manuelle Schätzungen und endgültige Abrechnungen haben Vorrang.
+- **Airbnb-Beträge:** Die eingegebenen Beträge zählen unverändert zur Umsatzprognose. Der zusätzliche Brutto-/Provisionsprüfhinweis entfällt.
+- **Offene Mietjahre:** Die Abrechnung nennt die noch nicht ausgeglichenen Jahre mit ihrem jeweiligen Restbetrag. Es gibt keinen Übertrag und keine Verrechnung zwischen Jahren. Offene Vorjahre bleiben auch bei ausgeglichenem aktuellem Jahressaldo sichtbar.
+
+Keine Datenbankmigration. Kein Deployment ausgeführt.
+
+---
+
+# Was ist neu? – KanuControl 2.9.3
+
+**Entwicklungsstand: 10. Dezember 2026 · Client und Server: 2.9.3**
+
+- **Mietjahr verständlicher:** Das Feld heißt „Mietjahr für eine einzelne Jahresperiode (optional)“. Der Hilfetext erklärt die begrenzte Periode und unterscheidet sie vom Beginn einer dauerhaften Vermietung.
+- **Widersprüchliche Eingaben verhindert:** Eine Jahresperiode und „Buchung ohne Enddatum“ schließen sich bereits im Formular aus. Bei gesetztem Mietjahr ist das Kontrollkästchen gesperrt; bei unbefristeter Buchung ist das Mietjahr gesperrt. Zum Wechsel zuerst die bisherige Auswahl aufheben.
+
+Keine Datenbankmigration und keine Änderung bestehender Buchungen. Kein Deployment ausgeführt.
+
+---
+
+# Was ist neu? – KanuControl 2.9.2
+
+**Entwicklungsstand: 10. Dezember 2026 · Client und Server: 2.9.2**
+
+- **Jahresprognose ohne Übertrag:** Offene Beträge aus früheren Zahlungsjahren werden nicht mehr automatisch in das aktuelle Jahr verschoben. Jede Jahresansicht enthält ausschließlich die diesem Zahlungsjahr zugeordneten Beträge.
+- **Überfällige Termine bleiben erhalten:** Anzahlung, Miete und Nebenkosten behalten ihren gespeicherten oder abgeleiteten Zahlungstermin. Fehlende historische Anzahlungsdaten verwenden den Mietbeginn als gekennzeichnete Schätzung, nicht den Aufruftag.
+- **Tatsächliche Zahlungen:** Zahlungseingänge und Rückzahlungen bleiben dem tatsächlich erfassten Zahlungsdatum zugeordnet. Anzahlungen für eine Buchung im Folgejahr zählen im Jahr ihres Zahlungseingangs bzw. geplanten Zahlungstermins.
+
+Keine neue Datenbankmigration und keine Änderung gespeicherter Buchungen oder Zahlungen. Backend erneut bereitstellen; kein Deployment ausgeführt.
+
+---
+
+# Was ist neu? – KanuControl 2.9.1
+
+**Entwicklungsstand: 10. Dezember 2026 · Client und Server: 2.9.1**
+
+- **Umsatzampel lädt wieder:** Die Zuordnung der Verbrauchsschätzung zur vorhandenen Datenbankspalte wurde korrigiert. Unter der produktiven Hibernate-Konfiguration verursachte die abweichende Schreibweise in 2.9.0 einen Serverfehler, auch ohne gespeicherte Planungsangaben.
+- **Persistenzprüfung ergänzt:** Alle vier neuen Umsatz-Entities werden gegen das per Liquibase angelegte Schema geprüft. Der Test umfasst leere Tabellen, gespeicherte und geänderte Verbrauchsschätzungen sowie getrennte Mandanten.
+
+Keine zusätzliche Datenbankmigration und keine Datenkorrektur erforderlich. Der korrigierte Server muss neu gebaut und bereitgestellt werden. Es wurde kein Deployment ausgeführt.
+
+---
+
+# Was ist neu? – KanuControl 2.9.0
+
+**Entwicklungsstand: 10. Dezember 2026 · Client und Server: 2.9.0**
+
+- **Umsatzampel in Vermietung:** Alle Mietobjekte, Mietbereiche und Buchungsquellen werden gemeinsam nach Kalenderjahr überwacht. Tatsächlich vereinnahmte Zahlungen und zusätzlich erwartete Einnahmen ergeben die Jahresprognose. Der Zahlungszeitpunkt entscheidet über das Kalenderjahr; Anzahlungen für spätere Vermietungen zählen bei Eingang.
+- **Nachvollziehbare Details:** Einzelpositionen mit direkten Buchungslinks sowie Aufschlüsselungen nach Objekt, Mietbereich, Quelle, Status und Monat. Gemeinsame Zahlungen werden nach Nettomietanteilen centgenau auf Bereiche verteilt. Rückzahlungen werden abgezogen; rückzahlbare Kautionen zählen nicht. Airbnb-Provisionen werden nicht pauschal abgezogen.
+- **Planung ergänzen:** Zahlungstermine und Verbrauchsschätzungen je Buchung pflegen. Schätzungen und Datenlücken sind sichtbar. Sonstige Einnahmen und Korrekturen können separat erfasst werden; bereits im Zahlungsbuch enthaltene Beträge dürfen dort nicht erneut eingetragen werden.
+- **Administration:** Unter „Umsatzüberwachung Vermietung“ GELB, ROT und maximale Jahresumsatzgrenze sowie Warnmail-Empfänger und CC pflegen. Standardwerte: 19.000 €, 22.000 € und 25.000 €. Warnmails sind zunächst deaktiviert.
+- **Automatische Warnungen:** Nach gespeicherten relevanten Änderungen erfolgt eine Neuberechnung. Eine höhere Warnstufe einschließlich Erreichen der Maximalgrenze löst bei aktiviertem Versand eine Mail aus. Gleiche Warnstände erzeugen keine weitere Mail; nach Rückstufung wird beim erneuten Überschreiten wieder informiert. Produktive automatische Mails sind auf PROD begrenzt; SMTP-Testmodus ersetzt sämtliche Empfänger und entfernt CC.
+- **Kürzere Airbnb-Preisangaben:** Die Buchungszusammenfassung zeigt „Mietpreis“; der zusätzliche Hinweis „kein Rabatt“ entfällt bei Airbnb.
+- **Airbnb-Bearbeitung verschieben:** Beim Öffnen von Vermietung erinnert ein Dialog an offene Airbnb-Aufgaben. „Jetzt bearbeiten“ öffnet die Buchung, „Später bearbeiten“ gibt das Menü frei. Der Aufschub gilt nur bis zum nächsten vollständigen Start oder Neuladen von KC. Die offenen Aufgaben bleiben sichtbar und werden nicht als geprüft markiert.
+
+Die erste Ausbaustufe sperrt keine Buchungskanäle und verändert keine Airbnb-Verfügbarkeit. Sie ist eine Prognose der erfassten Vermietungseinnahmen; weitere Vereinsumsätze und unbekannte Beträge sind nicht automatisch enthalten. Die vorhandene Finanzübersicht nach Mietbeginn bleibt eine gesonderte Auswertung.
+
+Client und Server gemeinsam bereitstellen. Mandantenmigration `20261210-01-umsatzueberwachung.xml` ergänzt Einstellungen, Warnstände, Planungsangaben und sonstige Einnahmen. Produktive Warnmails benötigen zusätzlich zur Mandanteneinstellung die bestehende PROD-Freigabe (`KC_ENVIRONMENT=PROD`, `app.environment=PROD`, ausschließlich zulässige PROD-Profile) und aktiviertes SMTP. Kein Deployment, Push oder Git-Tag wurde ausgeführt.
+
+---
+
 # Was ist neu? – KanuControl 2.8.0
 
 **Quellstand: 2. Dezember 2026 · Client und Server: 2.8.0**

@@ -186,4 +186,15 @@ class BuchungsnachrichtWorkflowTest {
  @Test void bestaetigenMitMailIstAuchOhneBankdatenMoeglich(){reserviertOhneBankdaten();var d=service.erstellen(1L,new BuchungsnachrichtService.Start(Buchungsstatus.BESTAETIGT,List.of(),null,true));assertFalse(d.ohneMail());assertNotNull(d.pdf());assertEquals("tenant@example.org",d.routing().empfaenger());var done=service.ausfuehren(1L,d.id(),new BuchungsnachrichtService.Freigabe(d.fingerprint(),false));assertTrue(done.ausgefuehrt());assertEquals(Buchungsstatus.BESTAETIGT,b.getStatus());verify(mails).reservierungSenden(any());}
  @Test void leereBankfelderErzeugenKeineLeerenIbanOderBicBeschriftungen(){reserviertOhneBankdaten();b.getMietobjekt().setBankverbindungPrimaer(new Bankverbindung());var basis=new BuchungsnachrichtDaten(HausregelnTestdaten.service()).basis(b,LocalDate.now());assertEquals("",basis.felder().get("bank_iban"));assertEquals("",basis.felder().get("bank_bic"));}
 
+ @Test void fehlgeschlageneMailVorWiederholungBearbeitenLaesstAltesArchivUnveraendert(){
+  doThrow(new RuntimeException("SMTP")).doNothing().when(mails).reservierungSenden(any());
+  var d=start(Buchungsstatus.BESTAETIGT);var failed=service.ausfuehren(1L,d.id(),new BuchungsnachrichtService.Freigabe(d.fingerprint(),false));
+  var old=archives.get(failed.versuchId());String oldMeta=old.getMetadaten();byte[] oldPdf=old.getPdf().clone();
+  var edited=service.aendern(1L,d.id(),new BuchungsnachrichtService.Aenderung(failed.version(),"Neuer Betreff","Individueller Text vor Wiederholung",false));
+  assertEquals(oldMeta,old.getMetadaten());assertArrayEquals(oldPdf,old.getPdf());assertNotEquals(failed.fingerprint(),edited.fingerprint());
+  assertThrows(Exception.class,()->service.ausfuehren(1L,d.id(),new BuchungsnachrichtService.Freigabe(failed.fingerprint(),true)));
+  var sent=service.ausfuehren(1L,d.id(),new BuchungsnachrichtService.Freigabe(edited.fingerprint(),true));assertEquals("SMTP_BESTAETIGT",sent.ergebnis());assertEquals("Individueller Text vor Wiederholung",sent.mailtext());
+  verify(bs,times(1)).anwendenGeprueft(anyLong(),any(),anyList());assertEquals(2,archives.size());
+  assertThrows(Exception.class,()->service.aendern(1L,d.id(),new BuchungsnachrichtService.Aenderung(sent.version(),"Nachträglich","Text",false)));
+ }
 }

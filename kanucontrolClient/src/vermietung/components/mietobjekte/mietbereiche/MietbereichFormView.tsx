@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from "@/core/validation/unsavedChanges";
 import React from "react";
 import { Box, Typography } from "@mui/material";
 
@@ -34,6 +35,7 @@ export const MietbereichFormView: React.FC<Props> = ({
   onBack,
   disableDelete,
 }) => {
+  useUnsavedChanges(editMode);
   const { form, update, buildSavePayload } = useMietbereichForm(mietbereich);
 
   if (!mietbereich || !form) {

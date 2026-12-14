@@ -1,0 +1,255 @@
+{
+  "conditions": "Local PostgreSQL, JVM 21, Spring proxy service update incl commit, synthetic data; 2 warm-ups + 5 samples per case; no HTTP/browser/network measurement",
+  "cases": {
+    "unchanged": {
+      "service-with-commit": {
+        "medianMs": 9.711834,
+        "minMs": 8.17975,
+        "maxMs": 12.175292,
+        "counts": [
+          1.0
+        ]
+      },
+      "transaction": {
+        "medianMs": 9.642417,
+        "minMs": 8.048708,
+        "maxMs": 12.112,
+        "counts": [
+          1.0
+        ]
+      },
+      "jdbc-execute": {
+        "medianMs": 2.410707,
+        "minMs": 1.266208,
+        "maxMs": 3.052084,
+        "counts": [
+          5.0
+        ]
+      },
+      "jdbc-commit": {
+        "medianMs": 0.44,
+        "minMs": 0.343125,
+        "maxMs": 1.941542,
+        "counts": [
+          1.0
+        ]
+      },
+      "connection-acquire": {
+        "medianMs": 0.366917,
+        "minMs": 0.339917,
+        "maxMs": 0.449792,
+        "counts": [
+          1.0
+        ]
+      }
+    },
+    "name": {
+      "service-with-commit": {
+        "medianMs": 9.798708,
+        "minMs": 8.017958,
+        "maxMs": 14.165459,
+        "counts": [
+          1.0
+        ]
+      },
+      "transaction": {
+        "medianMs": 9.715833,
+        "minMs": 7.95525,
+        "maxMs": 14.084834,
+        "counts": [
+          1.0
+        ]
+      },
+      "jdbc-execute": {
+        "medianMs": 2.3223339999999997,
+        "minMs": 1.593458,
+        "maxMs": 6.886042000000001,
+        "counts": [
+          6.0
+        ]
+      },
+      "jdbc-commit": {
+        "medianMs": 0.376458,
+        "minMs": 0.356458,
+        "maxMs": 0.45025,
+        "counts": [
+          1.0
+        ]
+      },
+      "connection-acquire": {
+        "medianMs": 0.419917,
+        "minMs": 0.410834,
+        "maxMs": 0.528208,
+        "counts": [
+          1.0
+        ]
+      }
+    },
+    "draft": {
+      "service-with-commit": {
+        "medianMs": 8.161666,
+        "minMs": 7.054209,
+        "maxMs": 13.146333,
+        "counts": [
+          1.0
+        ]
+      },
+      "transaction": {
+        "medianMs": 8.079458,
+        "minMs": 6.981958,
+        "maxMs": 13.0615,
+        "counts": [
+          1.0
+        ]
+      },
+      "jdbc-execute": {
+        "medianMs": 1.396583,
+        "minMs": 1.323334,
+        "maxMs": 2.010959,
+        "counts": [
+          6.0
+        ]
+      },
+      "jdbc-commit": {
+        "medianMs": 0.335458,
+        "minMs": 0.314167,
+        "maxMs": 1.279,
+        "counts": [
+          1.0
+        ]
+      },
+      "connection-acquire": {
+        "medianMs": 0.381792,
+        "minMs": 0.329083,
+        "maxMs": 0.41875,
+        "counts": [
+          1.0
+        ]
+      }
+    },
+    "leader-plus-four-staff": {
+      "service-with-commit": {
+        "medianMs": 7.913583,
+        "minMs": 6.109834,
+        "maxMs": 8.8015,
+        "counts": [
+          1.0
+        ]
+      },
+      "transaction": {
+        "medianMs": 7.814125,
+        "minMs": 6.049083,
+        "maxMs": 8.719833,
+        "counts": [
+          1.0
+        ]
+      },
+      "jdbc-execute": {
+        "medianMs": 1.6054599999999999,
+        "minMs": 1.2600010000000001,
+        "maxMs": 2.302459,
+        "counts": [
+          5.0
+        ]
+      },
+      "jdbc-commit": {
+        "medianMs": 0.493625,
+        "minMs": 0.388375,
+        "maxMs": 1.739459,
+        "counts": [
+          1.0
+        ]
+      },
+      "connection-acquire": {
+        "medianMs": 0.392125,
+        "minMs": 0.307834,
+        "maxMs": 0.566584,
+        "counts": [
+          1.0
+        ]
+      }
+    }
+  },
+  "stages": {
+    "event-load": {
+      "medianMs": 1.113604,
+      "maxMs": 2.554416
+    },
+    "draft-normalize": {
+      "medianMs": 0.293458,
+      "maxMs": 0.466125
+    },
+    "verein-load": {
+      "medianMs": 0.116542,
+      "maxMs": 0.199792
+    },
+    "leiter-person-load": {
+      "medianMs": 0.0480835,
+      "maxMs": 0.177084
+    },
+    "leiter-processing": {
+      "medianMs": 2.8547504999999997,
+      "maxMs": 6.438792
+    },
+    "unterkunft-load": {
+      "medianMs": 0.0697495,
+      "maxMs": 0.131791
+    },
+    "verpflegung-load": {
+      "medianMs": 0.0453955,
+      "maxMs": 0.138
+    },
+    "beitragsstruktur-load": {
+      "medianMs": 0.722812,
+      "maxMs": 3.961208
+    },
+    "kjfp-warnings": {
+      "medianMs": 0.006938,
+      "maxMs": 0.014667
+    },
+    "event-save-before-commit": {
+      "medianMs": 0.09114549999999999,
+      "maxMs": 0.262958
+    },
+    "finanzgruppe": {
+      "medianMs": 1.604021,
+      "maxMs": 4.555541
+    },
+    "dto-map": {
+      "medianMs": 0.013104,
+      "maxMs": 0.019834
+    }
+  },
+  "queries": {
+    "sql-cadaa5c3a4b10e32": {
+      "executionCount": 20.0,
+      "totalMs": 10.5045,
+      "maxSingleMs": 1.233375
+    },
+    "sql-b8ed34f38c19a62d": {
+      "executionCount": 20.0,
+      "totalMs": 5.837085000000001,
+      "maxSingleMs": 0.610709
+    },
+    "sql-6df1c08c9ac1b48b": {
+      "executionCount": 20.0,
+      "totalMs": 6.264460000000001,
+      "maxSingleMs": 1.335833
+    },
+    "sql-c2e6c7ca3a228da0": {
+      "executionCount": 20.0,
+      "totalMs": 8.174957000000001,
+      "maxSingleMs": 3.222875
+    },
+    "sql-30433569cef50f77": {
+      "executionCount": 20.0,
+      "totalMs": 5.060458,
+      "maxSingleMs": 0.574959
+    },
+    "sql-ccd4be42709d6727": {
+      "executionCount": 10.0,
+      "totalMs": 6.775042,
+      "maxSingleMs": 2.426709
+    }
+  }
+}

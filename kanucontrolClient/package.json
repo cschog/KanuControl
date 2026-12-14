@@ -2,12 +2,13 @@
   "name": "kanucontrol-client",
   "private": true,
   "type": "module",
-  "version": "2.8.1",
+  "version": "2.11.1",
   "scripts": {
     "dev": "vite --config vite.config.mts",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "test:umsatz": "node tests/umsatz/check.mjs",
     "test:buchungszeitraum": "node tests/buchungszeitraum/check.mjs",
     "test:kjfp": "node tests/run-kjfp.mjs",
     "test:verbrauchspreise": "node --test tests/verbrauchspreise/check.mjs"

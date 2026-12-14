@@ -1,3 +1,4 @@
+import { useUnsavedChanges } from "@/core/validation/unsavedChanges";
 import { pruefeBuchungspuffer, type PufferPruefung } from "@/vermietung/api/buchungspufferApi";
 import { Dialog, DialogTitle, DialogContent, DialogActions } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
@@ -79,6 +80,7 @@ export const BuchungFormView: React.FC<Props> = ({
   disableDelete,
   neueBuchungsquelle = "DIREKT",
 }) => {
+  useUnsavedChanges(editMode || !buchung);
   const formularRef = useRef<HTMLFormElement>(null);
   const [expanded, setExpanded] = useState<BuchungBereich[]>(buchung ? ['aufenthalt'] : ['mieter', 'aufenthalt']);
   const [abrechnung, setAbrechnung] = useState(false);
@@ -244,7 +246,7 @@ export const BuchungFormView: React.FC<Props> = ({
       </Box>
 
       {buchung?.stornoDatum && <Typography sx={{ my: 2 }}>Storniert am {buchung.stornoDatum} · angekündigte Erstattung: {(buchung.stornoErstattung ?? 0).toLocaleString("de-DE", { style: "currency", currency: "EUR" })} · verbindlicher Einbehalt: {(buchung.stornoEinbehalt ?? 0).toLocaleString("de-DE", { style: "currency", currency: "EUR" })}. Tatsächliche Überweisungen werden separat in den Finanzen erfasst.</Typography>}
-      {abrechnung && buchung && <Box sx={{ mt: 2 }}><BuchungAbrechnungUebersicht id={buchung.id} revision={buchung} ungespeichert={editMode} onFinanzen={onOpenFinanzen} verbrauchAktiv={buchung.verbrauchsarten!==""} /></Box>}
+      {abrechnung && buchung && <Box sx={{ mt: 2 }}><BuchungAbrechnungUebersicht id={buchung.id} revision={buchung} ungespeichert={editMode} onFinanzen={onOpenFinanzen} verbrauchAktiv={buchung.verbrauchsarten!=="" && !buchung.verbrauchskostenErlassen} /></Box>}
       <Dialog open={!!pufferKonflikt} onClose={()=>{if(!speichert)setPufferKonflikt(null);}} fullWidth maxWidth="md">
         <DialogTitle>Buchungssperre überschreiben?</DialogTitle>
         <DialogContent><Alert severity="warning">Diese manuelle Buchung überschneidet Sperrzeiten. Die folgenden Konflikte werden durch die Bestätigung ausdrücklich erlaubt.</Alert>
