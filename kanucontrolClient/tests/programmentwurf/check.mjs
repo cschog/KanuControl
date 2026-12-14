@@ -42,6 +42,20 @@ try {
  await page.getByText('Die Überschrift darf höchstens 200 Zeichen enthalten und muss einzeilig sein.',{exact:true}).waitFor();
  assert.equal((await state()).programmentwurfTitel.length,201);
  await page.getByRole('textbox',{name:'Überschrift'}).fill('Programmentwurf');
+ // Der echte Form-Hook sendet vorhandenen Entwurf bei Namensänderung weiter.
+ await page.getByRole('button',{name:'Test: Name ändern',exact:true}).click();
+ await page.getByRole('button',{name:'Test: Payload',exact:true}).click();
+ let payload=JSON.parse(await page.locator('#payload').textContent());
+ assert.equal(payload.name,'Umbenannt');
+ assert.equal(payload.programmentwurfInhalt,html);
+ assert.equal(payload.programmentwurfTitel,'Programmentwurf');
+ // Bewusstes Leeren wird explizit übertragen; der Server normalisiert leeres Editor-HTML zu null.
+ await editor.fill('');
+ await page.getByRole('textbox',{name:'Überschrift'}).fill('');
+ await page.getByRole('button',{name:'Test: Payload',exact:true}).click();
+ payload=JSON.parse(await page.locator('#payload').textContent());
+ assert.equal(payload.programmentwurfInhalt,'<p><br></p>');
+ assert.equal(payload.programmentwurfTitel,'');
  const limits=await page.evaluate(()=>({empty:window.programText('<p><br></p>'),count:Array.from(window.programText('<p>A<br>B</p>')).length,over:window.programErrors('','a'.repeat(50001)),at:window.programErrors('','a'.repeat(50000))}));
  assert.equal(limits.count,3);assert.equal(limits.at.length,0);assert.equal(limits.over.length,1);
  for(const width of [1280,375]) {await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.screenshot({path:`/tmp/kjfp-editor-${width}.png`,fullPage:true});}

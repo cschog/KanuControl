@@ -513,8 +513,6 @@ public class VeranstaltungServiceImpl implements VeranstaltungService {
 
         if (dto.getName() != null) {
             v.setName(dto.getName());
-        v.setProgrammentwurfTitel(com.kcserver.kjfp.service.veranstaltung.Programmentwurf.titel(dto.getProgrammentwurfTitel()));
-        v.setProgrammentwurfInhalt(com.kcserver.kjfp.service.veranstaltung.Programmentwurf.inhalt(dto.getProgrammentwurfInhalt()));
         }
 
         // Null/ausgelassen lässt den gespeicherten Entwurf unverändert; Leerstring löscht.

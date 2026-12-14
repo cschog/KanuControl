@@ -14,6 +14,7 @@ public class VeranstaltungUpdateDTO {
 
     private String name;
 
+    // Je Feld: ausgelassen/null = unverändert, Leerstring = löschen, Text = ersetzen.
     private String programmentwurfTitel;
     private String programmentwurfInhalt;
     private VeranstaltungTyp typ;

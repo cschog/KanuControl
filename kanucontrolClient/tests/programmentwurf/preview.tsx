@@ -10,10 +10,10 @@ import { useVeranstaltungForm } from "../../src/kjfp/components/veranstaltung/ho
 import keycloak from "../../src/core/auth/keycloak";
 keycloak.updateToken = async () => false;
 Object.assign(window, { cleanProgramHtml, programText, programErrors });
-const initial: VeranstaltungFormModel = { name: "Herbstfreizeit", kjfpAktiv: true, fahrtenAktiv: false, beginnDatum: "2026-11-13", endeDatum: "2026-11-15", beginnZeit: "10:00", endeZeit: "18:00", programmentwurfTitel: null, programmentwurfInhalt: null };
+const initial: VeranstaltungFormModel = { verein: { id: 1, name: "Testverein" }, leiter: { id: 2, name: "Testleitung" }, name: "Herbstfreizeit", kjfpAktiv: true, fahrtenAktiv: false, beginnDatum: "2026-11-13", endeDatum: "2026-11-15", beginnZeit: "10:00", endeZeit: "18:00", programmentwurfTitel: null, programmentwurfInhalt: null };
 function Preview() {
-  const { form, update } = useVeranstaltungForm(initial);
+  const { form, update, buildSavePayload } = useVeranstaltungForm(initial);
   if (!form) return null;
-  return <ThemeProvider theme={createTheme()}><CssBaseline /><LocalizationProvider dateAdapter={AdapterDayjs}><main style={{padding:16, minWidth:0}}><VeranstaltungSections form={form} editMode beitragsstrukturen={[]} onChange={update} /><pre id="state" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{JSON.stringify(form)}</pre></main></LocalizationProvider></ThemeProvider>;
+  return <ThemeProvider theme={createTheme()}><CssBaseline /><LocalizationProvider dateAdapter={AdapterDayjs}><main style={{padding:16, minWidth:0}}><VeranstaltungSections form={form} editMode beitragsstrukturen={[]} onChange={update} /><button onClick={() => update("name", "Umbenannt")}>Test: Name ändern</button><button onClick={() => { document.getElementById("payload")!.textContent = JSON.stringify(buildSavePayload()); }}>Test: Payload</button><pre id="payload" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}} /><pre id="state" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{JSON.stringify(form)}</pre></main></LocalizationProvider></ThemeProvider>;
 }
 createRoot(document.getElementById("root")!).render(<Preview />);
