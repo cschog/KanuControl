@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 // src/vermietung/components/mietobjekte/mietbereiche/mietbereichEigenschaft/MietbereichEigenschaften.tsx
 import { useState } from "react";
 import { Alert, Box, Button, Typography } from "@mui/material";
@@ -160,6 +161,8 @@ export function MietbereichEigenschaften({ mietobjektId, mietbereichId }: Props)
     if (!selectedId) {
       return;
     }
+
+    if (!(await confirmDialog(`Soll die Mietbereichseigenschaft „${selectedEigenschaft?.bezeichnung ?? ""}“ wirklich gelöscht werden?`, { title: "Löschen bestätigen", confirmLabel: "Löschen", destructive: true }))) return;
 
     try {
       setError(null);

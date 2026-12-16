@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Box, Button, Typography } from "@mui/material";
 
@@ -132,6 +133,8 @@ export function MietbereicheView({ mietobjektId, mietobjektBezeichnung }: Props)
     if (!selectedMietbereich) {
       return;
     }
+
+    if (!(await confirmDialog(`Soll der Mietbereich „${selectedMietbereich.bezeichnung}“ wirklich gelöscht werden?`, { title: "Löschen bestätigen", confirmLabel: "Löschen", destructive: true }))) return;
 
     try {
       setError(null);

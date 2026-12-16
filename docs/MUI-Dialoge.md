@@ -40,3 +40,43 @@ Der schwebende Feedback-/Roadmap-Knopf und seine Featurebase-Komponente wurden e
 TypeScript, Produktionsbuild, ESLint aller geänderten Quelldateien und `git diff --check` sind erfolgreich. Die bestehenden Browserprüfungen für Programmentwurf, Veranstaltungskopie, Belegdrehung, Simulation und mobile Layouts sind erfolgreich. Die erweiterten MKV-Prüfungen bestehen bei 375, 768 und 1280 Pixeln: Löschung bestätigen/abbrechen mit Prüfung der Anfragezahl, Kopiername abbrechen/übernehmen per Enter, interne Navigation abbrechen/verwerfen, Rückkehr aus einer Bearbeitung und PLZ-Erfolgshinweis. Unerwartete native Anwendungsdialoge werden dabei als Testfehler gewertet; tatsächliche `beforeunload`-Ereignisse bleiben erlaubt. Die Löschdialoge wurden auch visuell geprüft.
 
 Umgesetzt im lokalen Dev-Verzeichnis; kein Deployment nach TEST oder PROD ausgeführt.
+
+## Doppelte API-Fehlermeldungen (16.12.2026)
+
+Der Axios-Response-Interceptor hat bei jedem fehlgeschlagenen Schreibzugriff das Ereignis `kc-save-error` ausgelöst. `GlobalFormFeedback` zeigte dadurch zusätzlich zum Fehlerdialog oder Fehlerhinweis der aufrufenden Maske eine separat zu schließende Snackbar an. Dieser globale API-Meldeweg wurde entfernt. Die API weist Fehler weiterhin unverändert an den Aufrufer zurück; fachliche Fehlerdialoge, lokale Hinweise und globale Pflichtfeldvalidierung bleiben erhalten. Die Korrektur gilt für alle Bereiche, die diesen API-Client verwenden.
+
+Direkt im maßgeblichen Repository umgesetzt; kein Deployment. Rücknahme durch Wiederherstellen des Ereignisversands in `apiClient.ts` und des zugehörigen Listeners in `FormFeedback.tsx` möglich.
+
+Prüfnachweis: `npm run build` (TypeScript und Produktionsbuild) erfolgreich; vorhandener Hinweis auf Bundlegrößen über 500 kB. ESLint der beiden geänderten Produktivdateien und `git diff --check` erfolgreich. Die bestehende MKV-Browserprüfung wurde um `GlobalFormFeedback`, die einmalige Anzeige eines API-Speicherfehlers, vollständiges Schließen mit einmaligem OK, Löschfehler ohne zusätzliche Snackbar und weiterhin funktionierende Pflichtfeldhinweise ergänzt. Keine Prüfung auf TEST oder PROD; kein vollständiger Durchlauf aller Fachmasken.
+
+Erweiterte Browserprüfung mit Chromium bei 375, 768 und 1280 Pixeln vollständig erfolgreich. Fehlerdialog bei 1280 Pixeln anhand des Screenshots visuell geprüft: eine Meldung, keine obere Snackbar.
+
+
+## Sicherheitsabfragen bei Löschaktionen (16.12.2026)
+
+Vorgabe: Das Löschen fachlicher Objekte und das Entfernen bestehender Zuordnungen
+muss eine ausdrückliche Sicherheitsabfrage auslösen. Abbrechen, Escape und das
+Schließen der Abfrage dürfen keinen Löschzugriff ausführen.
+
+Bestehende Bestätigungen unter anderem für Veranstaltungen, Personen einschließlich
+Sammellöschung, Vereine, Beitragsstrukturen und Regeln, Unterkunftsarten,
+Verpflegungsmodelle, Fördersätze, KiK-Zuschläge, Finanzgruppen, Belege,
+Buchungspositionen, Dokumente, Reisekosten, Mieter, Veranstalter, Sperrzeiten,
+Rabatte, Zählerstände und Programm-PDFs wurden im Quellcode nachvollzogen.
+Vermietungsbuchungen besitzen bereits die Abfrage „Buchung dauerhaft löschen?“
+in `BuchungActionBar`; sie bleibt erhalten, ohne zusätzliche doppelte Nachfrage.
+
+Fehlende Abfragen ergänzt für Mietobjekte, Mietbereiche, Mietbereichseigenschaften,
+Vereinsmitgliedschaften, Teilnehmerzuordnungen und Besatzungsmitglieder. Verwendet
+wird der bestehende asynchrone MUI-Dialogdienst. Die Abfragen nennen das betroffene
+Objekt beziehungsweise die Person; Teilnehmerzuordnungen nennen Anzahl und
+Veranstaltung. Die Lösch-APIs und serverseitigen Löschbedingungen bleiben erhalten.
+
+Browsernachweise: `tests/teilnehmer-layout/check.mjs` prüft Teilnehmerzuordnungen
+bei fünf Fensterbreiten; `delete-check.mjs` prüft Abbruch und Bestätigung in den
+Ansichten für Mietobjekte, Mietbereiche, Eigenschaften, Mitgliedschaften,
+Besatzung und Veranstaltungen. Die API-Antworten werden vollständig simuliert;
+keine echten Objekte werden gelöscht. Bestehende weitere Fachmasken wurden nicht
+vollständig interaktiv durchlaufen. Kein Deployment nach TEST oder PROD.
+Rücknahme durch gezieltes Entfernen der neu ergänzten `confirmDialog`-Aufrufe und
+Imports aus den sechs betroffenen Produktivdateien möglich.

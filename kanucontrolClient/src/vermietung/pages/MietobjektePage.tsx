@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { useEffect, useState } from "react";
 import { Alert, Box, Button, CircularProgress, Typography } from "@mui/material";
 
@@ -145,6 +146,8 @@ async function handleSave(payload: MietobjektSave) {
    if (!selectedMietobjekt) {
      return;
    }
+
+   if (!(await confirmDialog(`Soll das Mietobjekt „${selectedMietobjekt.bezeichnung}“ wirklich gelöscht werden?`, { title: "Löschen bestätigen", confirmLabel: "Löschen", destructive: true }))) return;
 
    try {
      setError(null);

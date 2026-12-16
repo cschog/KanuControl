@@ -39,6 +39,7 @@ interface GenericTableTanstackProps<T extends WithId> {
   columns: ColumnDef<T>[];
   loading?: boolean;
   mobileRenderRow?: (row: T) => React.ReactNode;
+  mobileView?: boolean;
   selectedRowId?: number | null;
   selectedRowIds?: number[];
   onSelectRow?: (row: T) => void;
@@ -73,6 +74,7 @@ export function GenericTableTanstack<T extends WithId>({
   onLoadMore,
   hasMore = false,
   mobileRenderRow,
+  mobileView,
   resetSelectionTrigger,
   fixedColumnWidths = true,
   enableCheckboxSelection = false,
@@ -82,7 +84,8 @@ export function GenericTableTanstack<T extends WithId>({
   getRowBackgroundColor,
 }: GenericTableTanstackProps<T>) {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const smallViewport = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = mobileView ?? smallViewport;
   const loadMoreRef = React.useRef<HTMLDivElement | null>(null);
 
   const handleRowClick = (row: Row<T>) => {

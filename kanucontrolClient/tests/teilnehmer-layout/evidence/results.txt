@@ -1,0 +1,20 @@
+16.12.2026: Chromium, ausschließlich simulierte API-Antworten.
+Layout: 375, 768, 1152, 1280, 1600 CSS-Pixel: OK.
+Abbruch und Bestätigung: Teilnehmer, Mietobjekte, Mietbereiche, Eigenschaften, Mitgliedschaften, Besatzung, Veranstaltungen: OK.
+ESLint der sechs geänderten Produktivdateien: OK.
+git diff --check: OK.
+TypeScript und Produktionsbuild: OK; vorhandener Bundlegrößenhinweis >500 kB.
+
+Nachkorrektur Zwischenbreiten, 16.12.2026:
+Layout bei 375, 599, 600, 768, 999, 1000, 1050, 1100, 1152, 1280, 1399, 1400, 1600 CSS-Pixeln: OK.
+35 Personen und 17 Teilnehmer; Tabellen nebeneinander ab 1000 Pixeln, Aktionen sofort sichtbar; darunter Karten und direkt erreichbarer Listenwechsel: OK.
+Build und ESLint der beiden geänderten Produktivdateien: OK. git diff --check: OK.
+Screenshots bei 999 und 1100 Pixeln visuell geprüft. Kein produktives Deployment.
+
+Release 2.11.2, 16.12.2026:
+Client/Lockdatei/Server konsistent 2.11.2. npm run build erfolgreich (bekannter Bundlegrößenhinweis >500 kB).
+ESLint aller geänderten Client-Produktivdateien erfolgreich.
+mvn -o -Dtest=TeilnehmerAvailableSichtbarkeitTest,VermietungPersonenSucheTest test: 6 Tests erfolgreich.
+python3 scripts/performance/test_installer.py: Migration, Wiederholung, Rechte, Validierungsreihenfolge und Rollback erfolgreich.
+Browserprüfungen siehe vorstehende Ergebnisse; beim Versionswechsel nicht erneut ausgeführt.
+Kein vollständiger Backend-Testlauf, keine PostgreSQL-Integration und kein TEST-/PROD-Deployment im Releaseauftrag.

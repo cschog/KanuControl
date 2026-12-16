@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { MemberJsonImportDialog } from "@/core/components/person/import/MemberJsonImportDialog";
 import { formatPersonName } from "@/core/utils/personName";
 import { useEffect, useState, useCallback } from "react";
@@ -45,7 +46,7 @@ import type { DataStatus } from "@/kjfp/types/common/DataStatus";
 export default function TeilnehmerScreen() {
   const { active } = useAppContext();
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isMobile = useMediaQuery(theme.breakpoints.down(1000));
 
   /* =========================================================
      DATA
@@ -254,6 +255,7 @@ export default function TeilnehmerScreen() {
 
   const handleRemove = async () => {
     if (!active?.id || selAssigned.length === 0) return;
+    if (!(await confirmDialog(`${selAssigned.length} ausgewählte Teilnehmer aus „${active.name}“ entfernen?`, { title: "Teilnehmer entfernen", confirmLabel: "Entfernen", destructive: true }))) return;
 
     try {
       setError(null);
@@ -578,6 +580,7 @@ export default function TeilnehmerScreen() {
                   columns={teilnehmerAvailableColumns}
                   resetSelectionTrigger={resetLeftSelection}
                   loading={false}
+                  mobileView
                   mobileRenderRow={(row) => {
                     const marker = getStatusMarker(row.dataStatus);
 
@@ -627,6 +630,7 @@ export default function TeilnehmerScreen() {
                   columns={assignedColumns}
                   resetSelectionTrigger={resetRightSelection}
                   loading={false}
+                  mobileView
                   mobileRenderRow={(row) => {
                     const marker = getStatusMarker(row.person?.dataStatus);
 
@@ -744,7 +748,18 @@ export default function TeilnehmerScreen() {
      ========================================================= */
 
   return (
-    <Box>
+    <Box sx={{ minWidth: 0,
+      "& table": { tableLayout: "auto", width: "100%" },
+      "& td": { whiteSpace: "normal", overflowWrap: "anywhere" },
+      "& th": { whiteSpace: "nowrap" },
+      "& th:first-of-type, & td:first-of-type": { width: 44 },
+      "@media (max-width: 1399.95px)": {
+        "& th, & td": { fontSize: "0.9rem", px: 0.75 },
+        "& th:first-of-type, & td:first-of-type": { width: 36 },
+        "& .MuiInputBase-root": { fontSize: "0.9rem" },
+        "& .MuiInputLabel-root": { fontSize: "0.9rem" },
+      },
+    }}>
       <Typography
         variant="h5"
         sx={{
@@ -761,10 +776,12 @@ export default function TeilnehmerScreen() {
         </Button>
       )}
 
-      <Grid container spacing={2}>
+      <Box sx={{ display: "grid", gap: 2, alignItems: "start",
+        gridTemplateColumns: "minmax(0, 1fr) 56px minmax(0, 1fr)",
+      }}>
         {/* LEFT */}
 
-        <Grid size={{ xs: 12, md: 5 }}>
+        <Box sx={{ minWidth: 0 }}>
           <Paper sx={{ p: 1 }}>
             <Box display="flex" justifyContent="space-between" mb={1}>
               <Typography
@@ -774,7 +791,7 @@ export default function TeilnehmerScreen() {
 
                   fontSize: {
                     xs: "0.95rem",
-                    md: "1.2rem",
+                    lg: "1.2rem",
                   },
                 }}
               >
@@ -819,6 +836,7 @@ export default function TeilnehmerScreen() {
 
             <GenericTableTanstack<PersonList>
               enableCheckboxSelection
+              fixedColumnWidths={false}
               data={available}
               columns={teilnehmerAvailableColumns}
               resetSelectionTrigger={resetLeftSelection}
@@ -828,20 +846,18 @@ export default function TeilnehmerScreen() {
               onSortingChange={setSortingL}
             />
           </Paper>
-        </Grid>
+        </Box>
 
         {/* ACTIONS */}
 
-        <Grid
-          size={{ xs: 12, md: 2 }}
-          display="flex"
-          flexDirection="column"
-          gap={2}
-          justifyContent="center"
-        >
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2,
+          justifyContent: "center", position: "sticky", top: 8, zIndex: 2,
+          bgcolor: "background.default", py: 1, borderRadius: radius.dialog,
+        }}>
           <Button
             variant="contained"
             color="primary"
+            aria-label="Ausgewählte Personen hinzufügen"
             disabled={!selAvailable.length}
             onClick={handleAdd}
             sx={{
@@ -862,6 +878,7 @@ export default function TeilnehmerScreen() {
             <ArrowForwardIcon
               sx={{
                 fontSize: 42,
+
               }}
             />
           </Button>
@@ -869,6 +886,7 @@ export default function TeilnehmerScreen() {
           <Button
             variant="contained"
             color="error"
+            aria-label="Ausgewählte Teilnehmer entfernen"
             disabled={!selAssigned.length}
             onClick={handleRemove}
             sx={{
@@ -889,14 +907,15 @@ export default function TeilnehmerScreen() {
             <ArrowBackIcon
               sx={{
                 fontSize: 42,
+
               }}
             />
           </Button>
-        </Grid>
+        </Box>
 
         {/* RIGHT */}
 
-        <Grid size={{ xs: 12, md: 5 }}>
+        <Box sx={{ minWidth: 0 }}>
           <Paper sx={{ p: 1 }}>
             <Box display="flex" justifyContent="space-between" mb={1}>
               <Typography
@@ -906,7 +925,7 @@ export default function TeilnehmerScreen() {
 
                   fontSize: {
                     xs: "0.95rem",
-                    md: "1.2rem",
+                    lg: "1.2rem",
                   },
                 }}
               >
@@ -951,6 +970,7 @@ export default function TeilnehmerScreen() {
 
             <GenericTableTanstack<TeilnehmerList>
               enableCheckboxSelection
+              fixedColumnWidths={false}
               data={assigned}
               columns={assignedColumns}
               resetSelectionTrigger={resetRightSelection}
@@ -960,8 +980,8 @@ export default function TeilnehmerScreen() {
               onSortingChange={setSortingR}
             />
           </Paper>
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
 
       <ErrorDialog open={!!error} message={error ?? ""} onClose={() => setError(null)} />
 

@@ -1,5 +1,4 @@
 import { activeSaveMeasurementId } from "@/core/diagnostics/saveMeasurement";
-import { errorMessage } from "@/core/validation/formValidation";
 // src/core/api/client/apiClient.ts
 
 import axios, { InternalAxiosRequestConfig } from "axios";
@@ -66,9 +65,8 @@ apiClient.interceptors.response.use(
       }
     }
 
-    if (["post", "put", "patch", "delete"].includes(error.config?.method?.toLowerCase())) {
-      window.dispatchEvent(new CustomEvent("kc-save-error", { detail: errorMessage(error) }));
-    }
+    // Die aufrufende Maske zeigt API-Fehler im fachlichen Kontext an.
+    // Eine zusätzliche globale Meldung würde denselben Fehler doppelt anzeigen.
     return Promise.reject(error);
   },
 );

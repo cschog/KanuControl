@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import { formatPersonName } from "@/core/utils/personName";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Accordion, AccordionDetails, AccordionSummary, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
@@ -105,7 +106,7 @@ export default function FahrtenPage() {
                 </TextField>
               </Stack>
               <Stack direction="row" spacing={1} sx={{ mt: 1 }} flexWrap="wrap">
-                {b.besatzung.map((c) => <Button size="small" variant="outlined" key={c.id} onClick={async () => { try { await removeCrew(active!.id, f.id, c.id); await load(); } catch (err: unknown) { setError(getApiErrorMessage(err)); } }}>{formatPersonName(c.name, c.vorname, "first")} ×</Button>)}
+                {b.besatzung.map((c) => <Button size="small" variant="outlined" key={c.id} onClick={async () => { if (!await confirmDialog(`Soll ${formatPersonName(c.name, c.vorname, "first")} aus der Besatzung entfernt werden?`, { title: "Besatzung entfernen", confirmLabel: "Entfernen", destructive: true })) return; try { await removeCrew(active!.id, f.id, c.id); await load(); } catch (err: unknown) { setError(getApiErrorMessage(err)); } }}>{formatPersonName(c.name, c.vorname, "first")} ×</Button>)}
                 <Typography variant="caption" color="text.secondary">{b.besatzung.length}/{b.kanu.platzanzahl} Plätze</Typography>
               </Stack>
             </Paper>)}

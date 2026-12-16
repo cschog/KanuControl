@@ -31,14 +31,11 @@ function FeedbackEvents({ message, setMessage }: { message: string; setMessage: 
       const field = event.target as HTMLInputElement;
       if (field.validity?.valid) field.removeAttribute("aria-invalid");
     };
-    const failure = (event: Event) => setMessage((event as CustomEvent<string>).detail);
     document.addEventListener("invalid", invalid, true);
     document.addEventListener("input", input, true);
-    window.addEventListener("kc-save-error", failure);
     return () => {
       document.removeEventListener("invalid", invalid, true);
       document.removeEventListener("input", input, true);
-      window.removeEventListener("kc-save-error", failure);
     };
   }, [setMessage]);
   return <Snackbar open={!!message} anchorOrigin={{ vertical: "top", horizontal: "center" }} sx={{ zIndex: 1600 }}>

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Run as root on edge-prod. Add bounded KC diagnostic access timing; validate/reload or restore."""
-import datetime, os, pathlib, subprocess
+import datetime, os, pathlib, subprocess, stat, json
 if os.geteuid() != 0:
     raise SystemExit('Bitte auf edge-prod als root ausführen.')
 root = pathlib.Path('/etc/nginx')
 config = root / 'conf.d/kc-performance-timing.conf'
 rotation = pathlib.Path('/etc/logrotate.d/kc-performance-timing')
-log = '/var/log/nginx/kc-performance-timing.log'
+old_log = '/var/log/nginx/kc-performance-timing.log'
+log = '/var/log/nginx/kc-performance/timing.log'
+logdir = pathlib.Path(log).parent
+timer = pathlib.Path('/etc/systemd/system/kc-performance-logrotate.timer')
 text = r'''# Only ADMIN benchmark / explicit reload requests with a measurement UUID.
 map "$host|$uri|$http_x_kc_measure" $kc_perf_log {
     default 0;
@@ -27,7 +30,10 @@ for name in ['test', 'kc']:
     marker = '    location /api/ {'
     if current.count(marker) != 1:
         raise SystemExit(f'Erwartete API-Location nicht eindeutig: {path}')
-    if 'access_log ' + log in current:
+    if 'access_log ' + old_log + ' kc_performance if=$kc_perf_log;' in current:
+        changes[path] = current.replace('access_log ' + old_log + ' kc_performance if=$kc_perf_log;', 'access_log ' + log + ' kc_performance if=$kc_perf_log;')
+        continue
+    if 'access_log ' + log + ' kc_performance if=$kc_perf_log;' in current:
         continue
     if 'access_log' in current:
         raise SystemExit(f'Bestehende abweichende Accesslogs zuerst prüfen: {path}')
@@ -44,30 +50,84 @@ changes[rotation] = log + ''' {
     create 0640 www-data adm
     sharedscripts
     postrotate
-        if [ -f /run/nginx.pid ]; then kill -USR1 $(cat /run/nginx.pid); fi
+        invoke-rc.d nginx rotate >/dev/null 2>&1
     endscript
 }
 '''
-backup = pathlib.Path('/root/kc-nginx-timing-' + datetime.datetime.now().strftime('%Y%m%d-%H%M%S'))
+changes[timer] = '''[Unit]
+Description=Hourly logrotate check for KC performance log size
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5m
+Persistent=true
+Unit=logrotate.service
+
+[Install]
+WantedBy=timers.target
+'''
+# Use the existing service so daily and hourly triggers cannot rotate concurrently.
+# This also evaluates other installed rules hourly, including their size criteria.
+enabled = subprocess.run(['systemctl', 'is-enabled', timer.name], capture_output=True, text=True).stdout.strip() == 'enabled'
+active = subprocess.run(['systemctl', 'is-active', timer.name], capture_output=True, text=True).stdout.strip() == 'active'
+backup = pathlib.Path('/root/kc-nginx-timing-' + datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
+backup = backup.with_name(backup.name + '-' + str(os.getpid()))
 backup.mkdir(mode=0o700)
 originals = {p: p.read_bytes() if p.exists() else None for p in changes}
+metadata = {p: (p.stat().st_uid, p.stat().st_gid, stat.S_IMODE(p.stat().st_mode)) for p in changes if p.exists()}
 for index, (path, data) in enumerate(originals.items()):
     if data is not None:
         (backup / str(index)).write_bytes(data)
 (backup / 'manifest.txt').write_text('\n'.join(f'{i}: {p}' for i, p in enumerate(changes)))
+(backup / 'metadata.json').write_text(json.dumps({str(p): m for p, m in metadata.items()}, indent=2))
+created_logdir = not logdir.exists()
+reload_attempted = False
+def write_file(path, data, owner, group, mode):
+    temporary = path.with_name('.' + path.name + '.kc-' + str(os.getpid()))
+    try:
+        with temporary.open('xb') as stream:
+            stream.write(data)
+            os.fchown(stream.fileno(), owner, group)
+            os.fchmod(stream.fileno(), mode)
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
 try:
+    if created_logdir:
+        logdir.mkdir(mode=0o755)
+        os.chown(logdir, 0, 0)
+    if logdir.is_symlink() or not logdir.is_dir():
+        raise RuntimeError('Unsicheres Logverzeichnis: ' + str(logdir))
     for path, data in changes.items():
-        path.write_text(data)
+        if path.is_symlink():
+            raise RuntimeError('Unerwarteter Symlink: ' + str(path))
+        write_file(path, data.encode(), 0, 0, 0o644)
+    subprocess.run(['logrotate', '--debug', '/etc/logrotate.conf'], check=True)
     subprocess.run(['nginx', '-t'], check=True)
+    subprocess.run(['systemctl', 'daemon-reload'], check=True)
+    reload_attempted = True
     subprocess.run(['systemctl', 'reload', 'nginx'], check=True)
+    # Start scheduling only after both configurations passed validation.
+    subprocess.run(['systemctl', 'enable', '--now', timer.name], check=True)
 except BaseException:
     for path, data in originals.items():
         if data is None:
             path.unlink(missing_ok=True)
         else:
-            path.write_bytes(data)
-    subprocess.run(['nginx', '-t'], check=False)
-    subprocess.run(['systemctl', 'reload', 'nginx'], check=False)
+            write_file(path, data, *metadata[path])
+    if not active:
+        subprocess.run(['systemctl', 'stop', timer.name], check=False)
+    if not enabled:
+        subprocess.run(['systemctl', 'disable', timer.name], check=False)
+    subprocess.run(['systemctl', 'daemon-reload'], check=False)
+    if reload_attempted:
+        subprocess.run(['nginx', '-t'], check=True)
+        subprocess.run(['systemctl', 'reload', 'nginx'], check=True)
+    if created_logdir:
+        try:
+            logdir.rmdir()
+        except OSError:
+            pass  # Nginx may already have created a log; preserve its contents.
     raise
 print('Aktiv. Sicherung:', backup)
 print('Diagnoselog:', log)

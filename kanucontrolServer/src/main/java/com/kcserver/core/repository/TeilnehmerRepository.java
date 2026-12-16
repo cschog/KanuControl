@@ -90,7 +90,8 @@ SELECT DISTINCT p
 FROM Person p
 LEFT JOIN p.mitgliedschaften m
 LEFT JOIN m.verein v
-WHERE
+WHERE p.kjfpSichtbar = true
+AND
     (:verein IS NULL OR :verein = ''
         OR LOWER(v.abk) LIKE LOWER(CONCAT('%', :verein, '%'))
     )
@@ -125,7 +126,8 @@ AND (
     @Query("""
 SELECT p
 FROM Person p
-WHERE (
+WHERE p.kjfpSichtbar = true
+AND (
     :search IS NULL OR :search = ''
     OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%'))
     OR LOWER(p.vorname) LIKE LOWER(CONCAT('%', :search, '%'))

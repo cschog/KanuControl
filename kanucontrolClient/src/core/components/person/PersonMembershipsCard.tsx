@@ -1,3 +1,4 @@
+import { confirmDialog } from "@/core/components/common/applicationDialogs";
 import React from "react";
 import {
   Card,
@@ -102,7 +103,9 @@ export const PersonMembershipsCard: React.FC<PersonMembershipsCardProps> = ({
                     )}
 
                     {/* ENTFERNEN */}
-                    <Button size="small" color="error" onClick={() => onDeleteMitglied(m.id)}>
+                    <Button size="small" color="error" onClick={async () => {
+                      if (await confirmDialog(`Soll die Mitgliedschaft bei „${m.verein.name}“ wirklich entfernt werden?`, { title: "Mitgliedschaft entfernen", confirmLabel: "Entfernen", destructive: true })) onDeleteMitglied(m.id);
+                    }}>
                       Entfernen
                     </Button>
                   </>

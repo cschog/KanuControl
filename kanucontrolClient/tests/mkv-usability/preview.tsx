@@ -1,3 +1,4 @@
+import { GlobalFormFeedback } from "../../src/core/components/common/FormFeedback";
 import PostalCodeImportButton from "../../src/core/components/admin/PostalCodeImportButton";
 import Veranstaltungen from "../../src/kjfp/components/veranstaltung/VeranstaltungenScreen";
 import { LocalizationProvider } from "@mui/x-date-pickers";
@@ -20,7 +21,7 @@ keycloak.updateToken = async () => false;
 keycloak.authenticated = true;
 keycloak.tokenParsed = { realm_access: { roles: ["KJFP"] } };
 function Preview() {
- return <ThemeProvider theme={theme}><CssBaseline/><QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}>
+ return <ThemeProvider theme={theme}><CssBaseline/><GlobalFormFeedback/><QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}>
  <AppProvider><MemoryRouter initialEntries={[({ dialogs: "/dialogs", events: "/veranstaltungen", permissions: "/permissions", financial: "/veranstaltungen/8/finanzen/planung" } as Record<string, string>)[new URLSearchParams(location.search).get("screen") ?? ""] ?? "/startmenue"]}><Routes><Route element={<AppLayout/>}>
  <Route path="/dialogs" element={<PostalCodeImportButton/>}/>
  <Route path="/permissions" element={<ValidationMessages messages={[{severity:"ERROR",message:"Fördersatz fehlt",field:null,editableInPdf:false,code:"FOERDERSATZ_MISSING",target:{type:"CONFIGURATION",contextId:7}},{severity:"WARNING",message:"Altmeldung ohne Ziel",field:null,editableInPdf:false}]}/>}/>

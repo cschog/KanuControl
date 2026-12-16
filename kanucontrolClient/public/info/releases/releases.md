@@ -1,3 +1,19 @@
+# Was ist neu? – KanuControl 2.11.2
+
+**Release: 16. Dezember 2026 · Client und Server: 2.11.2**
+
+Bugfix-Release mit folgenden Korrekturen:
+
+- **Teilnehmeransicht:** Beide Listen bleiben ab 1000 CSS-Pixeln nebeneinander; mittlere Breiten verwenden eine kompakte, gut lesbare Schrift. Darunter steht die Kartenansicht mit erreichbarer Listenumschaltung bereit. Namen und Spalten werden vollständig angezeigt.
+- **Verfügbare Personen:** Reine Vermietungspersonen erscheinen nicht mehr in der Teilnehmerauswahl. Personen mit KJFP-Sichtbarkeit bleiben auch dann verfügbar, wenn sie zusätzlich Mieter sind.
+- **Sicherheitsabfragen:** Fehlende Bestätigungen beim Löschen von Mietobjekten, Mietbereichen und Eigenschaften sowie beim Entfernen von Mitgliedschaften, Teilnehmer- und Besatzungszuordnungen ergänzt.
+- **Fehlermeldungen:** API-Fehler erscheinen einmal in der zuständigen Ansicht; die zusätzliche globale Snackbar entfällt. Pflichtfeldhinweise bleiben erhalten.
+- **Performance-Diagnoselog:** Installer mit getrenntem Logpfad, geprüften Dateirechten, Validierung und Wiederherstellung sowie stündlicher Logrotate-Prüfung korrigiert. Die Änderung am Installer muss bei Bedarf gesondert angewendet werden.
+
+Keine neue Datenbankmigration. Client und Server bei einer Bereitstellung gemeinsam aktualisieren. Dieser Commit führt kein Deployment auf TEST oder PROD aus.
+
+---
+
 # Was ist neu? – KanuControl 2.11.1
 
 **Release: 14. Dezember 2026 · Client und Server: 2.11.1**

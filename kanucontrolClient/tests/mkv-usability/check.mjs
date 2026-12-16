@@ -128,6 +128,7 @@ try {
   await page.getByRole('dialog',{name:'Löschen bestätigen'}).getByRole('button',{name:'Löschen',exact:true}).click();
   await page.getByText('Die Beitragsstruktur wird von Freizeit 7 verwendet. Bitte ändern Sie zunächst die Zuordnung der Beitragsstruktur in dieser Veranstaltung.').waitFor();
   assert.equal(deleteAttempts,1,'Bestätigung führt genau eine Löschanfrage aus');
+  assert.equal(await page.locator('.MuiSnackbar-root').count(),0,'Löschfehler ohne zusätzliche globale Meldung');
   await page.getByRole('button',{name:'Archivieren',exact:true}).click();
   await page.getByRole('checkbox',{name:'Archivierte Strukturen anzeigen'}).check();
   await page.getByRole('button',{name:'Reaktivieren',exact:true}).click();
@@ -169,7 +170,12 @@ try {
   assert.equal(await page.getByRole('combobox',{name:'Aktive Veranstaltung'}).inputValue(),'Freizeit 7 (2027-07-01)');
   await page.getByRole('button',{name:'Speichern',exact:true}).click();
   await page.getByText('Test: Umbenennen fehlgeschlagen',{exact:true}).waitFor();
+  assert.equal(await page.getByText('Test: Umbenennen fehlgeschlagen',{exact:true}).count(),1,'API-Fehler erscheint genau einmal');
+  assert.equal(await page.locator('.MuiSnackbar-root').count(),0,'Keine zusätzliche globale API-Fehlermeldung');
+  await page.screenshot({path:`/tmp/kc-single-error-${width}.png`,animations:'disabled'});
   await page.getByRole('button',{name:'OK',exact:true}).click();
+  await page.getByText('Test: Umbenennen fehlgeschlagen',{exact:true}).waitFor({state:'hidden'});
+  assert.equal(await page.locator('.MuiSnackbar-root').count(),0,'Nach OK bleibt keine zweite Meldung zurück');
   assert.equal(await page.getByRole('combobox',{name:'Aktive Veranstaltung'}).inputValue(),'Freizeit 7 (2027-07-01)');
   await page.getByRole('button',{name:'Speichern',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('input[role="combobox"]')?.value==='Freizeit 7 umbenannt (2027-07-01)');
@@ -195,6 +201,14 @@ try {
   await notice.waitFor({state:'hidden'});
 
   assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+  await page.evaluate(()=>{
+   const form=document.createElement('form');
+   const input=document.createElement('input');input.required=true;
+   form.append(input);document.body.append(form);form.requestSubmit();form.remove();
+  });
+  await page.locator('.MuiSnackbar-root').getByText('Bitte korrigieren Sie die rot markierten Pflichtfelder.',{exact:true}).waitFor();
+  await page.locator('.MuiSnackbar-root').getByRole('button').click();
+  await page.locator('.MuiSnackbar-root').waitFor({state:'hidden'});
   await page.close();console.log(`MKV usability ${width}: OK`);
  }
 }finally{await browser.close();}
