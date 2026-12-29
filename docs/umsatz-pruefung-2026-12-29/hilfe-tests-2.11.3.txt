@@ -1,0 +1,3 @@
+PASS Hilfe: 121 interne Links und Überschriftsanker
+PASS Hilfe & Info 375px: alle neun Seiten, Menü, interne Navigation und Layout
+PASS Hilfe & Info 1280px: alle neun Seiten, Menü, interne Navigation und Layout

@@ -11,9 +11,9 @@ const kennzahlen = [
  ["umsatz", "Tatsächlicher Umsatz", "Erbrachte Leistungen mit feststehendem Betrag"],
  ["zahlungen", "Zahlungseingänge", "Eingänge abzüglich Rückzahlungen nach Zahlungsdatum; ohne Kaution und Verrechnungen"],
  ["forderungen", "Offene Forderungen", "Abgerechnete Beträge abzüglich zugeordneter Zahlungen"],
- ["bestaetigt", "Bestätigte Buchungen", "Noch nicht als Umsatz erfasste bestätigte Vermietungen"],
+ ["bestaetigt", "Bestätigte Buchungen", "Geplanter Leistungsumsatz bestätigter oder abrechenbarer Buchungen; kein Zahlungssaldo"],
  ["reservierungen", "Reservierungen", "Noch nicht als Umsatz erfasste reservierte Vermietungen"],
- ["jahresmieten", "Jahresmieten", "Erwartete und abgerechnete Dauermieten; bereits in der Jahresprognose enthalten"],
+ ["jahresmieten", "Jahresmieten", "Jahressoll einschließlich bereits bezahlter Dauermieten; in der Prognose enthalten"],
  ["prognose", "Jahresprognose", "Gesamter erwarteter Umsatz nach Leistungsjahr / Mietjahr; ohne Doppelzählungen"],
 ] as const;
 type Kennzahl = typeof kennzahlen[number][0];
@@ -115,7 +115,7 @@ export default function FinanzDashboardPage() {
    <Dialog open={detailsOpen} onClose={closeDetails} fullWidth maxWidth="xl" fullScreen={mobil} aria-labelledby="finanz-details-titel" slotProps={{ paper: { id: "finanz-details" } }}>
     <DialogTitle id="finanz-details-titel">{kennzahlen.find(k => k[0] === metric)?.[1]} · Einzelpositionen {jahr}</DialogTitle>
     <DialogContent dividers sx={{ p: 0 }}>
-     <Box sx={{ p: 2 }}><Typography>{objektOptionen(data.finanzen.positionen).find(o => o.id === objekt)?.name ?? (objekt ? `Mietobjekt ${objekt}` : "Alle Mietobjekte")} · {rows.filter(p => p[metric] !== 0).length} Positionen · Summe {euro(sum(metric))}</Typography><Typography variant="body2" color="text.secondary">Öffne die Abrechnung für Zahlungen und Abrechnungsdetails oder die Buchung für die Vermietungsdaten.</Typography></Box>
+     <Box sx={{ p: 2 }}><Typography>{objektOptionen(data.finanzen.positionen).find(o => o.id === objekt)?.name ?? (objekt ? `Mietobjekt ${objekt}` : "Alle Mietobjekte")} · {rows.filter(p => p[metric] !== 0).length} Positionen · Summe {euro(sum(metric))}</Typography><Typography variant="body2" color="text.secondary">{metric === "bestaetigt" ? "Diese Beträge sind geplanter Leistungsumsatz, keine Zahlungsforderungen. Abgeschlossene Buchungen sind hier nicht enthalten. " : ""}Öffne die Abrechnung für Zahlungen und Abrechnungsdetails oder die Buchung für die Vermietungsdaten.</Typography></Box>
     <TableContainer sx={{ display: { xs: "none", md: "block" } }}><Table size="small" aria-label="Nachvollziehbare Finanzkennzahlen"><TableHead><TableRow><TableCell>Zuordnung</TableCell><TableCell>Buchung / Vertrag</TableCell><TableCell>Mietobjekt / Bereiche</TableCell><TableCell>Berechnungsgrund</TableCell><TableCell align="right">Betrag</TableCell><TableCell>Details</TableCell></TableRow></TableHead><TableBody>
      {rows.filter(p => p[metric] !== 0).map((p, i) => <TableRow key={i}><TableCell>{new Intl.DateTimeFormat("de-DE").format(new Date(p.datum + "T12:00:00"))}</TableCell><TableCell>{p.buchungsnummer ?? (p.buchungId !== null ? `#${p.buchungId}` : p.mietverhaeltnisId !== null ? `Vertrag #${p.mietverhaeltnisId}` : "Sonstige Einnahme")}<Typography variant="caption" display="block">{p.status} · {p.quelle}</Typography></TableCell><TableCell>{p.mietobjekt}<Typography variant="caption" display="block">{p.mietbereiche.join(" + ")}</Typography></TableCell><TableCell>{p.grund}{p.geschaetzt && <Typography variant="caption" display="block">Betrag geschätzt / Prüffall</Typography>}</TableCell><TableCell align="right" sx={{ whiteSpace: "nowrap" }}>{euro(p[metric])}</TableCell><TableCell>{detailAktionen(p)}</TableCell></TableRow>)}
      {!rows.some(p => p[metric] !== 0) && <TableRow><TableCell colSpan={6}>Keine Positionen für diese Auswahl.</TableCell></TableRow>}

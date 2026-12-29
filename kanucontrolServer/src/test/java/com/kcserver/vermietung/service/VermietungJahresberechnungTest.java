@@ -6,6 +6,7 @@ import com.kcserver.vermietung.enumtype.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import java.math.*;
 import java.time.*;
 import java.util.*;
@@ -35,7 +36,7 @@ class VermietungJahresberechnungTest {
   var d=calc(2027,List.of(booking(1,2027,status,"1000")),List.of());
   amount("1000",d.prognose());amount("0",d.umsatz());amount("0",d.zahlungen());amount("0",d.forderungen());
   amount(status==Buchungsstatus.RESERVIERT?"1000":"0",d.reservierungen());
-  amount(status==Buchungsstatus.RESERVIERT?"0":"1000",d.bestaetigt());
+  amount(status==Buchungsstatus.RESERVIERT||status==Buchungsstatus.ABGESCHLOSSEN?"0":"1000",d.bestaetigt());
  }
  @Test void frueheZahlungErzeugtKeinenLeistungsumsatzUndKeineDoppelzaehlung(){
   var b=booking(1,2027,Buchungsstatus.BESTAETIGT,"1000");
@@ -136,7 +137,7 @@ class VermietungJahresberechnungTest {
   var historical=FinanzDashboardService.calculate(2027,today,new BigDecimal("25000"),List.of(),bs,List.of());
   amount("12650",historical.prognose());amount("1555.65",f.prognose().subtract(historical.prognose()));
   amount("14205.65",f.prognose());amount("0",f.umsatz());amount("0",f.zahlungen());amount("650",f.jahresmieten());
-  amount("11234.56",f.bestaetigt().subtract(f.jahresmieten()));amount("2321.09",f.reservierungen());
+  amount("11234.56",f.bestaetigt());amount("2321.09",f.reservierungen());
   assertEquals(UmsatzBerechnung.ausJahresfinanzen(f,new UmsatzEinstellung()).prognose(),FinanzDashboardService.ausJahresfinanzen(f,calc(2026,List.of(),List.of()),new BigDecimal("25000")).prognose());
  }
  @Test void zusaetzeWerdenEindeutigDemBekanntenMietobjektZugeordnet(){
@@ -161,6 +162,37 @@ class VermietungJahresberechnungTest {
   var d=calc(2026,List.of(booking(1,2026,status,"1000")),List.of());
   amount("0",d.umsatz());amount("1000",d.prognose());
   amount(status==Buchungsstatus.RESERVIERT?"1000":"0",d.reservierungen());
+ }
+
+ @ParameterizedTest @CsvSource({"120,119.01", "240,238.03"})
+ void bezahlteAbgeschlosseneJahresmietenErzeugenKeineBestaetigteRestplanung(String rent,String earned){
+  var b=annual(1,2025,rent);b.setStatus(Buchungsstatus.ABGESCHLOSSEN);
+  var payment=fixtures.move(b,"2026-01-15",Finanzkategorie.MIETE,Finanzbewegungsart.EINGANG,rent);
+  var f=calc(2026,List.of(b),List.of(payment));
+  amount(rent,f.prognose());amount(rent,f.jahresmieten());amount(rent,f.zahlungen());amount("0",f.forderungen());amount("0",f.bestaetigt());
+  amount(earned,f.umsatz());
+  var row=f.positionen().stream().filter(p->p.prognose().signum()!=0).findFirst().orElseThrow();
+  assertTrue(row.grund().contains("vollständig bezahlt"));assertTrue(row.grund().contains("kein Abrechnungsbeleg hinterlegt"));
+  assertTrue(row.grund().contains("kein zusätzlicher Zahlungsanspruch"));
+  assertFalse(row.grund().contains("noch nicht abgerechnet"));
+  var light=UmsatzBerechnung.ausJahresfinanzen(f,new UmsatzEinstellung());
+  assertEquals(f.prognose(),light.prognose());
+ }
+ @ParameterizedTest @CsvSource({"2026-03-01,80", "2026-12-29,80", "2026-12-30,0"})
+ void abgeschlosseneTagesbuchungIstErbrachteLeistungSobaldIhrLeistungstagErreichtIst(String date,String actual){
+  var b=booking(1,2026,Buchungsstatus.ABGESCHLOSSEN,"80");var day=LocalDate.parse(date);
+  b.setAnreise(day.atTime(10,0));b.setAbreise(day.atTime(16,0));b.setAbschlussRevision(1);
+  var payment=fixtures.move(b,"2026-01-15",Finanzkategorie.MIETE,Finanzbewegungsart.EINGANG,"80");
+  var f=calc(2026,List.of(b),List.of(payment));
+  amount("80",f.prognose());amount("80",f.zahlungen());amount(actual,f.umsatz());amount("0",f.bestaetigt());amount("0",f.forderungen());
+ }
+ @Test void echteOffeneJahresforderungBleibtVonAbschlussstatusUndLeistungsabgrenzungGetrennt(){
+  var b=annual(1,2025,"120");b.setStatus(Buchungsstatus.ABGESCHLOSSEN);
+  var moves=List.of(fixtures.move(b,"2026-01-15",Finanzkategorie.MIETE,Finanzbewegungsart.EINGANG,"120"),fixtures.move(b,"2026-02-01",Finanzkategorie.MIETE,Finanzbewegungsart.RUECKZAHLUNG,"20"));
+  var f=calc(2026,today,List.of(b),moves,List.of(invoice(b,2026,"120")),List.of());
+  amount("120",f.prognose());amount("100",f.zahlungen());amount("20",f.forderungen());amount("0",f.bestaetigt());
+  assertTrue(f.positionen().stream().anyMatch(p->p.grund().contains("teilweise bezahlt")));
+  assertFalse(f.positionen().stream().anyMatch(p->p.grund().contains("kein zusätzlicher Zahlungsanspruch")));
  }
 
 }

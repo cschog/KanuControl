@@ -14,7 +14,7 @@ Beide Ansichten unterstützen alle oder einzelne Mietobjekte anhand ihrer ID. Di
 
 ## Prüfungen
 
-- 110 ausgewählte Backend-Tests erfolgreich, darunter 23 Fälle des neuen Kerns.
+- Basisprüfung vor der nachstehenden Zahlungsstatuskorrektur: 110 ausgewählte Backend-Tests erfolgreich, darunter 23 Fälle des neuen Kerns.
 - Status, Vorauszahlungen, Rückzahlungen, Kaution/Verrechnung, Rechnungskorrektur, unbefristeter Beginn in einem früheren Jahr, fehlende Jahresperioden, endliche Mehrjahresmiete und centgenaue Aufteilungen.
 - Neue Nullable-Snapshotspalte mit Migration, wiederholter Anwendung und Rollback in zwei isolierten H2-Mandantenschemas geprüft. Historische Datensätze bleiben unverändert.
 - Bestehende Verbrauchsschätzungs-, Warn-, Hintergrund-, Hibernate-, Berechtigungs- und Jahresabrechnungstests erfolgreich.
@@ -51,3 +51,21 @@ Die Auswahl von Jahr, Mietobjekt und Kennzahl sowie der Dialogzustand liegen in 
 Der Browser-Test verwendet jetzt auch die echte `AbrechnungPage` mit synthetischen Daten. Er prüft den Klick auf den Betrag, alle sieben Kacheln per Tastatur, beide Detailziele, eine ältere aufgeklappte Dauermiete, Rückkehr mit erhaltenem Objekt-/Kennzahlfilter, Neuladen, leere Kategorien und die mobile Dialogansicht. Die Umsatzberechnung im Backend bleibt unverändert; Backend-Tests werden für diese reine Frontend-Nachbesserung nicht erneut ausgeführt.
 
 Visuelle Nachweise: [Detaildialog Desktop](umsatz-pruefung-2026-12-29/finanz-details-desktop.png), [Detaildialog mobil](umsatz-pruefung-2026-12-29/finanz-details-mobil.png). Der [Browser-Prüflauf](umsatz-pruefung-2026-12-29/frontend-tests.txt) enthält die ergänzte Navigation; Frontend-Build und `git diff --check` ergänzen die Prüfung.
+
+## Versionsabschluss 2.11.3
+
+Die Umsatzkorrektur und ihre Detailnavigation werden gemeinsam als Bugfix-Paket 2.11.3 geführt. Client, Server und beide Projektversionsfelder der npm-Lockdatei stimmen überein; Abhängigkeiten wurden nicht neu aufgelöst. README, aktuelle Hilfe-/Infoseiten und Releasehinweise wurden abgeglichen. Der Frontend-Build und die Backend-Kompilierung sind erfolgreich; die tatsächliche Versionsübernahme wurde im Bundle und in der generierten Backend-Konfiguration geprüft. Die bestehende Hilfe-/Info-Prüfung validiert 121 interne Links/Anker und alle neun Hilfeseiten bei 375 und 1280 Pixeln. Historische Nachweise behalten ihren ursprünglichen Stand.
+
+[Versionsprüfung 2.11.3](umsatz-pruefung-2026-12-29/version-2.11.3.json), [Releasehinweise mobil](umsatz-pruefung-2026-12-29/release-2.11.3-mobil.png), [Releasehinweise Desktop](umsatz-pruefung-2026-12-29/release-2.11.3-desktop.png). Kein Deployment durchgeführt.
+
+## Korrektur: Bezahlte Abschlüsse sind keine bestätigte Restplanung
+
+Die bisherige Zuordnung verwendete für alle nicht reservierten Buchungen den rechnerisch noch nicht erbrachten Leistungsanteil als „Bestätigte Buchungen“. Dadurch erschienen selbst abgeschlossene Jahresmieten mit kleinen Restanteilen bis Jahresende in dieser Kennzahl. Die Beträge waren keine offenen Zahlungen. Jetzt ist die Kennzahl auf BESTAETIGT und ABRECHENBAR begrenzt; ABGESCHLOSSEN ist ausgeschlossen. Die zeitliche Leistungsabgrenzung, Zahlungsbewegungen, echte Forderungen und die Jahresprognose bleiben eigenständige Größen.
+
+Zusätzlich wurde eine abgeschlossene Kurzzeitbuchung mit gleichem An- und Abreisetag dauerhaft als nicht erbracht behandelt, weil der Datumsunterschied null ist. Sobald der Leistungstag erreicht und die Leistung als abrechenbar/abgeschlossen festgestellt ist, zählt nun ihr bekannter Betrag vollständig als erbrachter Umsatz. Zukünftige Leistungstage werden weiter nicht vorweggenommen.
+
+Der Berechnungsgrund trennt den zugeordneten Zahlungsstand vom hinterlegten Abrechnungsbeleg. „Kein Abrechnungsbeleg hinterlegt“ ersetzt die irreführende Behauptung „noch nicht abgerechnet“. Für abgeschlossene Jahresmieten wird eine verbleibende Zeitabgrenzung ausdrücklich als kein zusätzlicher Zahlungsanspruch bezeichnet. Keine historischen Zahlungs- oder Buchungsdaten wurden verändert. Die Korrektur gehört zum Paket 2.11.3.
+
+Zusätzliche Regressionen prüfen vollständig bezahlte abgeschlossene Jahresmieten, Tagesbuchungen vor/am/nach dem Stichtag sowie eine echte Restforderung nach Rückzahlung. Die öffentliche Testbasis verwendet ausschließlich synthetische Beträge; produktive Prüfergebnisse bleiben lokal.
+
+Aktueller Prüfstand 2.11.3: **116 Backend-Tests erfolgreich, 0 Fehler, 0 Fehlschläge, 0 übersprungen**, darunter 29 Fälle des gemeinsamen Kerns. Zusätzlich 5 Browser-Prüfgruppen, Frontend-Build, 121 Hilfelinks/Anker und alle neun Hilfeseiten bei 375 und 1280 Pixeln erfolgreich. Nachweise: [Backend 2.11.3](umsatz-pruefung-2026-12-29/backend-tests-2.11.3.json), [Browser 2.11.3](umsatz-pruefung-2026-12-29/frontend-tests-2.11.3.txt), [Hilfe 2.11.3](umsatz-pruefung-2026-12-29/hilfe-tests-2.11.3.txt). Keine vollständige projektweite Testsuite oder PostgreSQL-TEST-/PROD-Migration durchgeführt; keine produktive Bereitstellung.

@@ -10,10 +10,10 @@ Die sieben Kennzahlen werden aus denselben Einzelpositionen gebildet:
 
 | Kennzahl | Regel |
 | --- | --- |
-| Tatsächlicher Umsatz | Bereits erbrachter, wertmäßig bekannter Leistungsanteil. Bei Kurzzeitbuchungen ist zusätzlich der Status ABRECHENBAR oder ABGESCHLOSSEN erforderlich; ein vergangenes Datum allein beweist keine erbrachte Leistung. Bestätigte Jahresmieten entstehen laufend. Tagesgenaue Aufteilung abgeschlossener Leistungstage; Mietende ist exklusiv. Ungeklärte Verbrauchskosten erhöhen nur die Erwartung, nicht den tatsächlichen Umsatz. |
+| Tatsächlicher Umsatz | Bereits erbrachter, wertmäßig bekannter Leistungsanteil. Bei Kurzzeitbuchungen ist zusätzlich der Status ABRECHENBAR oder ABGESCHLOSSEN erforderlich; ein vergangenes Datum allein beweist keine erbrachte Leistung. Bestätigte Jahresmieten entstehen laufend. Tagesgenaue Aufteilung abgeschlossener Leistungstage; Mietende ist exklusiv; abgeschlossene Kurzzeitbuchungen mit An- und Abreise am selben Tag gelten ab diesem Leistungstag vollständig als erbracht. Ungeklärte Verbrauchskosten erhöhen nur die Erwartung, nicht den tatsächlichen Umsatz. |
 | Zahlungseingänge | Tatsächliche Eingänge abzüglich Rückzahlungen im Jahr des Zahlungsdatums und bis zum Berechnungsstichtag. Kaution und interne Verrechnungen sind ausgeschlossen. Auch Zahlungen anderer Leistungsjahre und ausgeschlossener Buchungsstatus bleiben sichtbar. |
 | Offene Forderungen | Bereits abgerechnetes Leistungssoll abzüglich zugeordneter Nettozahlungen, mindestens null. Ein bloßer Buchungsstatus BESTAETIGT ist keine Rechnung. |
-| Bestätigte Buchungen | Noch nicht als tatsächlicher Umsatz erfasster Anteil von BESTAETIGT, ABRECHENBAR und ABGESCHLOSSEN. Der Status allein beweist weder Leistungserbringung noch Zahlung. |
+| Bestätigte Buchungen | Noch nicht als tatsächlicher Umsatz erfasster Anteil von BESTAETIGT und ABRECHENBAR. Abgeschlossene Buchungen werden hier nicht aufgeführt. Die Kennzahl ist kein Zahlungssaldo. |
 | Reservierungen | Noch nicht als tatsächlicher Umsatz erfasster Anteil von RESERVIERT. |
 | Jahresmieten | Gesamtes erwartetes Jahressoll jährlicher Mietverhältnisse einschließlich bereits erbrachter und abgerechneter Teile. Diese Kennzahl überschneidet sich bewusst mit Umsatz und Buchungsstatus. |
 | Jahresprognose | Einmaliges Leistungssoll aller berücksichtigten Buchungen/Jahresperioden plus zusätzliche klassifizierte Positionen. Zahlungen und Abrechnungen werden nicht noch einmal addiert. |
@@ -39,6 +39,12 @@ Kautionsbewegungen werden aus Umsatz und Zahlungseingängen der Vermietung ausge
 Vereinbarte Miete, Rabatte, Reinigung, Zusatzleistungen und die vorhandene Verbrauchsschätzung werden weiterverwendet. Gespeicherte beziehungsweise festgestellte Verbrauchskosten haben Vorrang vor Schätzungen; manuelle Gesamtverbrauchsschätzungen ersetzen nur nicht finalisierte Schätzungen. Bei Verbrauchskostenerlass bleibt der Verbrauch vollständig ausgeschlossen. Zahlungsplanungstermine bleiben gespeichert und bearbeitbar, verschieben aber keinen Leistungsumsatz mehr. Zusatzpositionen sind ausschließlich für noch nicht enthaltene Leistungen/Korrekturen vorgesehen; bei bereits vereinnahmten historischen Zusatzpositionen ist das vorhandene Datum zugleich die angenommene Leistungs- und Zahlungszuordnung.
 
 Die Mietbereichsgruppierung verteilt eine gemeinsame Leistungsposition wie bisher proportional zu den vereinbarten Nettomieten, bei fehlendem Mietgewicht gleichmäßig, und weist Centreste einmal zu. Es handelt sich nicht um getrennt gebuchte Rechnungspositionen. Die ursprüngliche Mehrbereichsposition bleibt sichtbar.
+
+## Bezahlte Abschlüsse und zeitliche Leistungsabgrenzung
+
+Zeitanteile von Jahresmieten bis zum Kalenderjahresende sind keine offenen Zahlungen. Eine abgeschlossene Jahresmiete erscheint deshalb nicht unter „Bestätigte Buchungen“, selbst wenn ihre Leistung zeitanteilig noch bis Jahresende läuft. Der tatsächliche Leistungsumsatz bleibt davon getrennt: Er entsteht nach dem Leistungszeitraum, nicht erst durch Zahlung und auch nicht automatisch vollständig durch eine Vorauszahlung. Das Jahressoll bleibt vollständig in Jahresmieten und Prognose enthalten. Eine echte, bereits abgerechnete Restforderung bleibt unter „Offene Forderungen“ sichtbar.
+
+Die Einzelposition nennt den tatsächlichen zugeordneten Zahlungsstand („vollständig bezahlt“, „teilweise bezahlt“ oder keine zugeordnete Zahlung) getrennt vom vorhandenen Abrechnungsbeleg. Ein fehlendes in KC hinterlegtes Abrechnungsdokument wird nicht mehr als „noch nicht abgerechnet“ behauptet. Rechnerische Leistungsabgrenzungen bei abgeschlossenen Jahresmieten sind ausdrücklich kein zusätzlicher Zahlungsanspruch. Abgeschlossene Tagesbuchungen mit gleichem An- und Abreisetag erzeugen keinen künstlichen Restbetrag.
 
 ## Ursache und Nachweise
 

@@ -93,7 +93,10 @@ public final class VermietungJahresberechnung {
    LocalDate cutoff=bis.isBefore(heute)?bis:heute;
    BigDecimal actual=ZERO;
    boolean performanceEstablished=b.getStatus()==Buchungsstatus.ABRECHENBAR||b.getStatus()==Buchungsstatus.ABGESCHLOSSEN||annualRent&&b.getStatus()==Buchungsstatus.BESTAETIGT;
-   if(performanceEstablished&&cutoff.isAfter(von)){
+   if(performanceEstablished&&bis.equals(von)&&!heute.isBefore(von)){
+    // Same-day rentals are a complete service, not a zero-day allocation.
+    actual=share.signum()==0?ZERO:known;
+   }else if(performanceEstablished&&cutoff.isAfter(von)){
     if(assigned){
      long days=Math.max(1,ChronoUnit.DAYS.between(von,bis));
      actual=known.multiply(BigDecimal.valueOf(ChronoUnit.DAYS.between(von,cutoff))).divide(BigDecimal.valueOf(days),2,RoundingMode.HALF_UP);
@@ -111,10 +114,12 @@ public final class VermietungJahresberechnung {
    }
    BigDecimal future=share.subtract(actual);
    BigDecimal reserved=b.getStatus()==Buchungsstatus.RESERVIERT?future:ZERO;
-   BigDecimal confirmed=b.getStatus()!=Buchungsstatus.RESERVIERT?future:ZERO;
+   BigDecimal confirmed=Set.of(Buchungsstatus.BESTAETIGT,Buchungsstatus.ABRECHENBAR).contains(b.getStatus())?future:ZERO;
+   String payment=total.signum()==0?"kein Mietentgelt":paid.compareTo(total)>=0?"vollständig bezahlt":paid.signum()>0?"teilweise bezahlt":"keine zugeordnete Zahlung erfasst";
+   String accrual=annualRent&&b.getStatus()==Buchungsstatus.ABGESCHLOSSEN&&future.signum()>0&&paid.compareTo(total)>=0?" · zeitliche Leistungsabgrenzung bis "+bis+", kein zusätzlicher Zahlungsanspruch":"";
    var date=assigned?LocalDate.of(jahr,1,1).isBefore(von)?von:LocalDate.of(jahr,1,1):von.isBefore(LocalDate.of(jahr,1,1))?LocalDate.of(jahr,1,1):von;
    rows.add(row(b,date,actual,ZERO,due,confirmed,reserved,annualRent?share:ZERO,share,estimate,
-    (annualRent?"Jahresmiete "+jahr:"Vermietungsleistung "+von+" bis "+bis)+" · "+(invoiced?"abgerechnet":"noch nicht abgerechnet")+(statement!=null?" · Beleg #"+statement.id()+" · Abrechnungsjahr "+(statement.jahr()!=null?statement.jahr():statement.erstellt()==null?"unbekannt":statement.erstellt().atZone(ZoneId.of("Europe/Berlin")).getYear()):"")+(estimate?" · Betrag geschätzt / nicht abschließend belegt":"")+(estimate&&v.hinweis()!=null&&!(plan!=null&&plan.getVerbrauchSchaetzung()!=null)?" · "+v.hinweis():"")+(plan!=null&&plan.getHinweis()!=null?" · "+plan.getHinweis():"")));
+    (annualRent?"Jahresmiete "+jahr:"Vermietungsleistung "+von+" bis "+bis)+" · "+payment+" · "+(invoiced?"Abrechnungsbeleg hinterlegt":"kein Abrechnungsbeleg hinterlegt")+accrual+(statement!=null?" · Beleg #"+statement.id()+" · Abrechnungsjahr "+(statement.jahr()!=null?statement.jahr():statement.erstellt()==null?"unbekannt":statement.erstellt().atZone(ZoneId.of("Europe/Berlin")).getYear()):"")+(estimate?" · Betrag geschätzt / nicht abschließend belegt":"")+(estimate&&v.hinweis()!=null&&!(plan!=null&&plan.getVerbrauchSchaetzung()!=null)?" · "+v.hinweis():"")+(plan!=null&&plan.getHinweis()!=null?" · "+plan.getHinweis():"")));
    if(estimate&&statement==null&&!v.vollstaendig())hints.add("Buchung "+b.getBuchungsnummer()+": Verbrauchskosten geschätzt oder unvollständig; tatsächlicher Umsatz wird für noch unklare Verbrauchskosten erst bei feststehendem Betrag ausgewiesen.");
   }
   // Missing future annual periods: use the latest known agreed rent, without writing draft bookings.

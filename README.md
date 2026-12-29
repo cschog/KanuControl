@@ -2,7 +2,9 @@
 
 Webbasierte Vereins-, Veranstaltungs- und Vermietungsverwaltung für Kanuvereine und Kanuverbände.
 
-**Client und Server:** 2.11.2 · **Versionsstand:** 16. Dezember 2026
+**Client und Server:** 2.11.3 · **Versionsstand:** 29. Dezember 2026
+
+Release 2.11.3 vereinheitlicht Umsatzampel und Finanz-Dashboard, trennt Leistungsumsatz, Zahlungen und Forderungen, berücksichtigt Jahresmieten und Jahresabrechnungen und öffnet Details direkt aus den Kennzahlenkacheln. Eine additive Tenant-Migration ergänzt Betragssnapshots für neue Jahresabrechnungen; historische Daten bleiben unverändert. Details in den [Releasehinweisen](kanucontrolClient/public/info/releases/V2.11.3.md).
 
 Release 2.11.2 korrigiert die responsive Teilnehmeransicht, die KJFP-Personenauswahl, fehlende Löschbestätigungen, doppelte API-Fehlermeldungen und den Performance-Logrotate-Installer. Keine neue Datenbankmigration; Details in den [Releasehinweisen](kanucontrolClient/public/info/releases/V2.11.2.md).
 

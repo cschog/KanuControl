@@ -10,6 +10,12 @@ Client und Server verwenden gemeinsam MAJOR.MINOR.PATCH. Ein auslieferbares Änd
 
 V3.0.0 bleibt für das zuverlässig funktionierende Fahrtenmodul reserviert.
 
+## Verbindlicher Abschluss jeder Änderung
+
+Auf ausdrücklichen Benutzerwunsch werden bei jedem abgeschlossenen auslieferbaren Änderungspaket die Versionsnummern und Releasehinweise unaufgefordert mitgeführt, bevor der Stand auf GitHub aktualisiert wird. Kleine kompatible Korrekturen erhalten eine neue PATCH-Version; neue kompatible Funktionen eine MINOR-Version gemäß obiger Tabelle. Mehrere zusammengehörige, noch nicht versionierte Korrekturen dürfen zu einem Paket zusammengefasst werden. Nicht jeder Zwischencommit erhält eine eigene Version. Bereits veröffentlichte Versionsnummern und Release-Tags werden nicht nachträglich wiederverwendet oder verschoben.
+
+Client, Server und beide Projektversionsfelder der npm-Lockdatei gemeinsam aktualisieren. Aktuelle Releasehinweise, eine eigene `V<Version>.md`, README, Hilfeübersicht, betroffene Bedienungsanleitungen und „Über KanuControl“ ebenfalls abgleichen. Historische Releasehinweise und Prüfungsnachweise behalten ihren damaligen Stand. Diese Regel gilt auch bei reinen Frontend-Korrekturen; Client und Server kennzeichnen weiterhin dasselbe auslieferbare Paket. Das WordPress-Plugin bleibt unabhängig.
+
 ## Gemeinsam zu pflegende Versionsfelder
 
 - `kanucontrolClient/package.json`: `version`.

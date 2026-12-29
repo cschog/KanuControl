@@ -1,0 +1,19 @@
+{
+  "version": "2.11.3",
+  "datum": "2026-12-29",
+  "client": "2.11.3",
+  "server": "2.11.3",
+  "npmLockRoot": "2.11.3",
+  "npmLockProjekt": "2.11.3",
+  "abhaengigkeiten": "unverändert",
+  "frontendBuild": "erfolgreich; Version im Bundle geprüft",
+  "backendCompile": "erfolgreich; app.version=2.11.3 geprüft",
+  "hilfe": {
+    "interneLinksUndAnker": 121,
+    "mobil375px": "alle neun Seiten erfolgreich",
+    "desktop1280px": "alle neun Seiten erfolgreich"
+  },
+  "backendRegressionstests": "116 Tests erfolgreich, 0 Fehler, 0 Fehlschläge, 0 übersprungen; einschließlich bezahlter Abschlüsse und Tagesbuchungen",
+  "deployment": "nicht ausgeführt",
+  "frontendRegressionstests": "5 Browser-Prüfgruppen erfolgreich"
+}

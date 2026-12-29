@@ -1,8 +1,8 @@
 # Hilfe und Bedienungsanleitungen
 
-**Dokumentationsstand: 16. Dezember 2026 · Version: KanuControl 2.11.2**
+**Dokumentationsstand: 29. Dezember 2026 · Version: KanuControl 2.11.3**
 
-Die Hilfe beschreibt die Funktionen und Bedienverbesserungen von Release 2.11.2. Welche Fassung in DEV, TEST oder PROD läuft, hängt von der jeweiligen Bereitstellung ab.
+Die Hilfe beschreibt die Funktionen und Bedienverbesserungen von Release 2.11.3. Welche Fassung in DEV, TEST oder PROD läuft, hängt von der jeweiligen Bereitstellung ab.
 
 Wähle die Anleitung für den Bereich, in dem du arbeiten möchtest. Die Module haben eigene Abläufe und einen eigenen Arbeitskontext.
 
