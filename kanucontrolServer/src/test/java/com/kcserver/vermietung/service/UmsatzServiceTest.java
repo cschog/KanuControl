@@ -16,7 +16,7 @@ class UmsatzServiceTest {
  BuchungRepository bookings=mock(BuchungRepository.class);BuchungFinanzbewegungRepository moves=mock(BuchungFinanzbewegungRepository.class);
  BuchungVerbrauchskostenRepository snapshots=mock(BuchungVerbrauchskostenRepository.class);VerbrauchsabrechnungService billing=mock(VerbrauchsabrechnungService.class);
  VerbrauchskostenRepository tariffs=mock(VerbrauchskostenRepository.class);
- UmsatzService service=new UmsatzService(configs,plans,extras,bookings,moves,snapshots,billing,tariffs);
+ UmsatzService service=new UmsatzService(configs,plans,extras,bookings,moves,snapshots,billing,tariffs,mock(VermietungAbrechnungRepository.class),mock(MietverhaeltnisRepository.class));
  Buchung future(){var b=new UmsatzBerechnungTest().booking(1,UmsatzService.heute().getYear()+1,Buchungsstatus.RESERVIERT,"1000");b.setVerbrauchsarten("GAS,WASSER,STROM");return b;}
  Verbrauchskosten tariff(Buchung b,Verbrauchsart art,Verbrauchsabrechnungsart typ,String amount){var t=new Verbrauchskosten();t.setId((long)art.ordinal()+1);t.setBezeichnung(art.name());t.setMietobjekt(b.getMietobjekt());t.setVerbrauchsart(art);t.setAbrechnungsart(typ);t.setPreise(List.of(new Verbrauchspreis(LocalDate.of(2020,1,1),null,new BigDecimal(amount))));return t;}
  @BeforeEach void setup(){when(configs.findById(1)).thenReturn(Optional.of(new UmsatzEinstellung()));}

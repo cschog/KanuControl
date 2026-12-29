@@ -6,7 +6,7 @@ public record FinanzDashboardDTO(int jahr, LocalDate stand, BigDecimal umsatzgre
     BigDecimal umsatz, BigDecimal vorjahresumsatz, BigDecimal verbleibend,
     BigDecimal geplantOffen, BigDecimal buchungsprognose, BigDecimal trendprognose,
     BigDecimal prognose, int unbefristeteBuchungen, List<Monat> monate, List<Buchung> buchungen,
-    List<Quelle> quellen) {
+    List<Quelle> quellen, JahresfinanzenDTO finanzen, JahresfinanzenDTO vorjahrFinanzen) {
     public record Monat(int monat, BigDecimal umsatz, BigDecimal kumuliert, BigDecimal vorjahrKumuliert) {}
     public record Buchung(Long id, String nummer, String mieter, String mietobjekt, String quelle, String status,
         BigDecimal umsatz, BigDecimal geplantOffen) {}

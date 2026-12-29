@@ -25,7 +25,7 @@ public class UmsatzAenderungsListener implements PostInsertEventListener,PostUpd
  public void changed(Object entity,Object id){
   if(entity==null||!TransactionSynchronizationManager.isSynchronizationActive()||TransactionSynchronizationManager.isCurrentTransactionReadOnly())return;
   String type=org.hibernate.Hibernate.getClass(entity).getSimpleName();
-  if(!(type.startsWith("Buchung")||Set.of("UmsatzEinstellung","UmsatzPlanung","UmsatzZusatz","Verbrauchskosten","Mietobjekt","Zaehlerstand").contains(type)))return;
+  if(!(type.startsWith("Buchung")||Set.of("UmsatzEinstellung","UmsatzPlanung","UmsatzZusatz","Verbrauchskosten","Mietobjekt","Zaehlerstand","VermietungAbrechnung","Mietverhaeltnis").contains(type)))return;
   String tenant=TenantContext.getCurrentTenant();
   if(tenant==null||tenant.isBlank())return;
   var booking=entity instanceof com.kcserver.vermietung.entity.Buchung b?b:

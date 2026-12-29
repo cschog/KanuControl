@@ -1,5 +1,7 @@
 import apiClient from "@/core/api/client/apiClient";
 export interface UmsatzPosition {
+ mietbereichGewichte?: Record<string, number>;
+ mietobjektId?: number | null;
  buchungId: number | null; buchungsnummer: string | null; zusatzId: number | null;
  mietobjekt: string; mietbereiche: string[]; quelle: string; buchungsstatus: string;
  datum: string; betrag: number; vereinnahmt: boolean; geschaetzt: boolean; terminGeschaetzt: boolean; grund: string;

@@ -1,4 +1,54 @@
-# Umsatzüberwachung Vermietung – Version 2.9.0
+# Umsatzüberwachung und Finanz-Dashboard
+
+Stand: 29. Dezember 2026. Lokale Implementierung; kein Deployment.
+
+## Verbindliche Berechnung ab dieser Korrektur
+
+`UmsatzService.finanzen(jahr)` lädt Buchungen aller Mietobjekte, das Zahlungsbuch, bestehende Verbrauchssnapshots und die bewährte Verbrauchsschätzung, Planungen, Zusatzpositionen, Abrechnungsmetadaten und Dauermietverträge. `VermietungJahresberechnung` ist der gemeinsame, schreibfreie Berechnungskern. Die Ampel und ihre Warnprüfung verwenden dessen Ergebnis über `UmsatzBerechnung.ausJahresfinanzen`; das Dashboard über `FinanzDashboardService.ausJahresfinanzen`. Es gibt keine lineare Trendhochrechnung in der neuen Jahresprognose. Die bisherigen statischen Zahlungsjahres-/Dashboardrechner sind ausdrücklich veraltet und nur noch für historische Vergleichs- und Regressionstests vorhanden; kein produktiver Leseweg ruft sie auf.
+
+Die sieben Kennzahlen werden aus denselben Einzelpositionen gebildet:
+
+| Kennzahl | Regel |
+| --- | --- |
+| Tatsächlicher Umsatz | Bereits erbrachter, wertmäßig bekannter Leistungsanteil. Bei Kurzzeitbuchungen ist zusätzlich der Status ABRECHENBAR oder ABGESCHLOSSEN erforderlich; ein vergangenes Datum allein beweist keine erbrachte Leistung. Bestätigte Jahresmieten entstehen laufend. Tagesgenaue Aufteilung abgeschlossener Leistungstage; Mietende ist exklusiv. Ungeklärte Verbrauchskosten erhöhen nur die Erwartung, nicht den tatsächlichen Umsatz. |
+| Zahlungseingänge | Tatsächliche Eingänge abzüglich Rückzahlungen im Jahr des Zahlungsdatums und bis zum Berechnungsstichtag. Kaution und interne Verrechnungen sind ausgeschlossen. Auch Zahlungen anderer Leistungsjahre und ausgeschlossener Buchungsstatus bleiben sichtbar. |
+| Offene Forderungen | Bereits abgerechnetes Leistungssoll abzüglich zugeordneter Nettozahlungen, mindestens null. Ein bloßer Buchungsstatus BESTAETIGT ist keine Rechnung. |
+| Bestätigte Buchungen | Noch nicht als tatsächlicher Umsatz erfasster Anteil von BESTAETIGT, ABRECHENBAR und ABGESCHLOSSEN. Der Status allein beweist weder Leistungserbringung noch Zahlung. |
+| Reservierungen | Noch nicht als tatsächlicher Umsatz erfasster Anteil von RESERVIERT. |
+| Jahresmieten | Gesamtes erwartetes Jahressoll jährlicher Mietverhältnisse einschließlich bereits erbrachter und abgerechneter Teile. Diese Kennzahl überschneidet sich bewusst mit Umsatz und Buchungsstatus. |
+| Jahresprognose | Einmaliges Leistungssoll aller berücksichtigten Buchungen/Jahresperioden plus zusätzliche klassifizierte Positionen. Zahlungen und Abrechnungen werden nicht noch einmal addiert. |
+
+Die Kennzahlen sind keine sieben addierbaren Umsatzarten. Jede Spaltensumme lässt sich durch die Einzelpositionen im Dashboard prüfen. Die Ampel bewertet ausdrücklich die **Jahresprognose**. Beide Ansichten wählen ein Kalenderjahr und entweder alle oder ein bestimmtes Mietobjekt. Die Auswahl erfolgt über die Objekt-ID; gleichnamige Objekte bleiben unterscheidbar. Die Detailnavigation übernimmt den Objektfilter. Ein eindeutig zuordenbarer Zusatz mit bisher nur textuellem Objektnamen wird für die Auswertung dem bekannten Objekt zugeordnet, ohne den Datensatz zu ändern; mehrdeutige Zuordnungen bleiben als Prüffall sichtbar.
+
+## Leistungsjahr, Mietjahr, Zahlung und Abrechnung
+
+Endliche Vermietungen ohne eigenes Mietjahr werden bei Jahresüberschreitung nach Miettagen aufgeteilt. Die Differenz gerundeter kumulierter Anteile erhält den exakten Gesamtbetrag, auch über Schaltjahre. Ein ausdrücklich zugeordnetes Mietjahr hat Vorrang. Jahresmieten auf Basis GANZJAEHRIG liefern für jedes betroffene Vertragsjahr ein eigenes Soll, auch bei Beginn 2025 und Auswahl 2027. Das Zahlungsdatum verschiebt diesen Leistungsumsatz nicht.
+
+Für ein wiederkehrendes Mietverhältnis ohne erstellte Zieljahresbuchung wird die letzte bekannte vereinbarte Jahresmiete als sichtbare Schätzung verwendet. Eine vorhandene Jahresperiode ersetzt diese Prognose, auch wenn sie storniert wurde. Beendete/nicht wiederkehrende Verträge werden nur innerhalb ihres tatsächlichen Vertragszeitraums berücksichtigt. Die Prognose erzeugt weder Buchungen noch Rechnungen. Unbefristete Buchungen ohne auswertbare Jahrespreisgrundlage bleiben als Datenlücke ausgewiesen.
+
+Vorhandene Jahresabrechnungen werden nach Buchung und Abrechnungsjahr eingelesen. Neu festgestellte Jahresabrechnungen speichern `vermietung_abrechnung.umsatz_betrag` unveränderlich mit dem festgestellten Leistungssoll; die eigene Jahresperiode umfasst auch ihre abgerechneten Nebenleistungen. Der gespeicherte Betrag ersetzt den Buchungsbetrag für diese Periode. Er ist kein zusätzlicher Umsatz. Bei regulären Rechnungsfassungen gilt nur die jüngste Fassung. Beleg-ID und Abrechnungsjahr stehen im Berechnungsgrund. Die Datenbankabfrage verwendet eine schlanke DTO-Projektion und lädt keine archivierten PDF-Dateien.
+
+**Historische Grenzen:** Alte Jahresabrechnungen besitzen nur PDF und Metadaten, keinen auswertbaren Betragssnapshot. Sie werden als Abrechnungsnachweis verwendet; ersatzweise dient der aktuelle Buchungsbetrag als Soll. Ein ausdrücklicher Hinweis verlangt den Abgleich mit dem Originalbeleg. Keine automatische PDF-Auswertung und keine rückwirkende Befüllung. Bei alten unbefristeten Buchungen speichert das Zahlungsbuch kein Leistungsjahr. Für deren Saldo gilt weiterhin das dokumentierte Zahlungsjahr als Ersatzzuordnung; jahresfremde Vorauszahlungen müssen geprüft werden. Eigene Jahresperioden ordnen dagegen auch früher geleistete Zahlungen eindeutig über ihre Buchungs-ID zu. Diese Datenlücken werden nicht durch erfundene Zuordnungen verdeckt.
+
+## Storno, Kaution, Korrekturen und Verbrauch
+
+Stornierte Buchungen erzeugen kein weiteres Mietplansoll. Ein ausdrücklich gespeicherter Stornoeinbehalt zählt am Stornodatum; ohne Stornodatum dient der Mietbeginn als vorhandener Ersatzwert. Zahlungen und Rückzahlungen bleiben getrennte Cash-Positionen. Eine reine Zahlung oder Erstattung ändert das Leistungssoll nicht: Preisnachlass und Rechnungsberichtigung müssen im Buchungs-/Abrechnungsstand feststehen. Überzahlungen werden nicht als zusätzliche Erlöse interpretiert.
+
+Kautionsbewegungen werden aus Umsatz und Zahlungseingängen der Vermietung ausgeschlossen. Ein auf Verbrauchskosten umgebuchter Kautionsbetrag mindert einmal die Forderung, erzeugt aber keinen erneuten Zahlungseingang und keinen zusätzlichen Leistungsumsatz. Einbehaltene Kautionen bleiben ohne fachliche Klassifikation ausgeschlossen; ein Hinweis fordert die Prüfung.
+
+Vereinbarte Miete, Rabatte, Reinigung, Zusatzleistungen und die vorhandene Verbrauchsschätzung werden weiterverwendet. Gespeicherte beziehungsweise festgestellte Verbrauchskosten haben Vorrang vor Schätzungen; manuelle Gesamtverbrauchsschätzungen ersetzen nur nicht finalisierte Schätzungen. Bei Verbrauchskostenerlass bleibt der Verbrauch vollständig ausgeschlossen. Zahlungsplanungstermine bleiben gespeichert und bearbeitbar, verschieben aber keinen Leistungsumsatz mehr. Zusatzpositionen sind ausschließlich für noch nicht enthaltene Leistungen/Korrekturen vorgesehen; bei bereits vereinnahmten historischen Zusatzpositionen ist das vorhandene Datum zugleich die angenommene Leistungs- und Zahlungszuordnung.
+
+Die Mietbereichsgruppierung verteilt eine gemeinsame Leistungsposition wie bisher proportional zu den vereinbarten Nettomieten, bei fehlendem Mietgewicht gleichmäßig, und weist Centreste einmal zu. Es handelt sich nicht um getrennt gebuchte Rechnungspositionen. Die ursprüngliche Mehrbereichsposition bleibt sichtbar.
+
+## Ursache und Nachweise
+
+Die bisher getrennten Rechenwege behandelten erwartete Verbrauchskosten unterschiedlich. Die gemeinsame Berechnung führt vereinbarte Mieten, Verbrauchserwartungen und Jahresmieten in beiden Ansichten zusammen. Allgemeine Prüfungen, Grenzen und Rollback sind in [Änderungen und Prüfungen](Umsatzueberwachung-Aenderungen.md) dokumentiert. Die interne Produktionsauswertung bleibt lokal und ist von Git ausgeschlossen.
+
+Die folgende Dokumentation hält frühere Implementierungsstände fest. Ihre eigenständige Zahlungsjahresprognose und abweichenden Dashboardwerte wurden durch die vorstehenden Regeln ersetzt; Betriebsfreigaben, Mandantentrennung und Hintergrundverarbeitung bleiben erhalten.
+
+---
+
+## Historischer Stand – Version 2.9.0
 
 Stand: 10. Dezember 2026. Implementierungs- und Prüfhinweise, keine Deployment-Anweisung.
 

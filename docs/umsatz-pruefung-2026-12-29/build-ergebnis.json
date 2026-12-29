@@ -1,0 +1,6 @@
+{
+  "befehl": "npm run build",
+  "ergebnis": "erfolgreich",
+  "typpruefung": "tsc -b",
+  "bundle": "Vite und PWA erfolgreich"
+}

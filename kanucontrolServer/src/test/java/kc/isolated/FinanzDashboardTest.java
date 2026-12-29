@@ -126,7 +126,8 @@ class FinanzDashboardTest {
         var books=mock(BuchungRepository.class);var costs=mock(BuchungVerbrauchskostenRepository.class);
         var saved=new FinanzDashboardJahr();saved.setJahr(2026);saved.setUmsatzgrenze(new BigDecimal("30000"));
         when(settings.findById(2026)).thenReturn(Optional.of(saved));
-        var service=new FinanzDashboardService(moves,books,costs,settings);
+        var central=mock(com.kcserver.vermietung.service.UmsatzService.class); when(central.finanzen(anyInt())).thenAnswer(a->new JahresfinanzenDTO(a.getArgument(0),today,List.of(),List.of()));
+        var service=new FinanzDashboardService(moves,books,costs,settings,central);
         amount("30000",service.save(2026,new FinanzDashboardEinstellungDTO(new BigDecimal("30000"))).umsatzgrenze());
         verify(settings).save(saved);assertThrows(org.springframework.web.server.ResponseStatusException.class,()->service.get(1999));
     }

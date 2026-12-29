@@ -24,11 +24,16 @@ public class UmsatzService {
  private final BuchungVerbrauchskostenRepository snapshots;
  private final VerbrauchsabrechnungService verbrauchsabrechnung;
  private final VerbrauchskostenRepository verbrauchskosten;
+ private final VermietungAbrechnungRepository dokumente;
+ private final MietverhaeltnisRepository vertraege;
  public static LocalDate heute(){return LocalDate.now(ZoneId.of("Europe/Berlin"));}
  public static void jahr(int j){if(j<2000||j>2100)throw invalid("Jahr muss zwischen 2000 und 2100 liegen.");}
  private static ResponseStatusException invalid(String text){return new ResponseStatusException(HttpStatus.BAD_REQUEST,text);}
  public UmsatzDTO get(int j){jahr(j);return get(j,einstellungen.findById(1).orElseThrow());}
  public UmsatzDTO get(int j,UmsatzEinstellung config){
+  return UmsatzBerechnung.ausJahresfinanzen(finanzen(j),config);
+ }
+ public JahresfinanzenDTO finanzen(int j){
   jahr(j);var bs=buchungen.findAll();
   var history=snapshots.findAll();
   var snaps=history.stream().collect(Collectors.groupingBy(s->s.getBuchung().getId()));
@@ -53,7 +58,7 @@ public class UmsatzService {
     else costs.put(b.getId(),UmsatzVerbrauchschaetzung.berechne(b,tariffs,history,preview,heute()));
    }catch(IllegalArgumentException ex){costs.put(b.getId(),UmsatzVerbrauchschaetzung.berechne(b,tariffs,history,List.of(),heute()));}
   }
-  return UmsatzBerechnung.calculate(j,heute(),config,bs,bewegungen.findAll(),costs,planungen.findAll(),zusatz.findAll());
+  return VermietungJahresberechnung.calculate(j,heute(),bs,bewegungen.findAll(),costs,planungen.findAll(),zusatz.findAll(),dokumente.findForUmsatz(),vertraege.findAll());
  }
  public UmsatzEinstellungDTO einstellung(){return dto(einstellungen.findById(1).orElseThrow());}
  private UmsatzEinstellungDTO dto(UmsatzEinstellung e){return new UmsatzEinstellungDTO(e.getGelb(),e.getRot(),e.getMaximum(),e.isWarnmails(),e.getEmpfaenger(),e.getCc(),e.getVersion());}
@@ -95,6 +100,7 @@ public class UmsatzService {
    if(b.getCreatedAt()!=null)years.add(b.getCreatedAt().atZone(ZoneId.of("Europe/Berlin")).getYear());
    if(b.getReservierungMailGesendetAm()!=null)years.add(b.getReservierungMailGesendetAm().atZone(ZoneId.of("Europe/Berlin")).getYear());
   }
+  dokumente.findForUmsatz().stream().map(UmsatzAbrechnungDTO::jahr).filter(Objects::nonNull).forEach(years::add);
   bewegungen.findAll().forEach(m->years.add(m.getDatum().getYear()));zusatz.findAll().forEach(z->years.add(z.getDatum().getYear()));
   for(var p:planungen.findAll()){if(p.getJahr()!=0)years.add(p.getJahr());for(var date:Arrays.asList(p.getAnzahlung(),p.getMiete(),p.getNebenkosten()))if(date!=null)years.add(date.getYear());}
   years.removeIf(y->y<2000||y>2100);return years;

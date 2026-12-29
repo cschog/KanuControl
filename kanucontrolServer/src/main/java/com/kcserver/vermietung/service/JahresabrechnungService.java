@@ -95,6 +95,7 @@ public class JahresabrechnungService {
    throw new IllegalArgumentException("Diese Jahresabrechnung wurde bereits festgestellt und bleibt unverändert erhalten.");
   var e=new VermietungAbrechnung();
   e.setBuchung(b);e.setAbrechnungsJahr(jahr);e.setRevision(e.getRevision()+1);e.setErstellt(Instant.now());e.setKorrekturgrund("");e.setPdf(v.pdf()==null?new byte[0]:v.pdf());
+  e.setUmsatzBetrag(b.getMietjahr()!=null?v.finanzen().abrechnungGesamt():v.finanzen().mieteSoll());
   dokumente.saveAndFlush(e);
   // No status, dates, final-settlement counters, deposit movements or calendar occupancy are changed.
   return dto(e);

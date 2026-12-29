@@ -3,6 +3,8 @@ import com.kcserver.vermietung.entity.VermietungAbrechnung;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.*;
 public interface VermietungAbrechnungRepository extends JpaRepository<VermietungAbrechnung,Long> {
+ @org.springframework.data.jpa.repository.Query("select new com.kcserver.vermietung.dto.UmsatzAbrechnungDTO(e.buchung.id,e.abrechnungsJahr,e.revision,e.erstellt,e.umsatzBetrag,e.id) from VermietungAbrechnung e")
+ List<com.kcserver.vermietung.dto.UmsatzAbrechnungDTO> findForUmsatz();
  @org.springframework.data.jpa.repository.Query("select e from VermietungAbrechnung e where e.buchung.id=:id and e.abrechnungsJahr is null order by e.revision desc")
  List<VermietungAbrechnung> findByBuchungIdOrderByRevisionDesc(@org.springframework.data.repository.query.Param("id") Long id);
  List<VermietungAbrechnung> findByBuchungIdAndAbrechnungsJahrIsNotNullOrderByAbrechnungsJahrDesc(Long id);

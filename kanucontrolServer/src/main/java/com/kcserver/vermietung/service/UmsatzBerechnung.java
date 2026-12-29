@@ -8,7 +8,7 @@ import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/** Cash-year forecast. No trend extrapolation, no writes, no channel actions. */
+/** Legacy cash planning calculator. Live revenue uses VermietungJahresberechnung. */
 public final class UmsatzBerechnung {
  private UmsatzBerechnung() {}
  private static final BigDecimal ZERO=BigDecimal.ZERO.setScale(2);
@@ -24,6 +24,31 @@ public final class UmsatzBerechnung {
  private static boolean aktiv(Buchung b){return Set.of(Buchungsstatus.RESERVIERT,Buchungsstatus.BESTAETIGT,Buchungsstatus.ABRECHENBAR,Buchungsstatus.ABGESCHLOSSEN).contains(b.getStatus());}
  private static boolean beruecksichtigt(Buchung b){return aktiv(b)||b.getStatus()==Buchungsstatus.STORNIERT;}
  private static String quelle(Buchung b){return "HOMEPAGE".equalsIgnoreCase(b.getHerkunft())?"HOMEPAGE":b.getBuchungsquelle()==null?"UNBEKANNT":b.getBuchungsquelle().name();}
+ public static UmsatzDTO ausJahresfinanzen(com.kcserver.vermietung.dto.JahresfinanzenDTO f,UmsatzEinstellung e){
+  var rows=new ArrayList<UmsatzDTO.Position>();
+  for(var p:f.positionen()){
+   if(p.umsatz().signum()!=0)rows.add(new UmsatzDTO.Position(p.buchungId(),p.buchungsnummer(),null,p.mietobjekt(),p.mietbereiche(),p.quelle(),p.status(),p.datum(),p.umsatz(),true,p.geschaetzt(),false,p.grund(),p.mietobjektId(),p.mietbereichGewichte()));
+   var future=p.prognose().subtract(p.umsatz());
+   if(future.signum()!=0)rows.add(new UmsatzDTO.Position(p.buchungId(),p.buchungsnummer(),null,p.mietobjekt(),p.mietbereiche(),p.quelle(),p.status(),p.datum(),future,false,p.geschaetzt(),false,p.grund(),p.mietobjektId(),p.mietbereichGewichte()));
+  }
+  var groups=new ArrayList<UmsatzDTO.Gruppe>();
+  for(String dim:List.of("Mietobjekt","Mietbereich","Buchungsquelle","Buchungsstatus","Monat")){
+   Map<String,BigDecimal[]> sums=new TreeMap<>();
+   for(var r:rows){
+    var labels=dim.equals("Mietbereich")?r.mietbereiche():List.of(switch(dim){case "Mietobjekt"->r.mietobjekt();case "Buchungsquelle"->r.quelle();case "Buchungsstatus"->r.buchungsstatus();default->String.format("%02d",r.datum().getMonthValue());});
+    BigDecimal totalWeight=labels.stream().map(label->r.mietbereichGewichte().getOrDefault(label,BigDecimal.ONE)).reduce(ZERO,BigDecimal::add);
+    boolean equal=totalWeight.signum()==0||!dim.equals("Mietbereich");
+    if(equal)totalWeight=BigDecimal.valueOf(labels.size());
+    BigDecimal rest=r.betrag();
+    for(int i=0;i<labels.size();i++){var weight=equal?BigDecimal.ONE:r.mietbereichGewichte().getOrDefault(labels.get(i),BigDecimal.ONE);var share=i==labels.size()-1?rest:r.betrag().multiply(weight).divide(totalWeight,2,RoundingMode.HALF_UP);rest=rest.subtract(share);var sum=sums.computeIfAbsent(labels.get(i),k->new BigDecimal[]{ZERO,ZERO});int n=r.vereinnahmt()?0:1;sum[n]=sum[n].add(share);}
+   }
+   sums.forEach((label,v)->groups.add(new UmsatzDTO.Gruppe(dim,label,v[0],v[1])));
+  }
+  int level=stufe(f.prognose(),e);
+  return new UmsatzDTO(f.jahr(),f.stand(),status(level),level==3,f.umsatz(),f.prognose().subtract(f.umsatz()),f.prognose(),e.getMaximum(),e.getGelb(),e.getRot(),e.getMaximum().subtract(f.prognose()),f.prognose().multiply(new BigDecimal("100")).divide(e.getMaximum(),2,RoundingMode.HALF_UP),rows,groups,f.hinweise());
+ }
+ /** Legacy cash-year calculation retained for historical cash-planning regression tests. */
+ @Deprecated
  public static UmsatzDTO calculate(int jahr,LocalDate heute,UmsatzEinstellung e,List<Buchung> buchungen,
    List<BuchungFinanzbewegung> bewegungen,Map<Long,Verbrauch> verbrauch,List<UmsatzPlanung> planungen,List<UmsatzZusatz> zusatz) {
   List<UmsatzDTO.Position> rows=new ArrayList<>();Set<String> hinweise=new LinkedHashSet<>();

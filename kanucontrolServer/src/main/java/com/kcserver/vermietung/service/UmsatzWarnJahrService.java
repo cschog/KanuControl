@@ -38,7 +38,7 @@ public class UmsatzWarnJahrService {
   else{mail.setTo(UmsatzService.adressen(c.getEmpfaenger()));var cc=UmsatzService.adressen(c.getCc());if(cc.length>0)mail.setCc(cc);}
   mail.setSubject((smtp.isTestMode()?"[TEST] ":"")+"Umsatzampel "+d.jahr()+": "+UmsatzBerechnung.status(vorher)+" → "+d.status()+(d.grenzwarnung()?" · Jahresumsatzgrenze erreicht/überschritten":""));
   mail.setText("Kalenderjahr: "+d.jahr()+"\nBisher: "+UmsatzBerechnung.status(vorher)+" (Warnstufe "+vorher+")\nNeu: "+d.status()+" (Warnstufe "+nachher+")"
-   +"\nVereinnahmt: "+d.vereinnahmt()+" €\nZusätzlich erwartet: "+d.erwartet()+" €\nJahresprognose: "+d.prognose()+" €\nVerbleibender Spielraum: "+d.spielraum()+" €"
+   +"\nTatsächlicher Leistungsumsatz: "+d.vereinnahmt()+" €\nZusätzlich erwartet: "+d.erwartet()+" €\nJahresprognose: "+d.prognose()+" €\nVerbleibender Spielraum: "+d.spielraum()+" €"
    +"\nAuslöser: "+trigger+"\n\nDatenhinweise:\n"+String.join("\n",d.hinweise())+"\n\nEs wurden keine Buchungskanäle gesperrt.");
   sender.send(mail);
  }

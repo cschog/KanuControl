@@ -1,0 +1,8 @@
+
+> kanucontrol-client@2.11.2 test:umsatz
+> node tests/umsatz/check.mjs
+
+PASS Klick auf zusätzlich erwartet, nur erwartete Positionen, URL/Neustart, Jahreswechsel und Filter aufheben.
+PASS Gemeinsame Jahresprognose in Ampel und Dashboard: alle Objekte, Bootshaus, Container; Jahresmieten, getrennte Zahlungseingänge, Detailsummen und mobiles Layout.
+PASS Airbnb-Aufschub: Aufforderung beim Start, freie Navigation nach Aufschub, offener Hinweis bleibt, erneute Aufforderung nach Neustart, direkte Bearbeitung, keine Schreibzugriffe.
+PASS Umsatzampel: Kennzahlen, Jahreswechsel, Warnung, Details, Planung, sonstige Einnahmen, Buchungslink, Administration, Fehleranzeige und mobile Ansicht.

@@ -8,6 +8,8 @@ public record UmsatzDTO(int jahr, LocalDate stand, String status, boolean grenzw
  List<Position> positionen, List<Gruppe> gruppen, List<String> hinweise) {
  public record Position(Long buchungId, String buchungsnummer, Long zusatzId, String mietobjekt,
   List<String> mietbereiche, String quelle, String buchungsstatus, LocalDate datum,
-  BigDecimal betrag, boolean vereinnahmt, boolean geschaetzt, boolean terminGeschaetzt, String grund) {}
+  BigDecimal betrag, boolean vereinnahmt, boolean geschaetzt, boolean terminGeschaetzt, String grund, Long mietobjektId, java.util.Map<String,BigDecimal> mietbereichGewichte) {
+  public Position(Long buchungId,String buchungsnummer,Long zusatzId,String mietobjekt,List<String> mietbereiche,String quelle,String buchungsstatus,LocalDate datum,BigDecimal betrag,boolean vereinnahmt,boolean geschaetzt,boolean terminGeschaetzt,String grund){this(buchungId,buchungsnummer,zusatzId,mietobjekt,mietbereiche,quelle,buchungsstatus,datum,betrag,vereinnahmt,geschaetzt,terminGeschaetzt,grund,null,java.util.Map.of());}
+ }
  public record Gruppe(String dimension,String bezeichnung,BigDecimal vereinnahmt,BigDecimal erwartet) {}
 }

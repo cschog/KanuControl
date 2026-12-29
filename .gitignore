@@ -23,3 +23,10 @@ Thumbs.db
 secrets/kanucontrolClient/tsconfig.tsbuildinfo
 *.tsbuildinfo
 node_modules/
+
+# Local production finance diagnosis (public repository)
+docs/Umsatzueberwachung-Pruefung-2026-12-29.md
+docs/umsatz-pruefung-2026-12-29/produktive-*.json
+docs/umsatz-pruefung-2026-12-29/mietsummen.sql
+docs/umsatz-pruefung-2026-12-29/verbrauchsschaetzung.sql
+docs/umsatz-pruefung-2026-12-29/produktiver-regressionstest.txt

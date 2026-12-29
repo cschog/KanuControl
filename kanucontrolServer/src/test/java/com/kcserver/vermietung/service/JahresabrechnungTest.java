@@ -30,7 +30,7 @@ class JahresabrechnungTest {
  @Test void jederzeitImJahrOhneEndeStatusOderKautionZuAendern(){
   for(int monat=1;monat<=12;monat++){var tag=LocalDate.of(jahr,monat,1);assertDoesNotThrow(()->JahresabrechnungService.pruefe(b,jahr,tag));}
   var v=service.vorschau(1L,jahr);assertEquals(n("170.00"),v.saldo());var d=service.abschliessen(1L,jahr,new JahresabrechnungService.Auftrag(v.fingerprint()));
-  assertEquals(jahr,d.jahr());assertEquals(Buchungsstatus.BESTAETIGT,b.getStatus());assertEquals(LocalDateTime.of(3000,12,31,14,0),b.getAbreise());assertEquals(n("200"),b.getKautionBetrag());assertEquals(0,b.getAbschlussRevision());
+  assertEquals(n("300"),dr.findByBuchungIdAndAbrechnungsJahr(1L,jahr).orElseThrow().getUmsatzBetrag());assertEquals(jahr,d.jahr());assertEquals(Buchungsstatus.BESTAETIGT,b.getStatus());assertEquals(LocalDateTime.of(3000,12,31,14,0),b.getAbreise());assertEquals(n("200"),b.getKautionBetrag());assertEquals(0,b.getAbschlussRevision());
   verify(br).findLockedById(1L);verify(fs,atLeastOnce()).toDto(b,List.of());verify(fs,never()).toDto(b);
  }
  @Test void eigeneJahresperiodeBeruecksichtigtAuchImVorjahrGeleisteteZahlungen(){var f=JahresabrechnungService.jahresfinanzen(finanzen(),jahr,true);assertEquals(4,f.bewegungen().size());assertEquals(n("-730.00"),JahresabrechnungService.saldo(f));}
@@ -54,6 +54,7 @@ class JahresabrechnungTest {
     .thenReturn(new VorlagenService.Ergebnis(new byte[]{7,8},"Jahresmiete","","periode",""));
   var v=service.vorschau(1L,jahr);assertEquals(f.saldo(),v.saldo());
   service.abschliessen(1L,jahr,new JahresabrechnungService.Auftrag(v.fingerprint()));assertArrayEquals(new byte[]{7,8},service.pdf(1L,jahr));
+  assertEquals(f.abrechnungGesamt(),dr.findByBuchungIdAndAbrechnungsJahr(1L,jahr).orElseThrow().getUmsatzBetrag());
   verify(renderer,never()).jahresentwurf(any(),any(),anyInt(),any());
  }
 }

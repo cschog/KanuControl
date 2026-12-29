@@ -20,19 +20,31 @@ public class FinanzDashboardService {
     private final BuchungRepository buchungen;
     private final BuchungVerbrauchskostenRepository verbrauch;
     private final FinanzDashboardJahrRepository einstellungen;
+    private final UmsatzService umsatzService;
     public FinanzDashboardService(BuchungFinanzbewegungRepository bewegungen, BuchungRepository buchungen,
-            BuchungVerbrauchskostenRepository verbrauch, FinanzDashboardJahrRepository einstellungen) {
-        this.bewegungen=bewegungen; this.buchungen=buchungen; this.verbrauch=verbrauch; this.einstellungen=einstellungen;
+            BuchungVerbrauchskostenRepository verbrauch, FinanzDashboardJahrRepository einstellungen, UmsatzService umsatzService) {
+        this.bewegungen=bewegungen; this.buchungen=buchungen; this.verbrauch=verbrauch; this.einstellungen=einstellungen; this.umsatzService=umsatzService;
     }
     public FinanzDashboardDTO get(int jahr) {
         validateYear(jahr);
         LocalDate heute=LocalDate.now(ZoneId.of("Europe/Berlin"));
-        var moves=bewegungen.findForDashboard(heute);
-        var bookings=buchungen.findForFinanceDashboard(LocalDate.of(jahr-1,1,1).atStartOfDay(),LocalDate.of(jahr+1,1,1).atStartOfDay());
-        var ids=bookings.stream().map(Buchung::getId).toList();
-        var costs=ids.isEmpty() ? List.<BuchungVerbrauchskosten>of() : verbrauch.findByBuchungIdIn(ids);
+        var current=umsatzService.finanzen(jahr);
+        var prior=jahr==2000?new JahresfinanzenDTO(1999,heute,List.of(),List.of()):umsatzService.finanzen(jahr-1);
         BigDecimal grenze=einstellungen.findById(jahr).map(FinanzDashboardJahr::getUmsatzgrenze).orElse(new BigDecimal("25000.00"));
-        return calculate(jahr, heute, grenze, moves, bookings, costs);
+        return ausJahresfinanzen(current,prior,grenze);
+    }
+    public static FinanzDashboardDTO ausJahresfinanzen(JahresfinanzenDTO f,JahresfinanzenDTO prior,BigDecimal grenze){
+        var months=new ArrayList<FinanzDashboardDTO.Monat>();BigDecimal current=BigDecimal.ZERO,previous=BigDecimal.ZERO;
+        for(int i=1;i<=12;i++){
+            final int month=i;
+            var value=f.positionen().stream().filter(p->p.datum().getMonthValue()==month).map(JahresfinanzenDTO.Position::umsatz).reduce(BigDecimal.ZERO,BigDecimal::add);
+            current=current.add(value);
+            previous=previous.add(prior.positionen().stream().filter(p->p.datum().getMonthValue()==month).map(JahresfinanzenDTO.Position::umsatz).reduce(BigDecimal.ZERO,BigDecimal::add));
+            months.add(new FinanzDashboardDTO.Monat(i,value,current,previous));
+        }
+        Map<String,BigDecimal> quellen=new TreeMap<>();
+        f.positionen().forEach(p->quellen.merge(p.quelle(),p.umsatz(),BigDecimal::add));
+        return new FinanzDashboardDTO(f.jahr(),f.stand(),grenze,f.umsatz(),prior.umsatz(),grenze.subtract(f.umsatz()),f.forderungen(),f.prognose(),null,f.prognose(),0,months,List.of(),quellen.entrySet().stream().map(e->new FinanzDashboardDTO.Quelle(e.getKey(),e.getValue())).toList(),f,prior);
     }
     @Transactional public FinanzDashboardDTO save(int jahr, FinanzDashboardEinstellungDTO dto) {
         validateYear(jahr);
@@ -48,6 +60,8 @@ public class FinanzDashboardService {
         if(move.getKategorie()==Finanzkategorie.KAUTION) return BigDecimal.ZERO;
         return move.getArt()==Finanzbewegungsart.RUECKZAHLUNG ? move.getBetrag().negate() : move.getBetrag();
     }
+    /** Historical algorithm, retained only for reconciliation regression tests. Never used by get(). */
+    @Deprecated
     public static FinanzDashboardDTO calculate(int jahr, LocalDate heute, BigDecimal grenze,
             List<BuchungFinanzbewegung> moves, List<Buchung> bookings, List<BuchungVerbrauchskosten> costs) {
         LocalDate stand=heute;
@@ -139,6 +153,6 @@ public class FinanzDashboardService {
             b.getMietobjekt().getBezeichnung(),b.getBuchungsquelle().name(),b.getStatus().name(),jahreswerte.getOrDefault(b.getId(),BigDecimal.ZERO),offen.getOrDefault(b.getId(),BigDecimal.ZERO)))
             .sorted(Comparator.comparing(FinanzDashboardDTO.Buchung::nummer,Comparator.nullsLast(Comparator.naturalOrder())).reversed()).toList();
         return new FinanzDashboardDTO(jahr,stand,grenze,sum,prior,grenze.subtract(sum),planned,booked,trend,forecast,unbefristet,months,rows,
-            quellen.entrySet().stream().map(e->new FinanzDashboardDTO.Quelle(e.getKey(),e.getValue())).toList());
+            quellen.entrySet().stream().map(e->new FinanzDashboardDTO.Quelle(e.getKey(),e.getValue())).toList(),null,null);
     }
 }
