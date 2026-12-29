@@ -41,3 +41,13 @@ Alte Jahresabrechnungen besitzen keinen gespeicherten Betragssnapshot. Sie gelte
 Neue Jahresabrechnungen speichern `vermietung_abrechnung.umsatz_betrag`. Die mandantenbezogene Migration `20261229-01-vermietung-umsatz-snapshot.xml` ergänzt nur diese Nullable-Spalte. Vor einer gesonderten Inbetriebnahme reguläre Sicherung und TEST-Abnahme durchführen; Backend und Frontend zusammen ausrollen. Ein Code-Rollback kann die zusätzliche Spalte stehen lassen und erhält damit neue Betragssnapshots. Vor einem expliziten Liquibase-Rollback die neuen Snapshotwerte sichern, da dieser die Spalte entfernt.
 
 Interne Produktionsauswertung und zugehörige SQL-/Ergebnisdateien werden ausschließlich lokal aufbewahrt und über `.gitignore` von der Veröffentlichung ausgeschlossen.
+
+## Nachbesserung: Details unmittelbar aus den Kennzahlen öffnen
+
+Der bisherige Klick auf die Überschrift wechselte nur die weit unten stehende Positionsliste. Das wirkte wie ein nicht funktionierender Link; Betrag und restliche Kachel reagierten nicht. Jetzt öffnet die gesamte Kachel einschließlich Betrag und Beschreibung einen benannten Detaildialog. Alle sieben Kennzahlen, leere Kategorien und Positionen ohne bereits erstellte Jahresbuchung sind abgedeckt. Im Dialog führen getrennte Schaltflächen direkt zur Abrechnung oder zur Buchung. Unterhalb von 600 Pixeln verwendet der Dialog den gesamten Bildschirm und zeigt lesbare Positionskarten.
+
+Die Auswahl von Jahr, Mietobjekt und Kennzahl sowie der Dialogzustand liegen in URL-Parametern. Rückkehr aus Abrechnung und Buchung sowie Neuladen stellen denselben Kontext wieder her. Abrechnungsdirektlinks enthalten die Buchungs-ID und `jahr=ALLE`, damit ein abweichendes Zahlungs-/Leistungsjahr oder ein älterer Beginn unbefristeter Buchungen die Zielbuchung nicht ausblendet. Es werden keine Buchungen angelegt und keine Daten geschrieben.
+
+Der Browser-Test verwendet jetzt auch die echte `AbrechnungPage` mit synthetischen Daten. Er prüft den Klick auf den Betrag, alle sieben Kacheln per Tastatur, beide Detailziele, eine ältere aufgeklappte Dauermiete, Rückkehr mit erhaltenem Objekt-/Kennzahlfilter, Neuladen, leere Kategorien und die mobile Dialogansicht. Die Umsatzberechnung im Backend bleibt unverändert; Backend-Tests werden für diese reine Frontend-Nachbesserung nicht erneut ausgeführt.
+
+Visuelle Nachweise: [Detaildialog Desktop](umsatz-pruefung-2026-12-29/finanz-details-desktop.png), [Detaildialog mobil](umsatz-pruefung-2026-12-29/finanz-details-mobil.png). Der [Browser-Prüflauf](umsatz-pruefung-2026-12-29/frontend-tests.txt) enthält die ergänzte Navigation; Frontend-Build und `git diff --check` ergänzen die Prüfung.

@@ -6,12 +6,12 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.KC_PLAYWRIGHT_MODULE || "playwright");
 const client = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const { createServer, transformWithEsbuild } = await import(path.join(client, "node_modules/vite/dist/node/index.js"));
-const entry = `import React from 'react';import{createRoot}from'react-dom/client';import{BrowserRouter,Routes,Route,useLocation,useNavigate}from'react-router-dom';import VermietungStart from '@/vermietung/pages/VermietungStart';import UmsatzAmpel from '@/vermietung/components/UmsatzAmpel';import FinanzDashboardPage from '@/vermietung/pages/FinanzDashboardPage';import UmsatzPage from '@/vermietung/pages/UmsatzPage';import UmsatzEinstellungenPage from '@/vermietung/pages/UmsatzEinstellungenPage';function Target(){const nav=useNavigate();return <div>Buchung geöffnet: {useLocation().search}<button onClick={()=>nav('/vermietung')}>Zurück zur Übersicht</button></div>}createRoot(document.getElementById('root')).render(<BrowserRouter><Routes><Route path='/vermietung' element={<VermietungStart/>}/><Route path='/vermietung/mieter' element={<Target/>}/><Route path='/test' element={<UmsatzAmpel/>}/><Route path='/vermietung/finanz-dashboard' element={<FinanzDashboardPage/>}/><Route path='/vermietung/umsatz' element={<UmsatzPage/>}/><Route path='/admin/umsatz-vermietung' element={<UmsatzEinstellungenPage/>}/><Route path='/vermietung/buchung' element={<Target/>}/></Routes></BrowserRouter>);`;
+const entry = `import React from 'react';import{createRoot}from'react-dom/client';import{BrowserRouter,Routes,Route,useLocation,useNavigate}from'react-router-dom';import VermietungStart from '@/vermietung/pages/VermietungStart';import UmsatzAmpel from '@/vermietung/components/UmsatzAmpel';import FinanzDashboardPage from '@/vermietung/pages/FinanzDashboardPage';import AbrechnungPage from '@/vermietung/pages/AbrechnungPage';import UmsatzPage from '@/vermietung/pages/UmsatzPage';import UmsatzEinstellungenPage from '@/vermietung/pages/UmsatzEinstellungenPage';function Target(){const nav=useNavigate();const loc=useLocation();return <div>Buchung geöffnet: {loc.search}<button onClick={()=>nav('/vermietung')}>Zurück zur Übersicht</button>{loc.state?.returnTo?.includes('finanz-dashboard')&&<button onClick={()=>nav(loc.state.returnTo)}>Zurück zu den Finanzdetails</button>}</div>}createRoot(document.getElementById('root')).render(<BrowserRouter><Routes><Route path='/vermietung' element={<VermietungStart/>}/><Route path='/vermietung/mieter' element={<Target/>}/><Route path='/test' element={<UmsatzAmpel/>}/><Route path='/vermietung/finanz-dashboard' element={<FinanzDashboardPage/>}/><Route path='/vermietung/abrechnung' element={<AbrechnungPage/>}/><Route path='/vermietung/umsatz' element={<UmsatzPage/>}/><Route path='/admin/umsatz-vermietung' element={<UmsatzEinstellungenPage/>}/><Route path='/vermietung/buchung' element={<Target/>}/></Routes></BrowserRouter>);`;
 const server = await createServer({ root: client, configFile: false, cacheDir: "/tmp/kc-umsatz-vite", resolve: { alias: { "@": path.join(client, "src") } }, server: { host: "127.0.0.1", port: 18772, strictPort: true }, plugins: [{ name: "umsatz-fixture", enforce: "pre",
  resolveId(id) { if (id.startsWith("virtual:")) return "\0" + id; },
  async load(id) { if (id === "\0virtual:entry") return (await transformWithEsbuild(entry, "entry.tsx", { loader: "tsx", jsx: "automatic" })).code; if (id === "\0virtual:keycloak") return "export default {updateToken:async()=>true,token:'fixture'}"; },
  transform(code, id) { if (id.endsWith("/apiClient.ts") || id.endsWith("/airbnbAufgabenAufschub.ts")) return code.replace('"@/core/auth/keycloak"', '"virtual:keycloak"'); },
- configureServer(s) { s.middlewares.use((req, res, next) => { if (["/test", "/vermietung/finanz-dashboard", "/vermietung", "/vermietung/mieter", "/vermietung/umsatz", "/admin/umsatz-vermietung", "/vermietung/buchung"].some(p => req.url.split("?")[0] === p)) { res.setHeader("Content-Type", "text/html"); res.end('<div id="root"></div><script type="module" src="/@id/virtual:entry"></script>'); } else next(); }); },
+ configureServer(s) { s.middlewares.use((req, res, next) => { if (["/test", "/vermietung/abrechnung", "/vermietung/finanz-dashboard", "/vermietung", "/vermietung/mieter", "/vermietung/umsatz", "/admin/umsatz-vermietung", "/vermietung/buchung"].some(p => req.url.split("?")[0] === p)) { res.setHeader("Content-Type", "text/html"); res.end('<div id="root"></div><script type="module" src="/@id/virtual:entry"></script>'); } else next(); }); },
 }] });
 let browser, page;
 try {
@@ -42,6 +42,7 @@ try {
   positions.push({ ...positions[0], datum: `${year}-01-01`, umsatz: 0, zahlungen: 350, forderungen: 0, bestaetigt: 0, reservierungen: 0, jahresmieten: 0, prognose: 0, grund: "Zahlungsbewegung ausschließlich Zahlungseingang" });
   return { jahr: year, stand: d.stand, umsatzgrenze: 25000, umsatz: d.vereinnahmt, vorjahresumsatz: 0, prognose: d.prognose, finanzen: { jahr: year, stand: d.stand, positionen: positions, hinweise: d.hinweise }, vorjahrFinanzen: { jahr: year - 1, stand: d.stand, positionen: [], hinweise: [] } };
  };
+ const financialBookings = [1, 2].map(id => ({ buchungId: id, buchungsnummer: id === 1 ? "2026-001" : "2026-010", mieter: "Testperson", mietobjekt: "Bootshaus", mietobjektId: 1, buchungsquelle: "DIREKT", buchungsstatus: "BESTAETIGT", anreise: id === 2 ? "2025-01-01" : "2027-06-01", abreise: id === 2 ? "3000-12-31" : "2027-06-03", unbefristet: id === 2, abrechnungsjahr: id === 2 ? 2027 : null, anzahlungSoll: 0, kautionSoll: 0, mieteSoll: 100, mietkosten: [], mietrabatt: 0, verbrauchSoll: 0, verbrauchVorschauVollstaendig: true, bewegungen: [], entschaedigungen: [], entschaedigungSoll: 0, nebenkostenSoll: 0, abrechnungGesamt: 100, saldo: 100 }));
  await page.route("**/api/vermietung/**", async route => {
   const r = route.request(), url = new URL(r.url()).pathname, method = r.method(); let data;
   if (method !== "GET") writes.push({ url, method, data: r.postDataJSON() });
@@ -49,6 +50,8 @@ try {
   else if (url.includes("/planung/")) { if (method === "PUT") { plan = r.postDataJSON(); currentForecast = 20250; } data = plan; }
   else if (url.includes("/sonstige")) { if (method === "POST") { extras.push({ ...r.postDataJSON(), id: 1 }); data = extras[0]; } else if (method === "DELETE") { extras = []; data = null; } else data = extras; }
   else if (url.includes("/finanz-dashboard/")) data = financeFixture(Number(url.split("/").at(-1)));
+  else if (url.endsWith("/finanzen")) data = financialBookings;
+  else if (url.endsWith("/objekte")) data = [{ id: 1, bezeichnung: "Bootshaus" }, { id: 2, bezeichnung: "Container" }];
   else if (url.endsWith("/airbnb-aufgaben")) data = airbnbTasks;
   else if (url.endsWith("/buchungen")) data = [{ id: 2, buchungsnummer: "2026-010", status: "BESTAETIGT" }, { id: 1, buchungsnummer: "2026-001", status: "BESTAETIGT" }];
   else { if (fail) { await route.fulfill({ status: 500, json: { message: "Berechnung fehlgeschlagen" } }); return; } data = fixture(Number(url.split("/").at(-1))); }
@@ -113,23 +116,70 @@ try {
  await page.goto("http://127.0.0.1:18772/vermietung/finanz-dashboard?jahr=2027");
  const forecastCard = page.getByRole("button", { name: "Jahresprognose", exact: true }).locator("..");
  await forecastCard.getByText("26.320,69 €", { exact: true }).waitFor();
+ const financeWrites = writes.length;
+ const details = () => page.getByRole("dialog", { name: /Einzelpositionen 2027/ });
+ const closeDetails = async () => { await details().getByRole("button", { name: "Schließen", exact: true }).click(); await details().waitFor({ state: "hidden" }); };
+ // Clicking the amount (not only the title) opens an immediately visible drilldown.
+ await forecastCard.getByText("26.320,69 €", { exact: true }).click();
+ await details().waitFor();
+ assert.equal(await details().getByRole("button", { name: /^Abrechnung .* öffnen$/ }).count(), 2);
+ assert.equal(await details().getByRole("button", { name: /^Buchung .* öffnen$/ }).count(), 2);
+ await details().getByRole("button", { name: "Abrechnung 2026-010 öffnen", exact: true }).click();
+ assert.equal(new URL(page.url()).searchParams.get("buchungId"), "2");
+ assert.equal(new URL(page.url()).searchParams.get("jahr"), "ALLE");
+ await page.getByRole("heading", { name: "Abrechnung Vermietung", exact: true }).waitFor();
+ await page.locator("#finanz-buchung-2 .MuiAccordionSummary-root[aria-expanded=true]").waitFor();
+ assert.equal(await page.getByText("Die aufgerufene Buchung ist durch die aktuellen Filter ausgeblendet.", { exact: true }).count(), 0);
+ await page.getByRole("button", { name: "Zurück zum Finanz-Dashboard", exact: true }).click();
+ await details().waitFor();
+ assert.match(page.url(), /kennzahl=prognose/);
+ await closeDetails();
  await page.getByRole("combobox", { name: /Mietobjekt/ }).click(); await page.getByRole("option", { name: "Container", exact: true }).click();
  await forecastCard.getByText("320,69 €", { exact: true }).waitFor();
  await page.getByRole("button", { name: "Jahresmieten", exact: true }).click();
- await page.getByRole("table", { name: "Nachvollziehbare Finanzkennzahlen" }).getByRole("cell", { name: /Vertrag #7/ }).waitFor();
- assert.equal(await page.getByRole("table", { name: "Nachvollziehbare Finanzkennzahlen" }).getByText("320,69 €", { exact: true }).count(), 2);
+ await details().getByRole("table", { name: "Nachvollziehbare Finanzkennzahlen" }).getByRole("cell", { name: /Vertrag #7/ }).waitFor();
+ await details().getByRole("table", { name: "Nachvollziehbare Finanzkennzahlen" }).getByText("Für dieses Mietjahr wurde noch keine Buchung oder Abrechnung erstellt.", { exact: true }).waitFor();
+ assert.equal(await details().getByRole("button", { name: /^Abrechnung .* öffnen$/ }).count(), 0);
+ assert.equal(await details().getByRole("table", { name: "Nachvollziehbare Finanzkennzahlen" }).getByText("320,69 €", { exact: true }).count(), 2);
+ await page.reload(); await details().waitFor();
+ assert.equal(new URL(page.url()).searchParams.get("mietobjekt"), "2");
+ assert.equal(new URL(page.url()).searchParams.get("kennzahl"), "jahresmieten");
+ await closeDetails();
  await page.getByRole("combobox", { name: /Mietobjekt/ }).click(); await page.getByRole("option", { name: "Bootshaus", exact: true }).click();
  await forecastCard.getByText("26.000,00 €", { exact: true }).waitFor();
  await page.getByRole("button", { name: "Zahlungseingänge", exact: true }).click();
- await page.getByRole("table", { name: "Nachvollziehbare Finanzkennzahlen" }).getByText("Zahlungsbewegung ausschließlich Zahlungseingang", { exact: true }).waitFor();
- assert.equal(await page.getByRole("table", { name: "Nachvollziehbare Finanzkennzahlen" }).getByText("350,00 €", { exact: true }).count(), 2);
+ await details().getByRole("table", { name: "Nachvollziehbare Finanzkennzahlen" }).getByText("Zahlungsbewegung ausschließlich Zahlungseingang", { exact: true }).waitFor();
+ assert.equal(await details().getByRole("table", { name: "Nachvollziehbare Finanzkennzahlen" }).getByText("350,00 €", { exact: true }).count(), 2);
+ await details().getByRole("button", { name: "Buchung 2026-010 öffnen", exact: true }).click();
+ await page.getByText("Buchung geöffnet: ?buchungId=2", { exact: false }).waitFor();
+ await page.getByRole("button", { name: "Zurück zu den Finanzdetails", exact: true }).click();
+ await details().waitFor();
+ assert.equal(new URL(page.url()).searchParams.get("mietobjekt"), "1");
+ assert.equal(new URL(page.url()).searchParams.get("kennzahl"), "zahlungen");
  await page.setViewportSize({ width: 390, height: 844 });
+ await details().getByRole("button", { name: "Abrechnung 2026-010 öffnen", exact: true }).waitFor();
  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+ await page.waitForFunction(() => { const dialog = document.querySelector(".MuiDialog-container"); return dialog && getComputedStyle(dialog).opacity === "1"; });
+ await page.screenshot({ path: "/tmp/kc-finanz-details-mobile.png", fullPage: false, animations: "disabled" });
+ await closeDetails();
  await page.screenshot({ path: "/tmp/kc-finanz-dashboard-mobile.png", fullPage: true });
+ // All seven cards and keyboard activation open a named, usable dialog; empty categories stay explicit.
+ for (const label of ["Tatsächlicher Umsatz", "Zahlungseingänge", "Offene Forderungen", "Bestätigte Buchungen", "Reservierungen", "Jahresmieten", "Jahresprognose"]) {
+  await page.getByRole("button", { name: label, exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await page.getByRole("dialog", { name: `${label} · Einzelpositionen 2027`, exact: true }).waitFor();
+  if (["Offene Forderungen", "Reservierungen", "Jahresmieten"].includes(label)) await details().getByLabel("Finanzpositionen mobil").getByText("Keine Positionen für diese Auswahl.", { exact: true }).waitFor();
+  await closeDetails();
+ }
  await page.setViewportSize({ width: 1440, height: 1100 });
  await page.getByRole("combobox", { name: /Mietobjekt/ }).click(); await page.getByRole("option", { name: "Alle Mietobjekte", exact: true }).click();
  await page.getByRole("button", { name: "Jahresprognose", exact: true }).click();
+ await page.waitForFunction(() => { const dialog = document.querySelector(".MuiDialog-container"); return dialog && getComputedStyle(dialog).opacity === "1"; });
+ await page.screenshot({ path: "/tmp/kc-finanz-details-desktop.png", fullPage: false, animations: "disabled" });
+ await closeDetails();
  await page.screenshot({ path: "/tmp/kc-finanz-dashboard-desktop.png", fullPage: true });
+ assert.equal(writes.length, financeWrites, "Detailnavigation ist rein lesend");
+ console.log("PASS Finanzdetails: ganze Kachel und Betrag anklickbar, alle sieben Kennzahlen, direkte Abrechnung und Buchung, ältere Dauermiete sichtbar, Rückkehr und Neuladen erhalten Auswahl, leere Kategorien, Tastatur und mobiler Dialog, keine Schreibzugriffe.");
  financeMode = false;
  console.log("PASS Gemeinsame Jahresprognose in Ampel und Dashboard: alle Objekte, Bootshaus, Container; Jahresmieten, getrennte Zahlungseingänge, Detailsummen und mobiles Layout.");
 
